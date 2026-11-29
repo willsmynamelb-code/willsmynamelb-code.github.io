@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - phase1-approved-figma-implementation
+      - qa/v38-reader-production-repair
     paths:
       - index.html
       - phase1-illuminated.css
@@ -35,6 +36,9 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run headless browser checks without sending analytics
         run: node qa/phase1-browser-qa.mjs
+      - name: Verify deployed reflections and current public controls (read-only)
+        if: ${{ always() && github.ref_name == 'qa/v38-reader-production-repair' }}
+        run: node qa/phase1-production-smoke.mjs
       - name: Save text report and screenshots as CI artifacts
         if: always()
         uses: actions/upload-artifact@v4
