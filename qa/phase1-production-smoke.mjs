@@ -5,6 +5,23 @@ import { createHash } from 'node:crypto';
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 
+// Frozen fingerprints of all seven approved V38 web reflections, checked against manuscript pp. 7–13.
+// FNV-1a over NFC Unicode code points with whitespace normalized; detects accidental wording drift.
+// Includes date, title, opening, all body paragraphs, and all three labels and prompts.
+const v38Fingerprints = ["2c75a85cd0558bf5","9c3e74dfbde2d0aa","fa5f3d23484ab695","746f284792289f1a","e0193e5d76aeced5","0669fbccf0342844","536bcb3997cc4d40"];
+const v38Fingerprint = text => {
+  let hash = 0xcbf29ce484222325n;
+  for (const c of text.normalize('NFC').replace(/\s+/g,' ').trim()) {
+    hash = BigInt.asUintN(64,(hash ^ BigInt(c.codePointAt(0))) * 0x100000001b3n);
+  }
+  return hash.toString(16).padStart(16,'0');
+};
+const reflectionFingerprint = async (page, day) => {
+  const entry = page.locator('[data-reader-day="'+day+'"]');
+  const fields = await entry.locator('.sample-date,h3,.epigraph,.body p,.reader-prompts .prompt-label,.reader-prompts p').allTextContents();
+  return v38Fingerprint(fields.join(' '));
+};
+
 const BASE = 'https://tymetobegin.com/';
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const report = { scope:'Actual GitHub Pages domain, separate from repository and local lab', base:BASE, checks:[], visual:[], axe:[], failures:[] };
@@ -29,12 +46,16 @@ try {
       const response=await context.request.get(BASE,{timeout:13000,headers:{'cache-control':'no-cache'}});
       const body=await response.body();
       const expected=await readFile('index.html');
-      if(response.ok() && sha(body)===sha(expected)){published=true;break;}
+      if(response.ok() && sha(body)===sha(expected)){published=true;last='HTTP '+response.status()+', SHA-256 '+sha(body);break;}
       last='status '+response.status()+', expected sha '+sha(expected).slice(0,12)+', live sha '+sha(body).slice(0,12);
     }catch(e){last=String(e).slice(0,240);}
     if(i<11)await sleep(10000);
   }
   check('Public homepage matches merged repository HTML byte for byte',published,last);
+  try {
+    const alt=await context.request.get('https://www.tymetobegin.com/',{timeout:13000,headers:{'cache-control':'no-cache'}});
+    check('WWW address resolves to current homepage',alt.ok() && sha(await alt.body())===sha(await readFile('index.html')), 'HTTP '+alt.status()+' final URL '+alt.url());
+  }catch(e){check('WWW address resolves to current homepage',false,String(e).slice(0,240));}
   // Continue with diagnostics if bytes differ, but do not make success claims.
   for(const file of files.slice(1)){
     try{
@@ -52,17 +73,23 @@ try {
     await page.setViewportSize({width,height:900});
     const res=await page.goto(BASE,{waitUntil:'domcontentloaded',timeout:25000});
     await page.evaluate(()=>document.fonts.ready);
-    await page.locator('.hero-cover').evaluate(img=>img.decode().catch(()=>{}));
+    for(const selector of ['#book .mission-book-cover','.journey-cover img']){
+      const image=page.locator(selector);
+      await image.scrollIntoViewIfNeeded({timeout:5000});
+      await image.evaluate(img=>img.decode().catch(()=>{}),undefined,{timeout:5000});
+    }
+    await page.evaluate(()=>window.scrollTo(0,0));
     const result=await page.evaluate(()=>({
       width:innerWidth,scroll:document.documentElement.scrollWidth,
       css:!![...document.styleSheets].find(s=>s.href?.includes('phase1-illuminated.css')),
-      svg:getComputedStyle(document.querySelector('.hero')).backgroundImage.includes('illuminated-path-hero.svg'),
-      cover:document.querySelector('.hero-cover')?.naturalWidth>0,
+      svg:[document.querySelector('#home'),document.querySelector('#home .mission-title')].some(el=>el&&getComputedStyle(el).backgroundImage.includes('illuminated-path-hero.svg')),
+      cover:['#book .mission-book-cover','.journey-cover img'].every(selector=>document.querySelector(selector)?.naturalWidth>0),
+      missionOrder:['home','vision','book','development'].every((id,i,ids)=>i===0||Boolean(document.getElementById(ids[i-1])?.compareDocumentPosition(document.getElementById(id)) & Node.DOCUMENT_POSITION_FOLLOWING)),
       days:document.querySelectorAll('[data-reader-day]').length,
       months:document.querySelectorAll('.month-pick').length
     }));
     report.visual.push(result);
-    check('Live responsive '+width+'px',res.ok() && result.scroll<=width+1 && result.css && result.svg && result.cover && result.days===7 && result.months===12,JSON.stringify(result));
+    check('Live responsive '+width+'px',res.ok() && result.scroll<=width+1 && result.css && result.svg && result.cover && result.missionOrder && result.days===7 && result.months===12,JSON.stringify(result));
     if(width===390||width===1440)
       await page.screenshot({path:'qa-results/postrelease/live-'+width+'.png',fullPage:true,animations:'disabled'});
   }
@@ -72,10 +99,24 @@ try {
   check('Live mobile navigation',await page.locator('#menuButton').getAttribute('aria-expanded')==='true');
   await page.keyboard.press('Escape');
   check('Live mobile Escape closes menu',await page.locator('#menuButton').getAttribute('aria-expanded')==='false');
-  await page.locator('[data-reader-select="7"]').click();
-  check('Live Jan 7 reflection navigation',await page.locator('#reader-page').textContent()==='7 / 7' &&
-    await page.locator('[data-reader-day="7"]').isVisible() &&
+  for(let day=1;day<=7;day++){
+    await page.locator('[data-reader-select="'+day+'"]').click();
+    check('Live Jan '+day+' complete V38 wording',await reflectionFingerprint(page,day)===v38Fingerprints[day-1]);
+    check('Live Jan '+day+' selection and prompts',await page.locator('#reader-page').textContent()===day+' / 7' &&
+      await page.locator('[data-reader-day="'+day+'"]').isVisible() &&
+      await page.locator('.reader-entry:visible').count()===1 &&
+      await page.locator('[data-reader-select="'+day+'"]').getAttribute('aria-pressed')==='true' &&
+      await page.locator('[data-reader-day="'+day+'"] .reader-prompts .prompt-label').count()===3);
+  }
+  check('Live Jan 7 ends navigation without implying reading completion',await page.locator('#reader-next').isDisabled() &&
     (await page.locator('#reader-finish').textContent()).includes('January 7 selected'));
+  await page.locator('#reader-prev').click();
+  check('Live previous reflection control',await page.locator('#reader-page').textContent()==='6 / 7');
+  await page.locator('#reader-next').click();
+  check('Live next reflection control',await page.locator('#reader-page').textContent()==='7 / 7');
+  await page.locator('[data-reader-select="4"]').focus();
+  await page.keyboard.press('Home');
+  check('Live keyboard Home selects first reflection',await page.locator('#reader-page').textContent()==='1 / 7');
   await page.locator('.month-pick').last().click();
   check('Live December chapter navigation',await page.locator('#monthHeading').textContent()==='December');
   // A clean browser context tests opt-out without writing data to the user's browser.
