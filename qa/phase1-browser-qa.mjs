@@ -114,9 +114,27 @@ try {
     if(width===390){await jump.focus();await page.keyboard.press('Enter');}else{await jump.click();}
     const result=await page.evaluate(()=>{
       const el=document.getElementById('development');
-      return {hash:location.hash,top:el.getBoundingClientRect().top,header:document.querySelector('.nav-wrap').getBoundingClientRect().height};
+      const heading=document.getElementById('reader-title');
+      const root=document.scrollingElement;
+      const top=el.getBoundingClientRect().top;
+      const headerBottom=document.querySelector('.nav-wrap').getBoundingClientRect().bottom;
+      // Native fragment scrolling adds root scroll-padding and target scroll-margin.
+      // Derive the expected landing position from the current CSS, accounting for
+      // the maximum document scroll, instead of using a former Vision CTA offset.
+      const padding=parseFloat(getComputedStyle(root).scrollPaddingTop)||0;
+      const margin=parseFloat(getComputedStyle(el).scrollMarginTop)||0;
+      const targetY=top+root.scrollTop;
+      const expectedScroll=Math.min(Math.max(0,targetY-padding-margin),Math.max(0,root.scrollHeight-root.clientHeight));
+      const rect=heading.getBoundingClientRect();
+      const hit=document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2);
+      return {hash:location.hash,top,expectedTop:targetY-expectedScroll,padding,margin,headerBottom,
+        headingTop:rect.top,headingBottom:rect.bottom,viewport:innerHeight,
+        headingVisible:rect.width>0&&rect.height>0&&heading.contains(hit)};
     });
-    checks(width+'px reader shortcut reaches target below sticky header',result.hash==='#development' && result.top>=result.header-6 && result.top<=result.header+64,JSON.stringify(result));
+    checks(width+'px reader shortcut reaches CSS-defined target with unobstructed heading',
+      result.hash==='#development' && Math.abs(result.top-result.expectedTop)<=3 &&
+      result.top>=result.headerBottom-1 && result.headingTop>=result.headerBottom-1 &&
+      result.headingBottom<=result.viewport && result.headingVisible,JSON.stringify(result));
   }
   await page.setViewportSize({width:390,height:844});
   await page.goto(BASE,{waitUntil:'domcontentloaded'});
