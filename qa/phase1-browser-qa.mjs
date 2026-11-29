@@ -8,19 +8,25 @@ import AxeBuilder from '@axe-core/playwright';
 
 const BASE = 'http://127.0.0.1:8765/';
 const widths = [320, 360, 390, 768, 1024, 1440];
-// Approved Figma node geometry, at identical CSS-pixel viewport widths.
-const figma = {
-  320: {copy:[24,115],cover:[50,840,220],factsY:1254},
-  360: {copy:[24,115],cover:[70,811,220],factsY:1225},
-  390: {copy:[24,124],cover:[85,738,220],factsY:1178},
-  1440:{copy:[96,184],cover:[1016,200,300],factsY:860}
+// Legacy Figma geometry was for the former book-first hero; the current mission-first layout
+// is checked for order, reflow, image loading and interactions, not against obsolete coordinates.
+// Frozen fingerprints of all seven approved V38 web reflections, checked against manuscript pp. 7–13.
+// FNV-1a over NFC Unicode code points with whitespace normalized; detects accidental wording drift.
+// Includes date, title, opening, all body paragraphs, and all three labels and prompts.
+const v38Fingerprints = ["2c75a85cd0558bf5","9c3e74dfbde2d0aa","fa5f3d23484ab695","746f284792289f1a","e0193e5d76aeced5","0669fbccf0342844","536bcb3997cc4d40"];
+const v38Fingerprint = text => {
+  let hash = 0xcbf29ce484222325n;
+  for (const c of text.normalize('NFC').replace(/\s+/g,' ').trim()) {
+    hash = BigInt.asUintN(64,(hash ^ BigInt(c.codePointAt(0))) * 0x100000001b3n);
+  }
+  return hash.toString(16).padStart(16,'0');
 };
-// Compared with approved Figma: the added 44px tertiary jump causes known
-// mobile vertical shifts, while copy x/y, cover x/width and desktop remain exact.
-// These measured deltas are for the new, separately reviewable Vision-link variant.
-const visionJumpDelta = {320:30, 360:12, 390:47, 1440:0};
-const near=(a,b)=>Math.abs(a-b)<=3;
-const report = { branch: process.env.GITHUB_REF_NAME || 'local', checks: [], viewports: [], axe: [], pageErrors: [], consoleErrors: [], notes: [] };
+const reflectionFingerprint = async (page, day) => {
+  const entry = page.locator('[data-reader-day="'+day+'"]');
+  const fields = await entry.locator('.sample-date,h3,.epigraph,.body p,.reader-prompts .prompt-label,.reader-prompts p').allTextContents();
+  return v38Fingerprint(fields.join(' '));
+};
+const report = { baseline:'Current mission-first layout; historical Figma pixel geometry not re-approved or tested', branch: process.env.GITHUB_REF_NAME || 'local', checks: [], viewports: [], axe: [], pageErrors: [], consoleErrors: [], notes: [] };
 const checks = (name, condition, details = '') => {
   report.checks.push({ name, pass: Boolean(condition), details });
   console.log((condition ? 'PASS' : 'FAIL') + ' ' + name + (details ? ' :: ' + details : ''));
@@ -48,7 +54,9 @@ try {
     await page.setViewportSize({width,height:900});
     await page.goto(BASE,{waitUntil:'domcontentloaded'});
     await page.evaluate(() => document.fonts.ready);
-    await page.locator('.hero-cover').waitFor({state:'visible'});
+    const bookCover=page.locator('#book .mission-book-cover');
+    await bookCover.scrollIntoViewIfNeeded({timeout:5000});
+    await bookCover.evaluate(img=>img.decode().catch(()=>{}),undefined,{timeout:5000});
     // The lower book-cover image is intentionally lazy-loaded. Trigger its
     // fetch before verifying it, rather than treating lazy loading as a failure.
     await page.locator('.journey-cover img').scrollIntoViewIfNeeded();
@@ -56,8 +64,8 @@ try {
     await page.evaluate(()=>window.scrollTo(0,0));
     const metrics=await page.evaluate(()=>{
       const hero=document.querySelector('.hero');
-      const btns=[...document.querySelectorAll('.hero .action-row a, .reader-day-btn, .month-pick, #menuButton')]
-        .filter(el=>getComputedStyle(el).display!=='none')
+      const btns=[...document.querySelectorAll('.hero .home-actions a, .reader-day-btn, .month-pick, #menuButton')]
+        .filter(el=>el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0)
         .map(el=>({name:el.getAttribute('aria-label')||el.textContent.trim().slice(0,25),w:Math.round(el.getBoundingClientRect().width),h:Math.round(el.getBoundingClientRect().height)}));
       return {
         width:innerWidth,scrollWidth:document.documentElement.scrollWidth,
@@ -65,11 +73,12 @@ try {
         heroHeight:Math.round(hero.getBoundingClientRect().height),
         navHeight:Math.round(document.querySelector('.nav-wrap').getBoundingClientRect().height),
         heroCopy:(()=>{const r=document.querySelector('.hero-copy').getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width)};})(),
-        heroCover:(()=>{const r=document.querySelector('.hero-cover').getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height)};})(),
-        factsY:Math.round(document.querySelector('.quick-facts').getBoundingClientRect().y),
+        bookCover:(()=>{const r=document.querySelector('#book .mission-book-cover').getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height)};})(),
+        factsY:Math.round(document.querySelector('#book .book-facts').getBoundingClientRect().y),
+        missionOrder:['home','vision','book','development'].every((id,i,ids)=>i===0||Boolean(document.getElementById(ids[i-1])?.compareDocumentPosition(document.getElementById(id)) & Node.DOCUMENT_POSITION_FOLLOWING)),
         headings:[...document.querySelectorAll('h1')].map(x=>x.textContent.trim()),
-        coverLoaded:[...document.querySelectorAll('.hero-cover,.journey-cover img')].every(x=>x.complete && x.naturalWidth>0),
-        svgLoaded:getComputedStyle(hero).backgroundImage.includes('illuminated-path-hero.svg'),
+        coverLoaded:[...document.querySelectorAll('#book .mission-book-cover,.journey-cover img')].every(x=>x.complete && x.naturalWidth>0),
+        svgLoaded:[hero,hero.querySelector('.mission-title')].some(el=>el&&getComputedStyle(el).backgroundImage.includes('illuminated-path-hero.svg')),
         fontLibre:document.fonts.check('400 20px "Libre Baskerville"'),
         fontInter:document.fonts.check('400 20px "Inter"'),
         actionableMinSize:btns.reduce((min,x)=>Math.min(min,x.w,x.h),Infinity),
@@ -80,14 +89,7 @@ try {
     report.viewports.push(metrics);
     console.log('VIEWPORT METRICS '+JSON.stringify(metrics));
     checks(width+'px horizontal reflow',metrics.scrollWidth<=width+1,'scrollWidth '+metrics.scrollWidth);
-    if(figma[width]) {
-      const f=figma[width], delta=visionJumpDelta[width] ?? 0;
-      const match=near(metrics.heroCopy.x,f.copy[0])&&near(metrics.heroCopy.y,f.copy[1])
-        &&near(metrics.heroCover.x,f.cover[0])&&near(metrics.heroCover.y,f.cover[1]+delta)
-        &&near(metrics.heroCover.w,f.cover[2])&&near(metrics.factsY,f.factsY+delta);
-      checks(width+'px Figma-based geometry with intentional Vision CTA shift within 3px',match,
-        'copy '+JSON.stringify(metrics.heroCopy)+' cover '+JSON.stringify(metrics.heroCover)+' factsY '+metrics.factsY);
-    }
+    checks(width+'px mission-first section order',metrics.missionOrder);
     checks(width+'px original SVG background',metrics.svgLoaded);
     checks(width+'px authentic cover(s) loaded',metrics.coverLoaded);
     checks(width+'px primary controls min 44px',metrics.smallControls.length===0,JSON.stringify(metrics.smallControls));
@@ -103,28 +105,36 @@ try {
 
   await page.setViewportSize({width:390,height:844});
   await page.goto(BASE,{waitUntil:'domcontentloaded'});
-  // The Vision shortcut is an accessible native in-page link, not JavaScript scroll.
+  // Current hero uses direct reader/book CTAs; the old Vision shortcut was removed.
   for(const width of [320,390,1440]) {
     await page.setViewportSize({width,height:900});
     await page.goto(BASE,{waitUntil:'domcontentloaded'});
-    const jump=page.locator('.hero .btn-vision-jump[href="#vision"]');
-    checks(width+'px one visible Vision shortcut',await jump.count()===1 && await jump.isVisible());
-    if(width===390) {
-      await jump.focus();
-      await page.keyboard.press('Enter');
-    } else {
-      await jump.click();
-    }
+    const jump=page.locator('#home .home-actions a[href="#development"]');
+    checks(width+'px visible reader shortcut',await jump.count()===1 && await jump.isVisible());
+    if(width===390){await jump.focus();await page.keyboard.press('Enter');}else{await jump.click();}
     const result=await page.evaluate(()=>{
-      const el=document.getElementById('vision');
-      return {hash:location.hash,top:el.getBoundingClientRect().top,
-        header:document.querySelector('.nav-wrap').getBoundingClientRect().height,
-        focusable:el.tabIndex===-1};
+      const el=document.getElementById('development');
+      const heading=document.getElementById('reader-title');
+      const root=document.scrollingElement;
+      const top=el.getBoundingClientRect().top;
+      const headerBottom=document.querySelector('.nav-wrap').getBoundingClientRect().bottom;
+      // Native fragment scrolling adds root scroll-padding and target scroll-margin.
+      // Derive the expected landing position from the current CSS, accounting for
+      // the maximum document scroll, instead of using a former Vision CTA offset.
+      const padding=parseFloat(getComputedStyle(root).scrollPaddingTop)||0;
+      const margin=parseFloat(getComputedStyle(el).scrollMarginTop)||0;
+      const targetY=top+root.scrollTop;
+      const expectedScroll=Math.min(Math.max(0,targetY-padding-margin),Math.max(0,root.scrollHeight-root.clientHeight));
+      const rect=heading.getBoundingClientRect();
+      const hit=document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2);
+      return {hash:location.hash,top,expectedTop:targetY-expectedScroll,padding,margin,headerBottom,
+        headingTop:rect.top,headingBottom:rect.bottom,viewport:innerHeight,
+        headingVisible:rect.width>0&&rect.height>0&&heading.contains(hit)};
     });
-    checks(width+'px Vision shortcut reaches heading below sticky header',
-      result.hash==='#vision' && result.focusable &&
-      result.top>=result.header-6 && result.top<=result.header+64,
-      JSON.stringify(result));
+    checks(width+'px reader shortcut reaches CSS-defined target with unobstructed heading',
+      result.hash==='#development' && Math.abs(result.top-result.expectedTop)<=3 &&
+      result.top>=result.headerBottom-1 && result.headingTop>=result.headerBottom-1 &&
+      result.headingBottom<=result.viewport && result.headingVisible,JSON.stringify(result));
   }
   await page.setViewportSize({width:390,height:844});
   await page.goto(BASE,{waitUntil:'domcontentloaded'});
@@ -139,6 +149,7 @@ try {
   await verify('Day 1 initial state and disabled Previous',async()=>await page.locator('#reader-page').textContent()==='1 / 7' && await page.locator('#reader-prev').isDisabled());
   for(let day=1;day<=7;day++) {
     await page.locator('[data-reader-select="'+day+'"]').click();
+    await verify('Jan '+day+' complete V38 wording',async()=>await reflectionFingerprint(page,day)===v38Fingerprints[day-1]);
     await verify('Day '+day+' selects only its own full reflection',async()=>{
       return await page.locator('#reader-page').textContent()===day+' / 7'
         && await page.locator('[data-reader-day="'+day+'"]').isVisible()
