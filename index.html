@@ -485,7 +485,7 @@
   <link rel="preload" href="fonts/libre-baskerville-regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="illuminated-path-hero.svg" as="image" fetchpriority="high">
   <link rel="stylesheet" href="phase1-illuminated.css">
-  <!-- Concept A · Illuminated Path opening and founder's letter -->
+  <!-- Living Vision · approved Concept B continuous cinematic opening -->
   <style>
     .nav-wrap .nav { min-height: 79px; }
     .mission-first-hero.hero {
@@ -664,7 +664,56 @@
       .mission-first-book .lower-gold-actions { grid-template-columns: minmax(0, 1fr); }
       .mission .founder-gold-action { width: 100%; }
     }
-  </style>
+  
+    /* Living Vision — approved Concept B, Figma 195:1314 / 195:1416.
+       Keep the original art, literal content, existing navigation and book actions. */
+    .mission-first-hero.hero { background-position: center calc(50% + 40px); background-size: cover; }
+    .mission-first-hero .hero-inner { min-height: 350px; padding-block: 44px 55px; }
+    .mission-first-hero h1 { margin: 19px 0 0; }
+    .mission-first-hero h1 em { font-style: italic; color: inherit; }
+    .mission-first-vision.vision { background: #092d32; color: #f7f2e4; padding-block: 48px; }
+    .mission-first-vision .vision-layout {
+      max-width: 850px; display: grid; grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto auto auto; gap: 0; align-items: start;
+    }
+    .mission-first-vision .vision-heading { grid-area: 1 / 1; }
+    .mission-first-vision .eyebrow, .mission-first-vision h2 { color: #e9c48a; }
+    .mission-first-vision .vision-copy { grid-area: 3 / 1; max-width: 658px; width: 100%; margin-top: 24px; }
+    .mission-first-vision .vision-layout { max-width: 850px; }
+    .mission-first-vision .vision-copy p, .mission-first-vision .vision-copy .vision-note { color: #f7f2e4; }
+    .mission-first-vision .vision-copy .vision-flashlight, .mission-first-vision .vision-statement { color: #e9c48a; }
+    .mission-first-vision .vision-byline { display: contents; }
+    .mission-first-vision .vision-sunrise { grid-area: 2 / 1; margin: 8px 0 0; width: 132px; }
+    .mission-first-vision .vision-signature { grid-area: 4 / 1; color: #f7f2e4; }
+    .mission-first-vision .vision-signature span { color: #f7f2e4; }
+    .living-vision-invitation { background: #092d32; color: #e8ede2; padding: 28px 0; }
+    .living-vision-invitation-copy { max-width: 620px; }
+    .living-vision-invitation .mission-first-tagline { margin: 0 0 13px; }
+    .living-vision-invitation .lead { max-width: 570px; margin: 0 0 12px; font-size: 1.125rem; line-height: 1.61; }
+    .living-vision-invitation .home-actions { display: flex; }
+    .living-vision-invitation .home-actions .btn { width: min(100%, 196px); }
+    .living-vision-invitation a:focus-visible { outline: 3px solid #fcf8f0; outline-offset: 3px; }
+    @media (min-width: 741px) {
+      .mission-first-vision .vision-layout { width: min(100%, calc(658px + 2 * clamp(24px, 6.667vw, 96px))); }
+    }
+    @media (max-width: 740px) {
+      .mission-first-hero .hero-inner { min-height: 0; padding-block: 0; }
+      .mission-first-hero .mission-title { min-height: 261px; }
+      .mission-first-vision.vision { padding-block: 32px 42px; }
+      .mission-first-vision .vision-layout { display: flex; flex-direction: column; gap: 18px; }
+      .mission-first-vision .vision-copy { margin: 0; }
+      .mission-first-vision .vision-copy p { font-size: 1rem; line-height: 1.625; }
+      .mission-first-vision .vision-copy > p:first-child { font-size: 1.125rem; line-height: 1.61; }
+      .mission-first-vision .vision-copy .vision-flashlight { font-size: 1.4375rem; }
+      .mission-first-vision .vision-byline { display: flex; align-items: center; gap: 14px; }
+      .mission-first-vision .vision-sunrise { width: 68px; margin: 0; flex: none; }
+      .mission-first-vision .vision-signature { min-width: 0; }
+      .living-vision-invitation { padding-block: 24px; }
+      .living-vision-invitation .mission-first-tagline { font-size: 1.3125rem; line-height: 1.38; }
+      .living-vision-invitation .lead { font-size: 1rem; line-height: 1.5625; }
+      .living-vision-invitation .home-actions .btn { width: 100%; }
+    }
+</style>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -692,13 +741,7 @@
         <div class="eyebrow">Recovery · Human dignity · Personal growth</div>
         <h1>Today You Mean <em>Everything.</em></h1>
       </div>
-      <p class="mission-first-tagline">Your past does not define your future.</p>
-      <p class="lead">A vision rooted in recovery, human dignity, personal growth and the belief that meaningful change can begin today.</p>
-      <div class="home-actions">
-        <a class="btn btn-primary" href="#development">Read a Free Reflection</a>
-        <a class="btn btn-primary" href="#book">Explore the Book ↓</a>
-        <a class="btn btn-primary" href="https://www.facebook.com/tyme.today.you.mean.everything" target="_blank" rel="noopener noreferrer">Follow on Facebook<svg class="external-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
-      </div>
+
     </div>
   </div>
 </section>
@@ -737,6 +780,18 @@
         </div>
       </div>
     </section>
+
+<div class="living-vision-invitation">
+  <div class="wrap">
+    <div class="living-vision-invitation-copy">
+      <p class="mission-first-tagline">Your past does not define your future.</p>
+      <p class="lead">A vision rooted in recovery, human dignity, personal growth and the belief that meaningful change can begin today.</p>
+      <div class="home-actions">
+        <a class="btn btn-primary" href="https://www.facebook.com/tyme.today.you.mean.everything" target="_blank" rel="noopener noreferrer">Follow on Facebook<svg class="external-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+      </div>
+    </div>
+  </div>
+</div>
 
 <section class="section-pad mission-first-book" id="book" aria-labelledby="mission-book-title">
   <div class="wrap mission-book-layout">
