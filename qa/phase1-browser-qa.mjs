@@ -26,7 +26,7 @@ const reflectionFingerprint = async (page, day) => {
   const fields = await entry.locator('.sample-date,h3,.epigraph,.body p,.reader-prompts .prompt-label,.reader-prompts p').allTextContents();
   return v38Fingerprint(fields.join(' '));
 };
-const report = { baseline:'Current mission-first layout; historical Figma pixel geometry not re-approved or tested', branch: process.env.GITHUB_REF_NAME || 'local', checks: [], viewports: [], axe: [], pageErrors: [], consoleErrors: [], notes: [] };
+const report = { baseline:'Living Vision Concept B (195:1314 / 195:1416); approved opening and existing lower site', branch: process.env.GITHUB_REF_NAME || 'local', checks: [], viewports: [], axe: [], pageErrors: [], consoleErrors: [], notes: [] };
 const checks = (name, condition, details = '') => {
   report.checks.push({ name, pass: Boolean(condition), details });
   console.log((condition ? 'PASS' : 'FAIL') + ' ' + name + (details ? ' :: ' + details : ''));
@@ -64,7 +64,7 @@ try {
     await page.evaluate(()=>window.scrollTo(0,0));
     const metrics=await page.evaluate(()=>{
       const hero=document.querySelector('.hero');
-      const btns=[...document.querySelectorAll('.hero .home-actions a, .reader-day-btn, .month-pick, #menuButton')]
+      const btns=[...document.querySelectorAll('.living-vision-invitation .home-actions a, #book .lower-gold-actions a, .reader-day-btn, .month-pick, #menuButton')]
         .filter(el=>el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0)
         .map(el=>({name:el.getAttribute('aria-label')||el.textContent.trim().slice(0,25),w:Math.round(el.getBoundingClientRect().width),h:Math.round(el.getBoundingClientRect().height)}));
       return {
@@ -90,13 +90,27 @@ try {
     console.log('VIEWPORT METRICS '+JSON.stringify(metrics));
     checks(width+'px horizontal reflow',metrics.scrollWidth<=width+1,'scrollWidth '+metrics.scrollWidth);
     checks(width+'px mission-first section order',metrics.missionOrder);
+    const visionMetrics=await page.evaluate(()=>{
+      const hero=document.querySelector('#home'), vision=document.querySelector('#vision'), invitation=document.querySelector('.living-vision-invitation'), book=document.querySelector('#book');
+      const passage=vision.querySelector('.vision-copy'), heading=vision.querySelector('#vision-title'), closing=vision.querySelector('.vision-statement');
+      const rect=e=>e.getBoundingClientRect();
+      return {heroHeight:rect(hero).height,visionTop:rect(vision).top,visionColor:getComputedStyle(vision).backgroundColor,bodyColor:getComputedStyle(passage.querySelector('p')).color,headingColor:getComputedStyle(heading).color,
+        heroActions:hero.querySelectorAll('.home-actions a').length,invitationActions:[...invitation.querySelectorAll('a')].map(a=>a.textContent.trim()),bookActions:book.querySelectorAll('.lower-gold-actions a').length,
+        order:!!(vision.compareDocumentPosition(invitation)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(invitation.compareDocumentPosition(book)&Node.DOCUMENT_POSITION_FOLLOWING),
+        passageWidth:rect(passage).width,closingContained:rect(closing).bottom<=rect(vision).bottom,
+        bodyFits:passage.scrollWidth<=passage.clientWidth+1,headerBottom:document.querySelector('.nav-wrap').getBoundingClientRect().bottom};
+    });
+    checks(width+'px dark Vision palette',visionMetrics.visionColor==='rgb(9, 45, 50)'&&visionMetrics.bodyColor==='rgb(247, 242, 228)'&&visionMetrics.headingColor==='rgb(233, 196, 138)',JSON.stringify(visionMetrics));
+    checks(width+'px Vision precedes single Facebook invitation and book',visionMetrics.order&&visionMetrics.heroActions===0&&visionMetrics.invitationActions.length===1&&visionMetrics.invitationActions[0].includes('Follow on Facebook')&&visionMetrics.bookActions===4);
+    checks(width+'px complete Vision fits without clipping',visionMetrics.bodyFits&&visionMetrics.closingContained&&visionMetrics.passageWidth<=658.5);
+    if(width<=740) checks(width+'px compact opening reveals Vision promptly',visionMetrics.heroHeight>=261&&visionMetrics.heroHeight<=340,JSON.stringify(visionMetrics));
     checks(width+'px original SVG background',metrics.svgLoaded);
     checks(width+'px authentic cover(s) loaded',metrics.coverLoaded);
     checks(width+'px primary controls min 44px',metrics.smallControls.length===0,JSON.stringify(metrics.smallControls));
     if(width===390 || width===1440) {
       await page.screenshot({path:'qa-results/homepage-'+width+'.png',fullPage:true,animations:'disabled'});
     } else {
-      await page.locator('.hero').screenshot({path:'qa-results/hero-'+width+'.png',animations:'disabled'});
+      await page.screenshot({path:'qa-results/opening-'+width+'.png',animations:'disabled'});
     }
   }
   checks('Approved literary display font available',report.viewports.every(x=>x.fontLibre));
@@ -105,11 +119,11 @@ try {
 
   await page.setViewportSize({width:390,height:844});
   await page.goto(BASE,{waitUntil:'domcontentloaded'});
-  // Current hero uses direct reader/book CTAs; the old Vision shortcut was removed.
+  // Living Vision moves the reader CTA to the book section; verify native navigation there.
   for(const width of [320,390,1440]) {
     await page.setViewportSize({width,height:900});
     await page.goto(BASE,{waitUntil:'domcontentloaded'});
-    const jump=page.locator('#home .home-actions a[href="#development"]');
+    const jump=page.locator('#book .mission-book-sample a[href="#development"]');
     checks(width+'px visible reader shortcut',await jump.count()===1 && await jump.isVisible());
     if(width===390){await jump.focus();await page.keyboard.press('Enter');}else{await jump.click();}
     const result=await page.evaluate(()=>{

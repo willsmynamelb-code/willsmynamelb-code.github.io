@@ -7,6 +7,7 @@ on:
     branches:
       - phase1-approved-figma-implementation
       - qa/v38-reader-production-repair
+      - design/living-vision-concept-b
     paths:
       - index.html
       - phase1-illuminated.css
