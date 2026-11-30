@@ -668,6 +668,17 @@
     /* Living Vision — approved Concept B, Figma 195:1314 / 195:1416.
        Keep the original art, literal content, existing navigation and book actions. */
     .mission-first-hero.hero { background-position: center calc(50% + 40px); background-size: cover; }
+    /* The unchanged SVG has a 17% teal shade ending at x=720 of 1600 (45%).
+       On desktop/tablet the landscape spans the viewport: continue that shade
+       across its edge, then feather it away before the illuminated path.
+       Keep the separate phone crop, image file and layout unchanged. */
+    @media (min-width: 741px) {
+      .mission-first-hero.hero {
+        background-image:
+          linear-gradient(90deg, transparent 45%, rgb(8 44 50 / 17%) 45%, rgb(8 44 50 / 0%) 80%),
+          url('illuminated-path-hero.svg');
+      }
+    }
     .mission-first-hero .hero-inner { min-height: 350px; padding-block: 44px 55px; }
     .mission-first-hero h1 { margin: 19px 0 0; }
     .mission-first-hero h1 em { font-style: italic; color: inherit; }
