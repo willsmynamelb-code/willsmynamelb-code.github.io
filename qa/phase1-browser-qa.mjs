@@ -205,7 +205,7 @@ try {
   const expectedFormats=[['Paperback','B0HQY8BFKL'],['Hardcover','B0HT9XLVWG'],['Kindle','B0HQV7DYGN']];
   checks('All three format buttons have exact Amazon URLs and labels',formats.length===3&&expectedFormats.every(([label,id],i)=>formats[i].label.startsWith(label)&&formats[i].url==='https://www.amazon.com/dp/'+id),JSON.stringify(formats));
   const emails=await page.locator('a[href^="mailto:"]').evaluateAll(els=>els.map(el=>el.getAttribute('href')));
-  checks('All three contact links use new mailbox',emails.length===3&&emails.every(url=>/^mailto:tymeprojectorg@gmail\\.com(?:\\?|$)/.test(url))&&await page.locator('.contact-link').textContent()==='tymeprojectorg@gmail.com',JSON.stringify(emails));
+  checks('All three contact links use new mailbox',emails.length===3&&emails.every(url=>url.split('?')[0]==='mailto:tymeprojectorg@gmail.com')&&await page.locator('.contact-link').textContent()==='tymeprojectorg@gmail.com',JSON.stringify(emails));
   const events=await page.evaluate(()=>{
     // Intercept default navigation and inspect local gtag queue only; no external requests.
     const collected=[];
