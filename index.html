@@ -725,6 +725,55 @@
       .living-vision-invitation .lead { font-size: 1rem; line-height: 1.5625; }
       .living-vision-invitation .home-actions .btn { width: 100%; }
     }
+
+    /* Reader-first consolidated book discovery, scoped to this section only. */
+    .reader-first-journey { background:#092d32; color:#fcf8f0; }
+    .reader-first-journey #book { scroll-margin-top:100px; grid-column:1 / -1; max-width:none; }
+    .reader-first-journey .section-head .eyebrow { color:#edc589; }
+    .reader-first-journey .section-head h2 { color:#fcf8f0; }
+    .reader-first-journey .section-head p { color:#e8ede2; max-width:75ch; }
+    .reader-first-journey .consolidated-book-intro { margin-bottom:18px; }
+    .reader-first-journey .journey-layout { grid-template-columns:minmax(0, .36fr) minmax(0, 1fr); gap:32px 44px; align-items:center; }
+    .reader-first-journey .journey-cover { text-align:center; min-width:0; }
+    .reader-first-journey .journey-cover img { display:block; width:min(100%,240px); height:auto; margin-inline:auto; }
+    .reader-first-journey .journey-cover p { color:#edc589; margin:12px auto 0; font-size:.85rem; }
+    .reader-first-journey .journey-browser { min-width:0; border:0; box-shadow:none; background:transparent; }
+    .reader-first-journey .month-selector-head { background:#f4ebdd; color:#80512f; }
+    .reader-first-journey .selector-meta { color:#49645e; }
+    .reader-first-journey .month-grid { grid-template-columns:repeat(6,minmax(0,1fr)); background:#f4ebdd; }
+    .reader-first-journey .month-pick { background:transparent; color:#315453; border:1px solid #c9c1b0; box-shadow:none; min-height:48px; }
+    .reader-first-journey .month-pick:hover { background:#e6ddcc; border-color:#80512f; }
+    .reader-first-journey .month-pick.active { background:#123c3e; color:#fff; border-color:#123c3e; box-shadow:none; }
+    .reader-first-journey .month-pick.active::after { background:#edc589; }
+    .reader-first-journey .month-panel { background:transparent; color:#fcf8f0; border-top:1px solid #d8ad6f; padding-inline:0; }
+    .reader-first-journey .month-panel::before { display:none; }
+    .reader-first-journey .month-panel-accent { opacity:.35; }
+    .reader-first-journey .month-panel .month-meta,.reader-first-journey .month-panel .month-meta span:first-child,.reader-first-journey .chapter-eyebrow { color:#edc589; }
+    .reader-first-journey .month-panel h3 { color:#fcf8f0; }
+    .reader-first-journey .month-summary { color:#e8ede2; }
+    .reader-first-journey .month-actions { border:0; background:#f4ebdd; border-radius:10px; padding:8px; }
+    .reader-first-journey .month-nav { min-width:0; min-height:44px; padding:8px 12px; }
+    .reader-first-journey .month-nav { background:#fffaf2; color:#123c3e; border-color:#728d84; }
+    .reader-first-journey .month-nav:hover { background:#e6ddcc; color:#123c3e; }
+    .reader-first-journey .month-nav-next { background:#123c3e; color:#fffaf2; border-color:#123c3e; }
+    .reader-first-journey .month-nav-next:hover { background:#245554; color:#fffaf2; }
+    .reader-first-journey .month-index,.reader-first-journey .month-index span { color:#123c3e; }
+    .reader-first-journey .month-nav:focus-visible,.reader-first-journey .month-pick:focus-visible { outline:3px solid #123c3e; outline-offset:3px; }
+    .contact-section .contact-link { overflow-wrap:anywhere; }
+    .reader-first-journey .book-purchase-row { display:block; background:transparent; border:0; border-top:1px solid #d8ad6f; border-radius:0; padding:24px 32px 0; margin-top:26px; }
+    .reader-first-journey .book-purchase-copy span { color:#e8ede2; }
+    .reader-first-journey .book-purchase-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:16px; }
+    .reader-first-journey .book-purchase-actions .btn { background:#e8c58b; color:#123c3e; border:1px solid #ab874e; min-height:50px; text-align:center; }
+    .reader-first-journey .book-purchase-actions .btn:hover { background:#f3d39e; }
+    .reader-first-journey .book-purchase-actions .btn:focus-visible { outline:3px solid #fcf8f0; outline-offset:3px; }
+    @media(max-width:950px) { .reader-first-journey .month-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+    @media(max-width:740px) {
+      .reader-first-journey .journey-layout { grid-template-columns:minmax(0,1fr); gap:24px; }
+      .reader-first-journey .journey-cover img { width:min(100%,160px); }
+      .reader-first-journey .month-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .reader-first-journey .book-purchase-actions { grid-template-columns:minmax(0,1fr); }
+      .reader-first-journey .book-purchase-row { padding:24px 24px 0; }
+    }
 </style>
 </head>
 <body>
@@ -805,32 +854,7 @@
   </div>
 </div>
 
-<section class="section-pad mission-first-book" id="book" aria-labelledby="mission-book-title">
-  <div class="wrap mission-book-layout">
-    <div class="mission-book-copy">
-      <div class="eyebrow">Bringing the Vision to Life</div>
-      <h2 id="mission-book-title">A Sober Companion</h2>
-      <p class="book-intro"><strong>T.Y.M.E. — Today You Mean Everything: A Sober Companion</strong> by William Meyers offers 365 daily reflections for recovery and everyday life. Honest reflection. Practical action. One day at a time.</p>
-      <div class="book-facts" aria-label="Book highlights">
-        <div><strong>365</strong><span>Daily reflections</span></div>
-        <div><strong>12</strong><span>Monthly themes</span></div>
-        <div><strong>Paperback + Kindle</strong><span>Available on Amazon</span></div>
-      </div>
-      <div class="action-row lower-gold-actions">
-        <a class="btn btn-primary" href="https://www.amazon.com/dp/B0HQY8BFKL" target="_blank" rel="noopener noreferrer">Paperback on Amazon ↗</a>
-        <a class="btn btn-primary" href="https://www.amazon.com/dp/B0HQV7DYGN" target="_blank" rel="noopener noreferrer">Kindle on Amazon ↗</a>
-      </div>
-      <div class="mission-book-sample lower-gold-actions">
-        <a class="btn btn-primary" href="#development">Read a Free Reflection ↓</a>
-        <a class="btn btn-secondary-gold" href="#journey">Explore Monthly Themes ↓</a>
-      </div>
-    </div>
-    <div class="mission-book-art">
-      <img class="mission-book-cover" src="tyme-sober-companion-cover.webp" width="720" height="1152" alt="A Sober Companion by William Meyers, sunrise over mountains, a lake, and winding path" loading="lazy" decoding="async">
-      <p>A Sober Companion · William Meyers</p>
-    </div>
-  </div>
-</section>
+
     
     
     <section class="section-pad reflection" id="development" aria-labelledby="reader-title">
@@ -927,7 +951,7 @@
   </div>
 </section>
 
-<section class="section-pad journey" id="journey"><div class="wrap journey-layout"><div class="section-head"><div class="eyebrow" style="color:#80512f">Inside the book</div><h2>Twelve months.<br>One day at a time.</h2><p>Each month draws from a Step of recovery. Tap to explore the book's chapter themes.</p></div><div class="journey-cover"><img src="tyme-sober-companion-cover.webp" width="720" height="1152" alt="Cover of A Sober Companion by William Meyers" loading="lazy" decoding="async"><p>William Meyers</p></div><div class="journey-browser"><div class="month-selector-head"><span>CHAPTER THEMES</span><span class="selector-meta">12 MONTHS · 12 STEPS</span></div><div class="month-grid" id="monthGrid" role="group" aria-label="Choose a month"><button class="month-pick active" type="button" data-month="0" aria-pressed="true" aria-controls="monthPanel" aria-label="January, Step 1: The Courage to Begin">Jan</button><button class="month-pick" type="button" data-month="1" aria-pressed="false" aria-controls="monthPanel" aria-label="February, Step 2: Trusting What We Cannot Control">Feb</button><button class="month-pick" type="button" data-month="2" aria-pressed="false" aria-controls="monthPanel" aria-label="March, Step 3: The Choice to Let Go">Mar</button><button class="month-pick" type="button" data-month="3" aria-pressed="false" aria-controls="monthPanel" aria-label="April, Step 4: Looking Without Looking Away">Apr</button><button class="month-pick" type="button" data-month="4" aria-pressed="false" aria-controls="monthPanel" aria-label="May, Step 5: The Courage to Be Known">May</button><button class="month-pick" type="button" data-month="5" aria-pressed="false" aria-controls="monthPanel" aria-label="June, Step 6: Making Room for Change">Jun</button><button class="month-pick" type="button" data-month="6" aria-pressed="false" aria-controls="monthPanel" aria-label="July, Step 7: Strength With Open Hands">Jul</button><button class="month-pick" type="button" data-month="7" aria-pressed="false" aria-controls="monthPanel" aria-label="August, Step 8: The Lives Our Choices Touch">Aug</button><button class="month-pick" type="button" data-month="8" aria-pressed="false" aria-controls="monthPanel" aria-label="September, Step 9: Repair, One Choice at a Time">Sep</button><button class="month-pick" type="button" data-month="9" aria-pressed="false" aria-controls="monthPanel" aria-label="October, Step 10: The Practice of Returning">Oct</button><button class="month-pick" type="button" data-month="10" aria-pressed="false" aria-controls="monthPanel" aria-label="November, Step 11: Listening Beyond the Noise">Nov</button><button class="month-pick" type="button" data-month="11" aria-pressed="false" aria-controls="monthPanel" aria-label="December, Step 12: A Life Given Back">Dec</button></div><div class="month-panel" id="monthPanel" role="region" aria-live="polite" aria-label="Selected month">
+<section class="section-pad journey reader-first-journey" id="journey" aria-labelledby="book-title"><div class="wrap journey-layout"><div class="section-head" id="book"><div class="eyebrow">Inside the book</div><h2 id="book-title">Twelve months.<br>One day at a time.</h2><p class="consolidated-book-intro"><strong>T.Y.M.E. — Today You Mean Everything: A Sober Companion</strong> by William Meyers offers 365 daily reflections for recovery and everyday life. Honest reflection. Practical action. One day at a time.</p><p>Each month draws from a Step of recovery. Tap to explore the book's chapter themes.</p></div><div class="journey-cover"><img src="tyme-sober-companion-cover.webp" width="720" height="1152" alt="Cover of A Sober Companion by William Meyers" loading="lazy" decoding="async"><p>William Meyers</p></div><div class="journey-browser"><div class="month-selector-head"><span>CHAPTER THEMES</span><span class="selector-meta">12 MONTHS · 12 STEPS</span></div><div class="month-grid" id="monthGrid" role="group" aria-label="Choose a month"><button class="month-pick active" type="button" data-month="0" aria-pressed="true" aria-controls="monthPanel" aria-label="January, Step 1: The Courage to Begin">Jan</button><button class="month-pick" type="button" data-month="1" aria-pressed="false" aria-controls="monthPanel" aria-label="February, Step 2: Trusting What We Cannot Control">Feb</button><button class="month-pick" type="button" data-month="2" aria-pressed="false" aria-controls="monthPanel" aria-label="March, Step 3: The Choice to Let Go">Mar</button><button class="month-pick" type="button" data-month="3" aria-pressed="false" aria-controls="monthPanel" aria-label="April, Step 4: Looking Without Looking Away">Apr</button><button class="month-pick" type="button" data-month="4" aria-pressed="false" aria-controls="monthPanel" aria-label="May, Step 5: The Courage to Be Known">May</button><button class="month-pick" type="button" data-month="5" aria-pressed="false" aria-controls="monthPanel" aria-label="June, Step 6: Making Room for Change">Jun</button><button class="month-pick" type="button" data-month="6" aria-pressed="false" aria-controls="monthPanel" aria-label="July, Step 7: Strength With Open Hands">Jul</button><button class="month-pick" type="button" data-month="7" aria-pressed="false" aria-controls="monthPanel" aria-label="August, Step 8: The Lives Our Choices Touch">Aug</button><button class="month-pick" type="button" data-month="8" aria-pressed="false" aria-controls="monthPanel" aria-label="September, Step 9: Repair, One Choice at a Time">Sep</button><button class="month-pick" type="button" data-month="9" aria-pressed="false" aria-controls="monthPanel" aria-label="October, Step 10: The Practice of Returning">Oct</button><button class="month-pick" type="button" data-month="10" aria-pressed="false" aria-controls="monthPanel" aria-label="November, Step 11: Listening Beyond the Noise">Nov</button><button class="month-pick" type="button" data-month="11" aria-pressed="false" aria-controls="monthPanel" aria-label="December, Step 12: A Life Given Back">Dec</button></div><div class="month-panel" id="monthPanel" role="region" aria-live="polite" aria-label="Selected month">
     <div class="month-panel-accent" aria-hidden="true"><svg viewBox="0 0 190 152" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
       <circle cx="106" cy="62" r="35" fill="#E4BF84" opacity=".22"/>
       <path d="M44 72a62 62 0 0 1 124 0M24 72a82 82 0 0 1 164 0" stroke="#C89658" stroke-width="1.5" opacity=".42"/>
@@ -949,8 +973,9 @@
   </div></div></div><div class="wrap book-purchase-row" aria-label="Book formats">
       <div class="book-purchase-copy"><strong>Want to keep reading?</strong><span>Explore the complete book in the format that works for you.</span></div>
       <div class="book-purchase-actions">
-        <a class="btn btn-dark" href="https://www.amazon.com/dp/B0HQY8BFKL" target="_blank" rel="noopener noreferrer">Paperback on Amazon ↗</a>
-        <a class="btn book-kindle-btn" href="https://www.amazon.com/dp/B0HQV7DYGN" target="_blank" rel="noopener noreferrer">Kindle on Amazon ↗</a>
+        <a class="btn btn-primary" href="https://www.amazon.com/dp/B0HQY8BFKL" target="_blank" rel="noopener noreferrer">Paperback on Amazon ↗</a>
+        <a class="btn btn-primary" href="https://www.amazon.com/dp/B0HT9XLVWG" target="_blank" rel="noopener noreferrer">Hardcover on Amazon ↗</a>
+        <a class="btn btn-primary" href="https://www.amazon.com/dp/B0HQV7DYGN" target="_blank" rel="noopener noreferrer">Kindle on Amazon ↗</a>
       </div>
     </div></section>
     
@@ -981,7 +1006,7 @@
           </div>
         </div>
         <div class="invitation-action">
-          <a class="btn btn-dark" href="mailto:willsmynamelb@gmail.com?subject=Connecting%20with%20T.Y.M.E.">Share Your Thoughts ↗</a>
+          <a class="btn btn-dark" href="mailto:tymeprojectorg@gmail.com?subject=Connecting%20with%20T.Y.M.E.">Share Your Thoughts ↗</a>
           <p>Please avoid including private medical or recovery details in email.</p>
         </div>
       </div>
@@ -996,7 +1021,7 @@
       <p>Whether you're reaching out about the book, sharing an idea, or exploring a possible partnership, you can contact T.Y.M.E. here.</p>
       <p class="contact-note">Please do not include private medical or recovery details in email. T.Y.M.E. does not provide clinical or emergency services.</p>
     </div>
-    <aside class="founder-card"><h3>Connect with T.Y.M.E.</h3><p>Questions about the book, partnership ideas, or thoughts about the broader recovery mission are welcome.</p><p><strong>Email</strong><br><a class="contact-link" href="mailto:willsmynamelb@gmail.com">willsmynamelb@gmail.com</a></p><a class="btn btn-dark" href="mailto:willsmynamelb@gmail.com?subject=T.Y.M.E.%20inquiry">Send an Email ↗</a><p style="font-size:.9rem;margin:14px 0 0"><a class="btn facebook-follow-btn" href="https://www.facebook.com/tyme.today.you.mean.everything" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M22 12a10 10 0 1 0-11.56 9.87v-6.98H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.23.2 2.23.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.98A10 10 0 0 0 22 12Z"/></svg>Follow T.Y.M.E. on Facebook ↗</a></p><p style="font-size:.82rem;margin:20px 0 0">T.Y.M.E. does not currently offer housing, treatment, or clinical services.</p></aside>
+    <aside class="founder-card"><h3>Connect with T.Y.M.E.</h3><p>Questions about the book, partnership ideas, or thoughts about the broader recovery mission are welcome.</p><p><strong>Email</strong><br><a class="contact-link" href="mailto:tymeprojectorg@gmail.com">tymeprojectorg@gmail.com</a></p><a class="btn btn-dark" href="mailto:tymeprojectorg@gmail.com?subject=T.Y.M.E.%20inquiry">Send an Email ↗</a><p style="font-size:.9rem;margin:14px 0 0"><a class="btn facebook-follow-btn" href="https://www.facebook.com/tyme.today.you.mean.everything" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M22 12a10 10 0 1 0-11.56 9.87v-6.98H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.23.2 2.23.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.98A10 10 0 0 0 22 12Z"/></svg>Follow T.Y.M.E. on Facebook ↗</a></p><p style="font-size:.82rem;margin:20px 0 0">T.Y.M.E. does not currently offer housing, treatment, or clinical services.</p></aside>
   </div>
 </section>
 </main>
@@ -1139,10 +1164,11 @@
       menu.setAttribute('aria-label','Open navigation');
       menu.focus();
     });
-    // Count visits to the Amazon paperback and Kindle listings separately.
+    // Count visits to each Amazon book-format listing separately.
     // These are outbound-link clicks, not confirmed purchases.
     const bookClickEvents={
       'B0HQY8BFKL':'amazon_paperback_click',
+      'B0HT9XLVWG':'amazon_hardcover_click',
       'B0HQV7DYGN':'amazon_kindle_click'
     };
     document.querySelectorAll('a[href]').forEach(link=>{

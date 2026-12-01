@@ -23,10 +23,10 @@ const v38Fingerprint = text => {
 };
 const reflectionFingerprint = async (page, day) => {
   const entry = page.locator('[data-reader-day="'+day+'"]');
-  const fields = await entry.locator('.sample-date,h3,.epigraph,.body p,.reader-prompts .prompt-label,.reader-prompts p').allTextContents();
+  const fields = await entry.locator('.sample-date,h3,.epigraph,.body p,.prompt-label,.prompt-label + p').allTextContents();
   return v38Fingerprint(fields.join(' '));
 };
-const report = { baseline:'Living Vision Concept B (195:1314 / 195:1416); approved opening and existing lower site', branch: process.env.GITHUB_REF_NAME || 'local', checks: [], viewports: [], axe: [], pageErrors: [], consoleErrors: [], notes: [] };
+const report = { baseline:'Reader-first consolidation (210:718 / 210:1035); approved Vision and existing reader/portal', branch: process.env.GITHUB_REF_NAME || 'local', checks: [], viewports: [], axe: [], pageErrors: [], consoleErrors: [], notes: [] };
 const checks = (name, condition, details = '') => {
   report.checks.push({ name, pass: Boolean(condition), details });
   console.log((condition ? 'PASS' : 'FAIL') + ' ' + name + (details ? ' :: ' + details : ''));
@@ -54,17 +54,13 @@ try {
     await page.setViewportSize({width,height:900});
     await page.goto(BASE,{waitUntil:'domcontentloaded'});
     await page.evaluate(() => document.fonts.ready);
-    const bookCover=page.locator('#book .mission-book-cover');
-    await bookCover.scrollIntoViewIfNeeded({timeout:5000});
-    await bookCover.evaluate(img=>img.decode().catch(()=>{}),undefined,{timeout:5000});
-    // The lower book-cover image is intentionally lazy-loaded. Trigger its
-    // fetch before verifying it, rather than treating lazy loading as a failure.
+    // The single authentic cover is lazy-loaded; trigger and decode it.
     await page.locator('.journey-cover img').scrollIntoViewIfNeeded();
     await page.locator('.journey-cover img').evaluate(img=>img.decode().catch(()=>{}));
     await page.evaluate(()=>window.scrollTo(0,0));
     const metrics=await page.evaluate(()=>{
       const hero=document.querySelector('.hero');
-      const btns=[...document.querySelectorAll('.living-vision-invitation .home-actions a, #book .lower-gold-actions a, .reader-day-btn, .month-pick, #menuButton')]
+      const btns=[...document.querySelectorAll('.living-vision-invitation .home-actions a, .book-purchase-actions a, .reader-day-btn, .month-pick, #menuButton')]
         .filter(el=>el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0)
         .map(el=>({name:el.getAttribute('aria-label')||el.textContent.trim().slice(0,25),w:Math.round(el.getBoundingClientRect().width),h:Math.round(el.getBoundingClientRect().height)}));
       return {
@@ -73,11 +69,11 @@ try {
         heroHeight:Math.round(hero.getBoundingClientRect().height),
         navHeight:Math.round(document.querySelector('.nav-wrap').getBoundingClientRect().height),
         heroCopy:(()=>{const r=document.querySelector('.hero-copy').getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width)};})(),
-        bookCover:(()=>{const r=document.querySelector('#book .mission-book-cover').getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height)};})(),
-        factsY:Math.round(document.querySelector('#book .book-facts').getBoundingClientRect().y),
-        missionOrder:['home','vision','book','development'].every((id,i,ids)=>i===0||Boolean(document.getElementById(ids[i-1])?.compareDocumentPosition(document.getElementById(id)) & Node.DOCUMENT_POSITION_FOLLOWING)),
+        bookCover:(()=>{const r=document.querySelector('.journey-cover img').getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height)};})(),
+        coverCount:document.querySelectorAll('img[src="tyme-sober-companion-cover.webp"]').length,
+        missionOrder:['home','vision','development','journey'].every((id,i,ids)=>i===0||Boolean(document.getElementById(ids[i-1])?.compareDocumentPosition(document.getElementById(id)) & Node.DOCUMENT_POSITION_FOLLOWING)),
         headings:[...document.querySelectorAll('h1')].map(x=>x.textContent.trim()),
-        coverLoaded:[...document.querySelectorAll('#book .mission-book-cover,.journey-cover img')].every(x=>x.complete && x.naturalWidth>0),
+        coverLoaded:document.querySelector('.journey-cover img')?.naturalWidth>0,
         svgLoaded:[hero,hero.querySelector('.mission-title')].some(el=>el&&getComputedStyle(el).backgroundImage.includes('illuminated-path-hero.svg')),
         fontLibre:document.fonts.check('400 20px "Libre Baskerville"'),
         fontInter:document.fonts.check('400 20px "Inter"'),
@@ -95,17 +91,17 @@ try {
       const passage=vision.querySelector('.vision-copy'), heading=vision.querySelector('#vision-title'), closing=vision.querySelector('.vision-statement');
       const rect=e=>e.getBoundingClientRect();
       return {heroHeight:rect(hero).height,visionTop:rect(vision).top,visionColor:getComputedStyle(vision).backgroundColor,bodyColor:getComputedStyle(passage.querySelector('p')).color,headingColor:getComputedStyle(heading).color,
-        heroActions:hero.querySelectorAll('.home-actions a').length,invitationActions:[...invitation.querySelectorAll('a')].map(a=>a.textContent.trim()),bookActions:book.querySelectorAll('.lower-gold-actions a').length,
-        order:!!(vision.compareDocumentPosition(invitation)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(invitation.compareDocumentPosition(book)&Node.DOCUMENT_POSITION_FOLLOWING),
+        heroActions:hero.querySelectorAll('.home-actions a').length,invitationActions:[...invitation.querySelectorAll('a')].map(a=>a.textContent.trim()),bookActions:document.querySelectorAll('#journey .book-purchase-actions a').length,
+        order:!!(vision.compareDocumentPosition(invitation)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(invitation.compareDocumentPosition(document.querySelector('#development'))&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(document.querySelector('#development').compareDocumentPosition(book)&Node.DOCUMENT_POSITION_FOLLOWING),
         passageWidth:rect(passage).width,closingContained:rect(closing).bottom<=rect(vision).bottom,
         bodyFits:passage.scrollWidth<=passage.clientWidth+1,headerBottom:document.querySelector('.nav-wrap').getBoundingClientRect().bottom};
     });
     checks(width+'px dark Vision palette',visionMetrics.visionColor==='rgb(9, 45, 50)'&&visionMetrics.bodyColor==='rgb(247, 242, 228)'&&visionMetrics.headingColor==='rgb(233, 196, 138)',JSON.stringify(visionMetrics));
-    checks(width+'px Vision precedes single Facebook invitation and book',visionMetrics.order&&visionMetrics.heroActions===0&&visionMetrics.invitationActions.length===1&&visionMetrics.invitationActions[0].includes('Follow on Facebook')&&visionMetrics.bookActions===4);
+    checks(width+'px Vision and single Facebook invitation precede reader then book',visionMetrics.order&&visionMetrics.heroActions===0&&visionMetrics.invitationActions.length===1&&visionMetrics.invitationActions[0].includes('Follow on Facebook')&&visionMetrics.bookActions===3);
     checks(width+'px complete Vision fits without clipping',visionMetrics.bodyFits&&visionMetrics.closingContained&&visionMetrics.passageWidth<=658.5);
     if(width<=740) checks(width+'px compact opening reveals Vision promptly',visionMetrics.heroHeight>=261&&visionMetrics.heroHeight<=340,JSON.stringify(visionMetrics));
     checks(width+'px original SVG background',metrics.svgLoaded);
-    checks(width+'px authentic cover(s) loaded',metrics.coverLoaded);
+    checks(width+'px single authentic cover loaded',metrics.coverLoaded&&metrics.coverCount===1);
     checks(width+'px primary controls min 44px',metrics.smallControls.length===0,JSON.stringify(metrics.smallControls));
     if(width===390 || width===1440) {
       await page.screenshot({path:'qa-results/homepage-'+width+'.png',fullPage:true,animations:'disabled'});
@@ -119,11 +115,12 @@ try {
 
   await page.setViewportSize({width:390,height:844});
   await page.goto(BASE,{waitUntil:'domcontentloaded'});
-  // Living Vision moves the reader CTA to the book section; verify native navigation there.
+  // The duplicate book CTA is removed. Verify the existing navigation link on every layout.
   for(const width of [320,390,1440]) {
     await page.setViewportSize({width,height:900});
     await page.goto(BASE,{waitUntil:'domcontentloaded'});
-    const jump=page.locator('#book .mission-book-sample a[href="#development"]');
+    if(await page.locator('#menuButton').isVisible()) await page.locator('#menuButton').click();
+    const jump=page.locator('#navLinks a[href="#development"]');
     checks(width+'px visible reader shortcut',await jump.count()===1 && await jump.isVisible());
     if(width===390){await jump.focus();await page.keyboard.press('Enter');}else{await jump.click();}
     const result=await page.evaluate(()=>{
@@ -169,7 +166,7 @@ try {
         && await page.locator('[data-reader-day="'+day+'"]').isVisible()
         && await page.locator('.reader-entry:visible').count()===1
         && await page.locator('[data-reader-select="'+day+'"]').getAttribute('aria-pressed')==='true'
-        && await page.locator('[data-reader-day="'+day+'"] .reader-prompts .prompt-label').count()===3;
+        && await page.locator('[data-reader-day="'+day+'"] .prompt-label').count()===3;
     });
   }
   await verify('Day 7 does not claim completion from page selection',async()=>{
@@ -203,10 +200,27 @@ try {
 
   const anchors=await page.locator('a[href^="#"]').evaluateAll(els=>els.map(el=>({href:el.getAttribute('href'),exists:!!document.getElementById(el.getAttribute('href').slice(1))})));
   checks('Every internal anchor points to an existing element',anchors.every(x=>x.exists),JSON.stringify(anchors.filter(x=>!x.exists)));
+  checks('Removed duplicate section and kept both book anchors',await page.locator('.mission-first-book').count()===0 && await page.locator('#book').count()===1 && await page.locator('#journey').count()===1);
+  const formats=await page.locator('#journey .book-purchase-actions a').evaluateAll(els=>els.map(el=>({url:el.href,label:el.textContent.trim()})));
+  const expectedFormats=[['Paperback','B0HQY8BFKL'],['Hardcover','B0HT9XLVWG'],['Kindle','B0HQV7DYGN']];
+  checks('All three format buttons have exact Amazon URLs and labels',formats.length===3&&expectedFormats.every(([label,id],i)=>formats[i].label.startsWith(label)&&formats[i].url==='https://www.amazon.com/dp/'+id),JSON.stringify(formats));
+  const emails=await page.locator('a[href^="mailto:"]').evaluateAll(els=>els.map(el=>el.getAttribute('href')));
+  checks('All three contact links use new mailbox',emails.length===3&&emails.every(url=>url.split('?')[0]==='mailto:tymeprojectorg@gmail.com')&&await page.locator('.contact-link').textContent()==='tymeprojectorg@gmail.com',JSON.stringify(emails));
+  const events=await page.evaluate(()=>{
+    // Intercept default navigation and inspect local gtag queue only; no external requests.
+    const collected=[];
+    for(const a of document.querySelectorAll('#journey .book-purchase-actions a')){
+      a.addEventListener('click',e=>e.preventDefault(),{once:true});
+      a.click();
+      collected.push(Array.from(window.dataLayer.at(-1)).slice(0,2));
+    }
+    return collected;
+  });
+  checks('Format buttons queue distinct outbound analytics events locally',JSON.stringify(events)===JSON.stringify([['event','amazon_paperback_click'],['event','amazon_hardcover_click'],['event','amazon_kindle_click']]),JSON.stringify(events));
   const links=await page.locator('a[target="_blank"]').evaluateAll(els=>els.map(el=>({href:el.href,rel:el.rel})));
   checks('External new-tab links protect opener',links.every(x=>x.rel.includes('noopener')),JSON.stringify(links.filter(x=>!x.rel.includes('noopener'))));
   const preserved=await page.evaluate(()=>({
-    original7:[...document.querySelectorAll('[data-reader-day]')].every(x=>x.querySelector('.body')&&x.querySelectorAll('.reader-prompts p').length===3),
+    original7:[...document.querySelectorAll('[data-reader-day]')].every(x=>x.querySelector('.body')&&x.querySelectorAll('.prompt-label + p').length===3),
     noPromptInputs:document.querySelectorAll('.reader-entry input,.reader-entry textarea').length===0,
     analyticsFlagInScript:document.documentElement.outerHTML.includes('tyme_analytics_opt_out_v1'),
     vision:document.querySelector('#vision')?.textContent.includes('My vision for'),
@@ -236,9 +250,9 @@ try {
     const entries=[...document.querySelectorAll('[data-reader-day]')];
     return entries.every(entry=>{
       const body=entry.querySelector('.body');
-      const prompts=entry.querySelector('.reader-prompts');
-      const labels=prompts?[...prompts.querySelectorAll('.prompt-label')].map(x=>x.textContent.trim()):[];
-      return !!body&&!!prompts&&body.compareDocumentPosition(prompts)&Node.DOCUMENT_POSITION_FOLLOWING
+      const prompts=[...entry.querySelectorAll('.prompt-label')];
+      const labels=prompts.map(x=>x.textContent.trim());
+      return !!body&&prompts.length===3&&prompts.every(p=>Boolean(body.compareDocumentPosition(p)&Node.DOCUMENT_POSITION_FOLLOWING)&&p.nextElementSibling?.tagName==='P')
         && labels.length===3 && labels[0].includes('Practice')
         && labels[1].includes('Ask Yourself')
         && labels[2].includes('Carry This');
