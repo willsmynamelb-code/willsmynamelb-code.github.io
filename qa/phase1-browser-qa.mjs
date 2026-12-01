@@ -8,8 +8,8 @@ import AxeBuilder from '@axe-core/playwright';
 
 const BASE = 'http://127.0.0.1:8765/';
 const widths = [320, 360, 390, 768, 1024, 1440];
-// Legacy Figma geometry was for the former book-first hero; the current mission-first layout
-// is checked for order, reflow, image loading and interactions, not against obsolete coordinates.
+// Approved institutional outreach Figma 216:801 / 216:1174: check book-first order, reflow,
+// cover loading, free-sample visibility and institutional contact without weakening reader tests.
 // Frozen fingerprints of all seven approved V38 web reflections, checked against manuscript pp. 7–13.
 // FNV-1a over NFC Unicode code points with whitespace normalized; detects accidental wording drift.
 // Includes date, title, opening, all body paragraphs, and all three labels and prompts.
@@ -26,7 +26,7 @@ const reflectionFingerprint = async (page, day) => {
   const fields = await entry.locator('.sample-date,h3,.epigraph,.body p,.prompt-label,.prompt-label + p').allTextContents();
   return v38Fingerprint(fields.join(' '));
 };
-const report = { baseline:'Reader-first consolidation (210:718 / 210:1035); approved Vision and existing reader/portal', branch: process.env.GITHUB_REF_NAME || 'local', checks: [], viewports: [], axe: [], pageErrors: [], consoleErrors: [], notes: [] };
+const report = { baseline:'Institutional outreach (216:801 / 216:1174); approved Vision and existing reader/portal', branch: process.env.GITHUB_REF_NAME || 'local', checks: [], viewports: [], axe: [], pageErrors: [], consoleErrors: [], notes: [] };
 const checks = (name, condition, details = '') => {
   report.checks.push({ name, pass: Boolean(condition), details });
   console.log((condition ? 'PASS' : 'FAIL') + ' ' + name + (details ? ' :: ' + details : ''));
@@ -54,13 +54,13 @@ try {
     await page.setViewportSize({width,height:900});
     await page.goto(BASE,{waitUntil:'domcontentloaded'});
     await page.evaluate(() => document.fonts.ready);
-    // The single authentic cover is lazy-loaded; trigger and decode it.
-    await page.locator('.journey-cover img').scrollIntoViewIfNeeded();
-    await page.locator('.journey-cover img').evaluate(img=>img.decode().catch(()=>{}));
+    // The single authentic cover is in the hero; ensure it decodes.
+    await page.locator('.outreach-hero .hero-cover').scrollIntoViewIfNeeded();
+    await page.locator('.outreach-hero .hero-cover').evaluate(img=>img.decode().catch(()=>{}));
     await page.evaluate(()=>window.scrollTo(0,0));
     const metrics=await page.evaluate(()=>{
       const hero=document.querySelector('.hero');
-      const btns=[...document.querySelectorAll('.living-vision-invitation .home-actions a, .book-purchase-actions a, .reader-day-btn, .month-pick, #menuButton')]
+      const btns=[...document.querySelectorAll('.outreach-hero .home-actions a, .outreach-institution-link, .outreach-org-actions a, .living-vision-invitation .home-actions a, .book-purchase-actions a, .reader-day-btn, .month-pick, #menuButton')]
         .filter(el=>el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0)
         .map(el=>({name:el.getAttribute('aria-label')||el.textContent.trim().slice(0,25),w:Math.round(el.getBoundingClientRect().width),h:Math.round(el.getBoundingClientRect().height)}));
       return {
@@ -69,11 +69,11 @@ try {
         heroHeight:Math.round(hero.getBoundingClientRect().height),
         navHeight:Math.round(document.querySelector('.nav-wrap').getBoundingClientRect().height),
         heroCopy:(()=>{const r=document.querySelector('.hero-copy').getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width)};})(),
-        bookCover:(()=>{const r=document.querySelector('.journey-cover img').getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height)};})(),
+        bookCover:(()=>{const r=document.querySelector('.outreach-hero .hero-cover').getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height)};})(),
         coverCount:document.querySelectorAll('img[src="tyme-sober-companion-cover.webp"]').length,
-        missionOrder:['home','vision','development','journey'].every((id,i,ids)=>i===0||Boolean(document.getElementById(ids[i-1])?.compareDocumentPosition(document.getElementById(id)) & Node.DOCUMENT_POSITION_FOLLOWING)),
+        missionOrder:['home','development','journey','institutions','vision-intro','vision'].every((id,i,ids)=>i===0||Boolean(document.getElementById(ids[i-1])?.compareDocumentPosition(document.getElementById(id)) & Node.DOCUMENT_POSITION_FOLLOWING)),
         headings:[...document.querySelectorAll('h1')].map(x=>x.textContent.trim()),
-        coverLoaded:document.querySelector('.journey-cover img')?.naturalWidth>0,
+        coverLoaded:document.querySelector('.outreach-hero .hero-cover')?.naturalWidth>0,
         svgLoaded:[hero,hero.querySelector('.mission-title')].some(el=>el&&getComputedStyle(el).backgroundImage.includes('illuminated-path-hero.svg')),
         fontLibre:document.fonts.check('400 20px "Libre Baskerville"'),
         fontInter:document.fonts.check('400 20px "Inter"'),
@@ -85,21 +85,26 @@ try {
     report.viewports.push(metrics);
     console.log('VIEWPORT METRICS '+JSON.stringify(metrics));
     checks(width+'px horizontal reflow',metrics.scrollWidth<=width+1,'scrollWidth '+metrics.scrollWidth);
-    checks(width+'px mission-first section order',metrics.missionOrder);
+    checks(width+'px book-first institutional section order',metrics.missionOrder);
     const visionMetrics=await page.evaluate(()=>{
       const hero=document.querySelector('#home'), vision=document.querySelector('#vision'), invitation=document.querySelector('.living-vision-invitation'), book=document.querySelector('#book');
       const passage=vision.querySelector('.vision-copy'), heading=vision.querySelector('#vision-title'), closing=vision.querySelector('.vision-statement');
       const rect=e=>e.getBoundingClientRect();
       return {heroHeight:rect(hero).height,visionTop:rect(vision).top,visionColor:getComputedStyle(vision).backgroundColor,bodyColor:getComputedStyle(passage.querySelector('p')).color,headingColor:getComputedStyle(heading).color,
         heroActions:hero.querySelectorAll('.home-actions a').length,invitationActions:[...invitation.querySelectorAll('a')].map(a=>a.textContent.trim()),bookActions:document.querySelectorAll('#journey .book-purchase-actions a').length,
-        order:!!(vision.compareDocumentPosition(invitation)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(invitation.compareDocumentPosition(document.querySelector('#development'))&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(document.querySelector('#development').compareDocumentPosition(book)&Node.DOCUMENT_POSITION_FOLLOWING),
+        order:!!(vision.compareDocumentPosition(invitation)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(book.compareDocumentPosition(document.querySelector('#institutions'))&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(document.querySelector('#institutions').compareDocumentPosition(vision)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(document.querySelector('#development').compareDocumentPosition(book)&Node.DOCUMENT_POSITION_FOLLOWING),
         passageWidth:rect(passage).width,closingContained:rect(closing).bottom<=rect(vision).bottom,
         bodyFits:passage.scrollWidth<=passage.clientWidth+1,headerBottom:document.querySelector('.nav-wrap').getBoundingClientRect().bottom};
     });
     checks(width+'px dark Vision palette',visionMetrics.visionColor==='rgb(9, 45, 50)'&&visionMetrics.bodyColor==='rgb(247, 242, 228)'&&visionMetrics.headingColor==='rgb(233, 196, 138)',JSON.stringify(visionMetrics));
-    checks(width+'px Vision and single Facebook invitation precede reader then book',visionMetrics.order&&visionMetrics.heroActions===0&&visionMetrics.invitationActions.length===1&&visionMetrics.invitationActions[0].includes('Follow on Facebook')&&visionMetrics.bookActions===3);
+    checks(width+'px reader and book precede institutional section and preserved Vision/Facebook invitation',visionMetrics.order&&visionMetrics.heroActions===2&&visionMetrics.invitationActions.length===1&&visionMetrics.invitationActions[0].includes('Follow on Facebook')&&visionMetrics.bookActions===3);
     checks(width+'px complete Vision fits without clipping',visionMetrics.bodyFits&&visionMetrics.closingContained&&visionMetrics.passageWidth<=658.5);
-    if(width<=740) checks(width+'px compact opening reveals Vision promptly',visionMetrics.heroHeight>=261&&visionMetrics.heroHeight<=340,JSON.stringify(visionMetrics));
+    const outreach=await page.evaluate(()=>{
+      const c=document.querySelector('#home .hero-cover'), a=document.querySelector('#home .outreach-primary'), h=document.querySelector('#home h1'), org=document.querySelector('#home .outreach-institution-link');
+      const r=e=>e.getBoundingClientRect();
+      return {coverTop:r(c).top,coverBottom:r(c).bottom,ctaTop:r(a).top,ctaBottom:r(a).bottom,ctaText:a.textContent.trim(),ctaHref:a.getAttribute('href'),title:h.textContent.trim(),institutionHref:org.getAttribute('href'),heroBottom:r(document.querySelector('#home')).bottom,viewport:innerHeight,headerBottom:r(document.querySelector('.nav-wrap')).bottom};
+    });
+    checks(width+'px book cover and free-reading CTA are in the opening',outreach.coverTop>=outreach.headerBottom-1&&outreach.coverBottom<=outreach.heroBottom&&outreach.ctaTop>=outreach.headerBottom-1&&outreach.ctaBottom<=outreach.viewport&&outreach.ctaText==='Read 7 Free Daily Reflections'&&outreach.ctaHref==='#development'&&outreach.title==='A Sober Companion'&&outreach.institutionHref==='#institutions',JSON.stringify(outreach));
     checks(width+'px original SVG background',metrics.svgLoaded);
     checks(width+'px single authentic cover loaded',metrics.coverLoaded&&metrics.coverCount===1);
     checks(width+'px primary controls min 44px',metrics.smallControls.length===0,JSON.stringify(metrics.smallControls));
@@ -115,7 +120,7 @@ try {
 
   await page.setViewportSize({width:390,height:844});
   await page.goto(BASE,{waitUntil:'domcontentloaded'});
-  // The duplicate book CTA is removed. Verify the existing navigation link on every layout.
+  // Verify the existing navigation link and the newly restored hero free-sample shortcut.
   for(const width of [320,390,1440]) {
     await page.setViewportSize({width,height:900});
     await page.goto(BASE,{waitUntil:'domcontentloaded'});
@@ -148,6 +153,17 @@ try {
       result.headingBottom<=result.viewport && result.headingVisible,JSON.stringify(result));
   }
   await page.setViewportSize({width:390,height:844});
+  await page.goto(BASE,{waitUntil:'domcontentloaded'});
+  await page.locator('#home .outreach-primary').click();
+  checks('Hero free-sample CTA navigates to reader',await page.evaluate(()=>location.hash==='#development'));
+  await page.goto(BASE,{waitUntil:'domcontentloaded'});
+  await page.locator('#home .outreach-secondary').click();
+  checks('Hero full-book CTA navigates to chapter and purchase section',await page.evaluate(()=>location.hash==='#journey'));
+  await page.goto(BASE,{waitUntil:'domcontentloaded'});
+  await page.locator('#home .outreach-institution-link').click();
+  checks('Hero institutional link navigates to program section',await page.evaluate(()=>location.hash==='#institutions'));
+  await page.locator('#institutions a[href="#development"]').click();
+  checks('Institutional sample link navigates to reader',await page.evaluate(()=>location.hash==='#development'));
   await page.goto(BASE,{waitUntil:'domcontentloaded'});
   await verify('Mobile menu begins collapsed',async()=>await page.locator('#menuButton').getAttribute('aria-expanded')==='false');
   await page.locator('#menuButton').click();
@@ -205,7 +221,8 @@ try {
   const expectedFormats=[['Paperback','B0HQY8BFKL'],['Hardcover','B0HT9XLVWG'],['Kindle','B0HQV7DYGN']];
   checks('All three format buttons have exact Amazon URLs and labels',formats.length===3&&expectedFormats.every(([label,id],i)=>formats[i].label.startsWith(label)&&formats[i].url==='https://www.amazon.com/dp/'+id),JSON.stringify(formats));
   const emails=await page.locator('a[href^="mailto:"]').evaluateAll(els=>els.map(el=>el.getAttribute('href')));
-  checks('All three contact links use new mailbox',emails.length===3&&emails.every(url=>url.split('?')[0]==='mailto:tymeprojectorg@gmail.com')&&await page.locator('.contact-link').textContent()==='tymeprojectorg@gmail.com',JSON.stringify(emails));
+  checks('All four contact links use approved mailbox',emails.length===4&&emails.every(url=>url.split('?')[0]==='mailto:tymeprojectorg@gmail.com')&&await page.locator('.contact-link').textContent()==='tymeprojectorg@gmail.com',JSON.stringify(emails));
+  checks('Institutional contact and privacy copy preserved',await page.locator('#institutions a[href^="mailto:"]').getAttribute('href')==='mailto:tymeprojectorg@gmail.com?subject=T.Y.M.E.%20institutional%20inquiry' && (await page.locator('#institutions').textContent()).includes('Please avoid including private medical or recovery details in email.') && (await page.locator('#institutions').textContent()).includes('not replace professional treatment.'));
   const events=await page.evaluate(()=>{
     // Intercept default navigation and inspect local gtag queue only; no external requests.
     const collected=[];
