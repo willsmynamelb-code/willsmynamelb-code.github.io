@@ -807,6 +807,10 @@
     .outreach-org-actions .btn { width:min(100%,340px); }
     .outreach-institutions .outreach-disclaimer { font-size:.875rem; margin-bottom:14px; }
     .mission-first-hero h2 { font-family:'Libre Baskerville',Georgia,serif; font-weight:400; }
+    @media(min-width:741px) and (max-width:1279px) {
+      .outreach-hero .hero-inner { padding-block:72px 64px; }
+      .outreach-hero .hero-copy { grid-template-columns:minmax(0,1.65fr) minmax(0,1fr); column-gap:clamp(30px,5vw,64px); }
+    }
     @media(max-width:740px) {
       .outreach-hero.hero { background-size:auto 1254px; background-position:calc(50% - 176px) -290px; }
       .outreach-hero.hero::before { background:rgba(9,45,50,.66); }
