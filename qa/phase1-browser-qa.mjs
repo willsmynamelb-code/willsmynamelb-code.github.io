@@ -357,6 +357,12 @@ try {
       outreachReflow.bookFits&&outreachReflow.heroFits&&outreachReflow.institutionFits,JSON.stringify(outreachReflow));
     const heroFit=await page.locator('#home .outreach-title,#home h1,#home .awakening-title-accent,#home .awakening-introduction,#home .awakening-tagline,#home .outreach-description,#home .outreach-formats,#home .outreach-actions a,#home .outreach-institution-link').evaluateAll(els=>els.filter(el=>el.clientWidth>0).map(el=>({text:el.textContent.trim().slice(0,40),width:el.clientWidth,scroll:el.scrollWidth})).filter(e=>e.scroll>e.width+3));
     checks('Golden Awakening title and opening copy fit at 200% text size, '+width+'px',heroFit.length===0,JSON.stringify(heroFit));
+    const intactTitle=await page.locator('#home .awakening-title-accent').evaluate(el=>{
+      const range=document.createRange();range.selectNodeContents(el);
+      const rects=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);
+      return {word:el.textContent.trim(),lines:new Set(rects.map(r=>Math.round(r.top))).size};
+    });
+    checks('Golden Awakening Companion remains an intact word at 200%, '+width+'px',intactTitle.word==='Companion'&&intactTitle.lines===1,JSON.stringify(intactTitle));
     const editorialFit=await page.locator('#journey .month-pick,#journey .month-nav,#journey .book-purchase-actions a,#institutions .outreach-org-actions a,#journey .month-summary,#institutions .editorial-institution-intro').evaluateAll(els=>els.map(el=>({text:el.textContent.trim().slice(0,30),width:el.clientWidth,scroll:el.scrollWidth})).filter(e=>e.scroll>e.width+3));
     checks('Editorial controls and copy fit at 200% text size, '+width+'px',editorialFit.length===0,JSON.stringify(editorialFit));
     const monthButtonsFit=await page.locator('.month-actions .month-nav').evaluateAll(els=>
