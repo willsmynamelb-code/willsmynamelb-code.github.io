@@ -925,7 +925,7 @@
         linear-gradient(90deg,rgba(9,45,50,.06),rgba(49,122,101,.20) 58%,rgba(233,196,138,.23));
       pointer-events:none;
     }
-    #home .hero-inner { min-height:690px; padding-block:55px 70px; }
+    #home .hero-inner { min-height:690px; padding-block:55px 70px; container:awakening / inline-size; font-size:1rem; }
     #home .hero-copy { row-gap:13px; }
     #home .outreach-title { max-width:100%; min-width:0; }
     #home h1 { font-size:clamp(2.1rem,4.24vw,3.8125rem); margin:0 0 4px; line-height:1.23; letter-spacing:normal; overflow-wrap:anywhere; hyphens:auto; }
@@ -954,6 +954,7 @@
       #home .hero-copy { grid-template-columns:minmax(0,34%) minmax(0,1fr); gap:12px 18px; }
       #home h1 { font-size:clamp(1.15rem,6.92vw,1.6875rem); line-height:1.23; margin-bottom:3px; }
       #home .awakening-title-accent { font-size:1em; }
+      #home .outreach-title { align-self:end; }
       #home .outreach-author { font-size:.875rem; }
       #home .hero-cover { margin:0; align-self:center; width:100%; }
       #home .outreach-formats { font-size:.75rem; line-height:1.45; }
@@ -963,13 +964,26 @@
       #institutions h2 { font-size:1.5625rem; }
       #institutions .outreach-org-actions .outreach-secondary { width:100%; }
     }
-    /* At narrow or enlarged text sizes, let the title use the whole reading column
-       rather than split a long word in a constrained grid track. */
+    /* Fallback for narrow screens; font-relative container queries also respond
+       to enlarged root text, unlike viewport media queries alone. */
     @media(max-width:23em) {
       #home .hero-copy { grid-template-columns:minmax(0,1fr); grid-template-areas:"eyebrow" "title" "cover" "formats" "description" "primary" "note" "secondary" "institution"; }
       #home .hero-cover { width:min(100%,105px); justify-self:start; }
-      #home h1 { font-size:1.625rem; }
-      #home .awakening-title-accent { display:inline; }
+      #home h1 { font-size:1.32rem; }
+    }
+    @media(max-width:740px) {
+      @container awakening (max-width:20em) {
+        #home .hero-copy { grid-template-columns:minmax(0,1fr); grid-template-areas:"eyebrow" "title" "cover" "formats" "description" "primary" "note" "secondary" "institution"; }
+        #home .outreach-title { align-self:start; }
+        #home .hero-cover { width:min(100%,116px); justify-self:start; }
+        #home h1 { font-size:1.32rem; }
+      }
+    }
+    @media(min-width:741px) {
+      @container awakening (max-width:24em) {
+        #home .hero-copy { grid-template-columns:minmax(0,1fr); grid-template-areas:"eyebrow" "title" "cover" "description" "formats" "actions" "note" "institution"; }
+        #home .hero-cover { width:min(100%,180px); justify-self:start; margin:0; }
+      }
     }
 
 </style>
