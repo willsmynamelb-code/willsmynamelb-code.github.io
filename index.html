@@ -798,7 +798,10 @@
     .outreach-note { grid-area:note; color:#e8ede2; font-size:.875rem; margin:0; }
     .outreach-institution-link { grid-area:institution; display:flex; align-items:center; min-height:44px; width:fit-content; max-width:100%; color:#e9c48a; font-size:1rem; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
     .outreach-hero a:focus-visible,.outreach-institutions a:focus-visible { outline:3px solid #fcf8f0; outline-offset:3px; }
-    .reader-first-journey .journey-layout { grid-template-columns:minmax(0,1fr); }
+    /* Single-column book browser: prevent implicit grid tracks from squeezing the heading. */
+    .reader-first-journey .journey-layout { display:flex; flex-direction:column; align-items:stretch; }
+    .reader-first-journey .journey-layout > * { width:100%; min-width:0; max-width:100%; overflow-wrap:anywhere; }
+    .reader-first-journey #book h2 { overflow-wrap:anywhere; hyphens:auto; }
     .outreach-institutions { background:#092d32; color:#e8ede2; padding-block:72px; border-top:1px solid rgba(233,196,138,.35); }
     .outreach-institutions .eyebrow { color:#e9c48a; }
     .outreach-institutions h2 { color:#fcf8f0; font-size:clamp(1.75rem,3vw,2.625rem); max-width:950px; margin:18px 0; line-height:1.25; }
