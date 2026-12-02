@@ -311,6 +311,20 @@ try {
     });
     checks('Text-only font scaling has no horizontal page overflow at '+width+'px',
       !scalable.horizontal,JSON.stringify(scalable));
+    const outreachReflow=await page.evaluate(()=>{
+      const layout=document.querySelector('#journey .journey-layout');
+      const book=document.querySelector('#book'), heading=document.querySelector('#book-title');
+      const style=getComputedStyle(layout);
+      const available=layout.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
+      const hero=document.querySelector('#home .hero-copy');
+      const institution=document.querySelector('#institutions-title');
+      const fits=el=>el.clientWidth>0 && el.scrollWidth<=el.clientWidth+3;
+      return {available, bookWidth:book.clientWidth, bookFits:fits(book)&&fits(heading),
+        heroFits:fits(hero), institutionFits:fits(institution)};
+    });
+    checks('Outreach and book sections retain full-width readable text at 200%, '+width+'px',
+      outreachReflow.available>0&&outreachReflow.bookWidth>=outreachReflow.available-3&&
+      outreachReflow.bookFits&&outreachReflow.heroFits&&outreachReflow.institutionFits,JSON.stringify(outreachReflow));
     const monthButtonsFit=await page.locator('.month-actions .month-nav').evaluateAll(els=>
       els.every(el=>el.scrollWidth<=el.clientWidth+2));
     checks('Month navigation labels fit buttons at 200% text size, '+width+'px',monthButtonsFit);
