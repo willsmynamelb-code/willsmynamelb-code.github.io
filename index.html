@@ -845,6 +845,77 @@
       .outreach-org-actions .btn { width:100%; }
     }
 
+
+    /* Editorial Journey — approved Figma 224:911 / 224:977. Scoped to chapter and institution sections. */
+    #journey.reader-first-journey { padding-block:64px; background:#092d32; }
+    #journey .journey-layout { display:flex; flex-direction:column; align-items:stretch; gap:30px; }
+    #journey #book { margin:0; width:100%; min-width:0; }
+    #journey #book .eyebrow { font-size:.6875rem; letter-spacing:0; color:#e9c48a !important; }
+    #journey #book h2 { font:400 clamp(2rem,3.34vw,3rem)/1.25 'Libre Baskerville',Georgia,serif; color:#fcf8f0; margin:30px 0; }
+    #journey #book .editorial-book-intro { margin:0; font-size:1.125rem; line-height:1.5; color:#e8ede2; }
+    #journey .journey-browser { display:flex; flex-direction:column; gap:20px; padding:28px; background:#123c3e; border:0; border-radius:16px; overflow:visible; box-shadow:none; }
+    #journey .month-selector-head { display:block; padding:0; border:0; background:transparent; color:#e9c48a; font-size:.6875rem; font-weight:600; letter-spacing:0; }
+    #journey .month-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; padding:0; background:transparent; }
+    #journey .month-pick { min-width:0; min-height:48px; padding:8px 4px; background:#092d32; color:#e8ede2; border:1px solid #829c93; border-radius:8px; box-shadow:none; font-size:.875rem; font-weight:600; line-height:1.3; overflow-wrap:anywhere; }
+    #journey .month-pick:hover { background:#245554; }
+    #journey .month-pick.active { background:#e9c48a; color:#123c3e; border-color:#e9c48a; }
+    #journey .month-pick.active::after { display:none; }
+    #journey .month-panel { padding:20px 0 0; margin:0; background:transparent; border:0; border-top:1px solid #4b6561; border-radius:0; }
+    #journey .month-panel-accent { display:none; }
+    #journey .month-meta { justify-content:flex-start; align-items:baseline; flex-wrap:wrap; gap:4px; color:#e9c48a; font-size:.6875rem; font-weight:600; letter-spacing:0; }
+    #journey .month-meta span:first-child { color:#e9c48a; }
+    #journey .month-meta span+span::before { content:"· "; }
+    #journey .month-feature { min-height:0; padding:16px 0 0; }
+    #journey .month-panel h3 { font:400 clamp(1.5625rem,2.44vw,2.1875rem)/1.25 'Libre Baskerville',Georgia,serif; margin:0 0 16px; color:#fcf8f0; overflow-wrap:anywhere; }
+    #journey .month-summary { margin:0; max-width:75ch; font-size:1.1875rem; line-height:1.5; color:#e8ede2; }
+    #journey .month-actions { display:grid; grid-template-columns:minmax(0,124px) minmax(0,1fr) minmax(0,124px); gap:8px; margin:16px 0 0; padding:0; border:0; background:transparent; align-items:center; }
+    #journey .month-nav { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:4px; min-width:0; min-height:48px; padding:8px; background:#092d32; color:#fcf8f0; border:1px solid #829c93; border-radius:24px; font-size:.8125rem; font-weight:600; line-height:1.3; overflow-wrap:anywhere; }
+    #journey .month-nav span { min-width:0; }
+    #journey .month-nav:hover { background:#245554; color:#fcf8f0; }
+    #journey .month-nav:disabled { opacity:.55; }
+    #journey .month-index,#journey .month-index span { color:#e9c48a; font-size:.8125rem; font-weight:600; padding:0; text-align:center; white-space:normal; letter-spacing:0; }
+    #journey .month-nav:focus-visible,#journey .month-pick:focus-visible { outline:3px solid #fcf8f0; outline-offset:3px; }
+    #journey .book-purchase-row { width:100%; margin:0; padding:0; border:0; background:transparent; text-align:center; }
+    #journey .book-purchase-copy { display:flex; flex-direction:column; gap:12px; align-items:center; }
+    #journey .book-purchase-copy strong { font:400 1.875rem/1.25 'Libre Baskerville',Georgia,serif; color:#fcf8f0; }
+    #journey .book-purchase-copy span { font-size:.875rem; color:#e8ede2; line-height:1.5; }
+    #journey .book-purchase-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:12px; }
+    #journey .book-purchase-actions .btn { background:#e9c48a; color:#123c3e; border:1px solid #e9c48a; border-radius:999px; min-height:50px; min-width:0; width:100%; white-space:normal; font-size:.875rem; font-weight:600; overflow-wrap:anywhere; }
+    #journey .book-purchase-actions .btn:hover { background:#f3d39e; }
+    #institutions.outreach-institutions { background:#f2ebdc; color:#123c3e; padding-block:64px; border:0; }
+    #institutions .wrap { display:flex; flex-direction:column; align-items:flex-start; gap:18px; }
+    #institutions .eyebrow { color:#885922; font-size:.6875rem; letter-spacing:0; }
+    #institutions h2 { color:#123c3e; font:400 clamp(1.75rem,2.92vw,2.625rem)/1.25 'Libre Baskerville',Georgia,serif; margin:0; max-width:950px; }
+    #institutions p { color:#123c3e; margin:0; max-width:950px; font-size:1.1875rem; line-height:1.5; }
+    #institutions .outreach-org-actions { flex-direction:row; align-items:center; flex-wrap:wrap; gap:18px; width:100%; margin:0; }
+    #institutions .outreach-primary { background:#123c3e; color:#fcf8f0; border:1px solid #123c3e; border-radius:999px; }
+    #institutions .outreach-primary:hover { background:#245554; color:#fcf8f0; }
+    #institutions .outreach-secondary { color:#123c3e; }
+    #institutions .outreach-secondary:hover { color:#885922; }
+    #institutions a:focus-visible { outline:3px solid #123c3e; outline-offset:3px; }
+    #institutions .outreach-disclaimer { color:#4b6561; font-size:.875rem; margin:0; }
+    #institutions .outreach-disclaimer:last-child { font-size:.8125rem; }
+    @media(max-width:1023px) {
+      #journey .month-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    }
+    @media(max-width:767px) {
+      #journey.reader-first-journey { padding-block:44px 48px; }
+      #journey .journey-layout { gap:24px; }
+      #journey #book h2 { font-size:1.875rem; margin:24px 0; }
+      #journey #book .editorial-book-intro { font-size:1rem; }
+      #journey .journey-browser { padding:16px; }
+      #journey .month-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      #journey .month-summary { font-size:1rem; }
+      #journey .month-actions { grid-template-columns:minmax(0,1fr) minmax(0,.94fr) minmax(0,1fr); }
+      #journey .book-purchase-copy strong { font-size:1.5rem; }
+      #journey .book-purchase-actions { grid-template-columns:minmax(0,1fr); gap:10px; }
+      #institutions.outreach-institutions { padding-block:42px; }
+      #institutions p { font-size:1rem; }
+      #institutions .outreach-org-actions { flex-direction:column; align-items:stretch; gap:8px; }
+      #institutions .outreach-org-actions .btn { width:100%; }
+    }
+    @media(prefers-reduced-motion:reduce) { #journey .month-pick,#journey .month-nav { transition:none; } }
+
 </style>
 </head>
 <body>
@@ -976,7 +1047,7 @@
   </div>
 </section>
 
-<section class="section-pad journey reader-first-journey" id="journey" aria-labelledby="book-title"><div class="wrap journey-layout"><div class="section-head" id="book"><div class="eyebrow">Inside the book</div><h2 id="book-title">Twelve months.<br>One day at a time.</h2><p class="consolidated-book-intro"><strong>T.Y.M.E. — Today You Mean Everything: A Sober Companion</strong> by William Meyers offers 365 daily reflections for recovery and everyday life. Honest reflection. Practical action. One day at a time.</p><p>Each month draws from a Step of recovery. Tap to explore the book's chapter themes.</p></div><div class="journey-browser"><div class="month-selector-head"><span>CHAPTER THEMES</span><span class="selector-meta">12 MONTHS · 12 STEPS</span></div><div class="month-grid" id="monthGrid" role="group" aria-label="Choose a month"><button class="month-pick active" type="button" data-month="0" aria-pressed="true" aria-controls="monthPanel" aria-label="January, Step 1: The Courage to Begin">Jan</button><button class="month-pick" type="button" data-month="1" aria-pressed="false" aria-controls="monthPanel" aria-label="February, Step 2: Trusting What We Cannot Control">Feb</button><button class="month-pick" type="button" data-month="2" aria-pressed="false" aria-controls="monthPanel" aria-label="March, Step 3: The Choice to Let Go">Mar</button><button class="month-pick" type="button" data-month="3" aria-pressed="false" aria-controls="monthPanel" aria-label="April, Step 4: Looking Without Looking Away">Apr</button><button class="month-pick" type="button" data-month="4" aria-pressed="false" aria-controls="monthPanel" aria-label="May, Step 5: The Courage to Be Known">May</button><button class="month-pick" type="button" data-month="5" aria-pressed="false" aria-controls="monthPanel" aria-label="June, Step 6: Making Room for Change">Jun</button><button class="month-pick" type="button" data-month="6" aria-pressed="false" aria-controls="monthPanel" aria-label="July, Step 7: Strength With Open Hands">Jul</button><button class="month-pick" type="button" data-month="7" aria-pressed="false" aria-controls="monthPanel" aria-label="August, Step 8: The Lives Our Choices Touch">Aug</button><button class="month-pick" type="button" data-month="8" aria-pressed="false" aria-controls="monthPanel" aria-label="September, Step 9: Repair, One Choice at a Time">Sep</button><button class="month-pick" type="button" data-month="9" aria-pressed="false" aria-controls="monthPanel" aria-label="October, Step 10: The Practice of Returning">Oct</button><button class="month-pick" type="button" data-month="10" aria-pressed="false" aria-controls="monthPanel" aria-label="November, Step 11: Listening Beyond the Noise">Nov</button><button class="month-pick" type="button" data-month="11" aria-pressed="false" aria-controls="monthPanel" aria-label="December, Step 12: A Life Given Back">Dec</button></div><div class="month-panel" id="monthPanel" role="region" aria-live="polite" aria-label="Selected month">
+<section class="section-pad journey reader-first-journey" id="journey" aria-labelledby="book-title"><div class="wrap journey-layout"><div class="section-head" id="book"><div class="eyebrow">Inside the book</div><h2 id="book-title">Twelve months.<br>One day at a time.</h2><p class="editorial-book-intro">Explore twelve chapter themes, each inspired by a Step of recovery.</p></div><div class="journey-browser"><div class="month-selector-head"><span>CHOOSE A MONTH</span></div><div class="month-grid" id="monthGrid" role="group" aria-label="Choose a month"><button class="month-pick active" type="button" data-month="0" aria-pressed="true" aria-controls="monthPanel" aria-label="January, Step 1: The Courage to Begin">Jan</button><button class="month-pick" type="button" data-month="1" aria-pressed="false" aria-controls="monthPanel" aria-label="February, Step 2: Trusting What We Cannot Control">Feb</button><button class="month-pick" type="button" data-month="2" aria-pressed="false" aria-controls="monthPanel" aria-label="March, Step 3: The Choice to Let Go">Mar</button><button class="month-pick" type="button" data-month="3" aria-pressed="false" aria-controls="monthPanel" aria-label="April, Step 4: Looking Without Looking Away">Apr</button><button class="month-pick" type="button" data-month="4" aria-pressed="false" aria-controls="monthPanel" aria-label="May, Step 5: The Courage to Be Known">May</button><button class="month-pick" type="button" data-month="5" aria-pressed="false" aria-controls="monthPanel" aria-label="June, Step 6: Making Room for Change">Jun</button><button class="month-pick" type="button" data-month="6" aria-pressed="false" aria-controls="monthPanel" aria-label="July, Step 7: Strength With Open Hands">Jul</button><button class="month-pick" type="button" data-month="7" aria-pressed="false" aria-controls="monthPanel" aria-label="August, Step 8: The Lives Our Choices Touch">Aug</button><button class="month-pick" type="button" data-month="8" aria-pressed="false" aria-controls="monthPanel" aria-label="September, Step 9: Repair, One Choice at a Time">Sep</button><button class="month-pick" type="button" data-month="9" aria-pressed="false" aria-controls="monthPanel" aria-label="October, Step 10: The Practice of Returning">Oct</button><button class="month-pick" type="button" data-month="10" aria-pressed="false" aria-controls="monthPanel" aria-label="November, Step 11: Listening Beyond the Noise">Nov</button><button class="month-pick" type="button" data-month="11" aria-pressed="false" aria-controls="monthPanel" aria-label="December, Step 12: A Life Given Back">Dec</button></div><div class="month-panel" id="monthPanel" role="region" aria-live="polite" aria-label="Selected month">
     <div class="month-panel-accent" aria-hidden="true"><svg viewBox="0 0 190 152" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
       <circle cx="106" cy="62" r="35" fill="#E4BF84" opacity=".22"/>
       <path d="M44 72a62 62 0 0 1 124 0M24 72a82 82 0 0 1 164 0" stroke="#C89658" stroke-width="1.5" opacity=".42"/>
@@ -986,7 +1057,7 @@
     </svg></div>
     <div class="month-meta"><span id="monthHeading">January</span><span id="monthStep">Step One of Twelve</span></div>
     <div class="month-feature">
-      <div class="chapter-eyebrow"><span class="chapter-eyebrow-mark" aria-hidden="true"></span> A CHAPTER IN THE JOURNEY</div>
+      
       <h3 id="monthDescription">The Courage to Begin</h3>
       <p id="monthSummary" class="month-summary">Begin with honesty about where you are, and the possibility of a different next step.</p>
     </div>
@@ -995,25 +1066,24 @@
       <span id="monthIndex" class="month-index" aria-label="Month 1 of 12">01 <span aria-hidden="true">/</span> 12</span>
       <button class="month-nav month-nav-next" type="button" id="monthNext" aria-label="Next month"><span>Next</span><span class="month-nav-arrow" aria-hidden="true">→</span></button>
     </div>
-  </div></div></div><div class="wrap book-purchase-row" aria-label="Book formats">
-      <div class="book-purchase-copy"><strong>Want to keep reading?</strong><span>Explore the complete book in the format that works for you.</span></div>
+  </div></div><div class="book-purchase-row" aria-label="Book formats">
+      <div class="book-purchase-copy"><strong>Continue your journey.</strong><span>Available on Amazon</span></div>
       <div class="book-purchase-actions">
-        <a class="btn btn-primary" href="https://www.amazon.com/dp/B0HQY8BFKL" target="_blank" rel="noopener noreferrer">Paperback on Amazon ↗</a>
-        <a class="btn btn-primary" href="https://www.amazon.com/dp/B0HT9XLVWG" target="_blank" rel="noopener noreferrer">Hardcover on Amazon ↗</a>
-        <a class="btn btn-primary" href="https://www.amazon.com/dp/B0HQV7DYGN" target="_blank" rel="noopener noreferrer">Kindle on Amazon ↗</a>
+        <a class="btn btn-primary" href="https://www.amazon.com/dp/B0HQY8BFKL" target="_blank" rel="noopener noreferrer" aria-label="Paperback on Amazon (opens in a new tab)">Paperback ↗</a>
+        <a class="btn btn-primary" href="https://www.amazon.com/dp/B0HT9XLVWG" target="_blank" rel="noopener noreferrer" aria-label="Hardcover on Amazon (opens in a new tab)">Hardcover ↗</a>
+        <a class="btn btn-primary" href="https://www.amazon.com/dp/B0HQV7DYGN" target="_blank" rel="noopener noreferrer" aria-label="Kindle on Amazon (opens in a new tab)">Kindle ↗</a>
       </div>
-    </div></section>
+    </div></div></section>
     
     
     <section class="section-pad outreach-institutions" id="institutions" aria-labelledby="institutions-title">
   <div class="wrap">
     <div class="eyebrow">For Recovery Programs &amp; Organizations</div>
-    <h2 id="institutions-title">365 reflections. Meaningful conversations.</h2>
-    <p>T.Y.M.E. — Today You Mean Everything: A Sober Companion offers a daily reflection resource that recovery programs, sober living communities, peer support groups and other organizations may consider incorporating into their existing activities.</p>
-    <p>Each daily reflection includes a practical action and a question for personal reflection. Explore the first seven days at no cost and discover whether T.Y.M.E. may be a meaningful addition to your program.</p>
+    <h2 id="institutions-title">Bring daily reflection into your program.</h2>
+    <p class="editorial-institution-intro">A daily resource for recovery programs, sober living communities, peer support groups and other organizations. Each reflection includes a practical action and a personal question. Explore the free sample to see whether T.Y.M.E. may complement your program.</p>
     <div class="outreach-org-actions">
-      <a class="btn outreach-secondary" href="#development">Read 7 Free Daily Reflections</a>
       <a class="btn btn-primary outreach-primary" href="mailto:tymeprojectorg@gmail.com?subject=T.Y.M.E.%20institutional%20inquiry">Contact Us About Institutional Use</a>
+      <a class="btn outreach-secondary" href="#development">Read 7 Free Daily Reflections</a>
     </div>
     <p class="outreach-disclaimer">Designed to complement existing recovery support, not replace professional treatment.</p>
     <p class="outreach-disclaimer">Please avoid including private medical or recovery details in email.</p>
