@@ -806,6 +806,16 @@
     .outreach-org-actions { display:flex; flex-direction:column; align-items:flex-start; gap:18px; margin:18px 0; }
     .outreach-org-actions .btn { width:min(100%,340px); }
     .outreach-institutions .outreach-disclaimer { font-size:.875rem; margin-bottom:14px; }
+    /* Keep enlarged text in normal flow, including long words at 200% text scaling. */
+    .outreach-hero .hero-copy > *, .outreach-hero .outreach-actions > *,
+    .outreach-institutions .wrap > *, .outreach-org-actions > * {
+      min-width:0; max-width:100%; overflow-wrap:anywhere;
+    }
+    .outreach-hero .outreach-secondary, .outreach-institutions .outreach-secondary {
+      overflow-wrap:anywhere;
+    }
+    .outreach-institutions h2 { overflow-wrap:anywhere; hyphens:auto; }
+    .outreach-hero .outreach-institution-link { overflow-wrap:anywhere; }
     .mission-first-hero h2 { font-family:'Libre Baskerville',Georgia,serif; font-weight:400; }
     @media(min-width:741px) and (max-width:1279px) {
       .outreach-hero .hero-inner { padding-block:72px 64px; }
