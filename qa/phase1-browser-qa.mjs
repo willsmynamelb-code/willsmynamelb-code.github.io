@@ -108,7 +108,22 @@ try {
     checks(width+'px original SVG background',metrics.svgLoaded);
     checks(width+'px single authentic cover loaded',metrics.coverLoaded&&metrics.coverCount===1);
     checks(width+'px primary controls min 44px',metrics.smallControls.length===0,JSON.stringify(metrics.smallControls));
+    const editorial=await page.evaluate(()=>{
+      const panel=document.querySelector('#journey .journey-browser'),grid=document.querySelector('#monthGrid'),buy=document.querySelector('#journey .book-purchase-row'),intro=document.querySelector('#book .editorial-book-intro'),org=document.querySelector('#institutions');
+      const rect=e=>e.getBoundingClientRect(),p=rect(panel),b=rect(buy),h=rect(document.querySelector('#book'));
+      const selected=grid.querySelector('[aria-pressed="true"]');
+      const controls=[...grid.querySelectorAll('button'),...panel.querySelectorAll('.month-nav'),...buy.querySelectorAll('a'),...org.querySelectorAll('a')];
+      return {columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,purchaseColumns:getComputedStyle(buy.querySelector('.book-purchase-actions')).gridTemplateColumns.split(' ').length,aligned:Math.abs(p.left-b.left)<=1&&Math.abs(p.right-b.right)<=1&&Math.abs(h.left-p.left)<=1,monthCount:grid.querySelectorAll('button').length,selectedColor:getComputedStyle(selected).backgroundColor,panelColor:getComputedStyle(panel).backgroundColor,orgColor:getComputedStyle(org).backgroundColor,small:controls.filter(e=>rect(e).width<44||rect(e).height<44).map(e=>e.textContent.trim()),intro:intro?.textContent.trim(),orgTitle:org.querySelector('h2').textContent.trim()};
+    });
+    checks(width+'px editorial responsive grid and purchase alignment',editorial.columns===(width<768?3:width<1024?4:6)&&editorial.purchaseColumns===(width<768?1:3)&&editorial.aligned,JSON.stringify(editorial));
+    checks(width+'px editorial colors and touch targets',editorial.monthCount===12&&editorial.selectedColor==='rgb(233, 196, 138)'&&editorial.panelColor==='rgb(18, 60, 62)'&&editorial.orgColor==='rgb(242, 235, 220)'&&editorial.small.length===0,JSON.stringify(editorial));
+    checks(width+'px approved concise editorial copy',editorial.intro==='Explore twelve chapter themes, each inspired by a Step of recovery.'&&editorial.orgTitle==='Bring daily reflection into your program.');
     if(width===390 || width===1440) {
+      await page.locator('.month-pick[data-month="2"]').click();
+      await page.locator('#journey').screenshot({path:'qa-results/editorial-journey-'+width+'.png',animations:'disabled'});
+      await page.locator('#institutions').screenshot({path:'qa-results/editorial-institutions-'+width+'.png',animations:'disabled'});
+      await page.locator('.month-pick[data-month="0"]').click();
+      await page.evaluate(()=>window.scrollTo(0,0));
       await page.screenshot({path:'qa-results/homepage-'+width+'.png',fullPage:true,animations:'disabled'});
     } else {
       await page.screenshot({path:'qa-results/opening-'+width+'.png',animations:'disabled'});
@@ -219,10 +234,12 @@ try {
   checks('Removed duplicate section and kept both book anchors',await page.locator('.mission-first-book').count()===0 && await page.locator('#book').count()===1 && await page.locator('#journey').count()===1);
   const formats=await page.locator('#journey .book-purchase-actions a').evaluateAll(els=>els.map(el=>({url:el.href,label:el.textContent.trim()})));
   const expectedFormats=[['Paperback','B0HQY8BFKL'],['Hardcover','B0HT9XLVWG'],['Kindle','B0HQV7DYGN']];
+  checks('Simplified purchase labels retain descriptive accessible names',await page.locator('#journey .book-purchase-actions a').evaluateAll(els=>els.every(a=>a.getAttribute('aria-label')===a.textContent.trim().replace(' ↗','')+' on Amazon (opens in a new tab)')));
   checks('All three format buttons have exact Amazon URLs and labels',formats.length===3&&expectedFormats.every(([label,id],i)=>formats[i].label.startsWith(label)&&formats[i].url==='https://www.amazon.com/dp/'+id),JSON.stringify(formats));
   const emails=await page.locator('a[href^="mailto:"]').evaluateAll(els=>els.map(el=>el.getAttribute('href')));
   checks('All four contact links use approved mailbox',emails.length===4&&emails.every(url=>url.split('?')[0]==='mailto:tymeprojectorg@gmail.com')&&await page.locator('.contact-link').textContent()==='tymeprojectorg@gmail.com',JSON.stringify(emails));
   checks('Institutional contact and privacy copy preserved',await page.locator('#institutions a[href^="mailto:"]').getAttribute('href')==='mailto:tymeprojectorg@gmail.com?subject=T.Y.M.E.%20institutional%20inquiry' && (await page.locator('#institutions').textContent()).includes('Please avoid including private medical or recovery details in email.') && (await page.locator('#institutions').textContent()).includes('not replace professional treatment.'));
+  checks('Exact institutional copy and both protected disclaimers',await page.locator('#institutions .editorial-institution-intro').textContent()==='A daily resource for recovery programs, sober living communities, peer support groups and other organizations. Each reflection includes a practical action and a personal question. Explore the free sample to see whether T.Y.M.E. may complement your program.'&&await page.locator('#institutions .outreach-disclaimer').allTextContents().then(a=>JSON.stringify(a)===JSON.stringify(['Designed to complement existing recovery support, not replace professional treatment.','Please avoid including private medical or recovery details in email.'])));
   const events=await page.evaluate(()=>{
     // Intercept default navigation and inspect local gtag queue only; no external requests.
     const collected=[];
@@ -325,6 +342,8 @@ try {
     checks('Outreach and book sections retain full-width readable text at 200%, '+width+'px',
       outreachReflow.available>0&&outreachReflow.bookWidth>=outreachReflow.available-3&&
       outreachReflow.bookFits&&outreachReflow.heroFits&&outreachReflow.institutionFits,JSON.stringify(outreachReflow));
+    const editorialFit=await page.locator('#journey .month-pick,#journey .month-nav,#journey .book-purchase-actions a,#institutions .outreach-org-actions a,#journey .month-summary,#institutions .editorial-institution-intro').evaluateAll(els=>els.map(el=>({text:el.textContent.trim().slice(0,30),width:el.clientWidth,scroll:el.scrollWidth})).filter(e=>e.scroll>e.width+3));
+    checks('Editorial controls and copy fit at 200% text size, '+width+'px',editorialFit.length===0,JSON.stringify(editorialFit));
     const monthButtonsFit=await page.locator('.month-actions .month-nav').evaluateAll(els=>
       els.every(el=>el.scrollWidth<=el.clientWidth+2));
     checks('Month navigation labels fit buttons at 200% text size, '+width+'px',monthButtonsFit);
