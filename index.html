@@ -916,6 +916,62 @@
     }
     @media(prefers-reduced-motion:reduce) { #journey .month-pick,#journey .month-nav { transition:none; } }
 
+
+    /* Golden Awakening — approved Figma 236:962 / 236:1031; original landscape and cover unchanged. */
+    #home.outreach-hero { background-color:#092d32; }
+    #home.outreach-hero::before {
+      background:linear-gradient(90deg,rgba(9,45,50,.96) 0%,rgba(9,45,50,.91) 44%,rgba(9,45,50,.70) 61%,rgba(9,45,50,.18) 78%,rgba(9,45,50,.10) 100%),
+        radial-gradient(ellipse 32% 75% at 81% 39%,rgba(233,196,138,.35),transparent 100%),
+        linear-gradient(90deg,rgba(9,45,50,.06),rgba(49,122,101,.20) 58%,rgba(233,196,138,.23));
+      pointer-events:none;
+    }
+    #home .hero-inner { min-height:690px; padding-block:55px 70px; }
+    #home .hero-copy { row-gap:13px; }
+    #home .outreach-title { max-width:100%; min-width:0; }
+    #home h1 { font-size:clamp(2.1rem,4.24vw,3.8125rem); margin:0 0 4px; line-height:1.23; letter-spacing:normal; overflow-wrap:anywhere; hyphens:auto; }
+    #home .awakening-title-accent { display:block; color:#e9c48a; font-size:1.0656em; max-width:100%; overflow-wrap:anywhere; }
+    #home .outreach-author { font-size:1.25rem; line-height:1.45; }
+    #home .awakening-introduction { grid-area:description; min-width:0; max-width:640px; }
+    #home .awakening-tagline { color:#fcf8f0; font:400 1.8125rem/1.23 'Libre Baskerville',Georgia,serif; margin:0 0 13px; overflow-wrap:anywhere; }
+    #home .outreach-description { font-size:1.25rem; line-height:1.45; overflow-wrap:anywhere; }
+    #home .hero-cover { margin-top:28px; box-shadow:0 0 50px rgba(233,196,138,.17),0 20px 40px rgba(1,15,17,.38); }
+    #home .outreach-institution-link { min-height:44px; }
+    #institutions .awakening-invitation-line { display:block; }
+    #institutions .outreach-org-actions .outreach-secondary { width:min(100%,360px); }
+    @media(min-width:741px) and (max-width:1279px) {
+      #home .hero-inner { padding-block:48px 56px; }
+      #home h1 { font-size:clamp(2rem,4.2vw,3.5rem); }
+      #home .awakening-tagline { font-size:1.5rem; }
+    }
+    @media(max-width:740px) {
+      #home.outreach-hero { background-position:-1330px -260px; }
+      #home.outreach-hero::before {
+        background:linear-gradient(180deg,rgba(9,45,50,.48) 0%,rgba(9,45,50,.78) 30%,rgba(9,45,50,.94) 55%,rgba(9,45,50,.98) 100%),
+          radial-gradient(ellipse 58% 36% at 18% 12%,rgba(233,196,138,.35),transparent),
+          linear-gradient(180deg,rgba(49,122,101,.20),rgba(233,196,138,.10));
+      }
+      #home .hero-inner { min-height:690px; padding-block:24px 48px; }
+      #home .hero-copy { grid-template-columns:minmax(0,34%) minmax(0,1fr); gap:12px 18px; }
+      #home h1 { font-size:clamp(1.15rem,6.92vw,1.6875rem); line-height:1.23; margin-bottom:3px; }
+      #home .awakening-title-accent { font-size:1em; }
+      #home .outreach-author { font-size:.875rem; }
+      #home .hero-cover { margin:0; align-self:center; width:100%; }
+      #home .outreach-formats { font-size:.75rem; line-height:1.45; }
+      #home .awakening-tagline { font-size:1.375rem; margin-bottom:12px; }
+      #home .outreach-description { font-size:1rem; line-height:1.45; }
+      #home .outreach-note { text-align:center; }
+      #institutions h2 { font-size:1.5625rem; }
+      #institutions .outreach-org-actions .outreach-secondary { width:100%; }
+    }
+    /* At narrow or enlarged text sizes, let the title use the whole reading column
+       rather than split a long word in a constrained grid track. */
+    @media(max-width:23em) {
+      #home .hero-copy { grid-template-columns:minmax(0,1fr); grid-template-areas:"eyebrow" "title" "cover" "formats" "description" "primary" "note" "secondary" "institution"; }
+      #home .hero-cover { width:min(100%,105px); justify-self:start; }
+      #home h1 { font-size:1.625rem; }
+      #home .awakening-title-accent { display:inline; }
+    }
+
 </style>
 </head>
 <body>
@@ -940,16 +996,16 @@
     <section class="hero outreach-hero" id="home" aria-labelledby="home-title">
   <div class="wrap hero-inner"><div class="hero-copy">
     <div class="eyebrow outreach-eyebrow">T.Y.M.E. · 365 Daily Reflections</div>
-    <div class="outreach-title"><h1 id="home-title">A Sober Companion</h1><p class="outreach-author">By William Meyers</p></div>
+    <div class="outreach-title"><h1 id="home-title">A Sober <span class="awakening-title-accent">Companion</span></h1><p class="outreach-author">By William Meyers</p></div>
     <img class="hero-cover" src="tyme-sober-companion-cover.webp" width="720" height="1152" alt="Cover of T.Y.M.E. — Today You Mean Everything: A Sober Companion by William Meyers" fetchpriority="high" decoding="async">
-    <p class="outreach-description">365 daily reflections for recovery and everyday life. Honest reflection. Practical action. One day at a time.</p>
+    <div class="awakening-introduction"><p class="awakening-tagline">Your past does not define your future.</p><p class="outreach-description">Daily reflections for recovery, personal growth and the challenges of everyday life. Wherever you are in your journey, meaningful change can begin today.</p></div>
     <p class="outreach-formats">Paperback · Hardcover · Kindle</p>
     <div class="home-actions outreach-actions">
       <a class="btn btn-primary outreach-primary" href="#development">Read 7 Free Daily Reflections</a>
       <a class="btn outreach-secondary" href="#journey">Explore the Full Book</a>
     </div>
     <p class="outreach-note">No registration. No purchase required.</p>
-    <a class="outreach-institution-link" href="#institutions">For Recovery Programs &amp; Organizations</a>
+    <a class="outreach-institution-link" href="#institutions">For Individuals, Groups &amp; Organizations</a>
   </div></div>
 </section>
 
@@ -1078,12 +1134,12 @@
     
     <section class="section-pad outreach-institutions" id="institutions" aria-labelledby="institutions-title">
   <div class="wrap">
-    <div class="eyebrow">For Recovery Programs &amp; Organizations</div>
-    <h2 id="institutions-title">Bring daily reflection into your program.</h2>
-    <p class="editorial-institution-intro">A daily resource for recovery programs, sober living communities, peer support groups and other organizations. Each reflection includes a practical action and a personal question. Explore the free sample to see whether T.Y.M.E. may complement your program.</p>
+    <div class="eyebrow">For Individuals, Groups &amp; Organizations</div>
+    <h2 id="institutions-title">Reflection for yourself. <span class="awakening-invitation-line">Connection with others.</span></h2>
+    <p class="editorial-institution-intro">Whether you are navigating your own recovery, pursuing personal growth or supporting others through a recovery program, T.Y.M.E. offers a meaningful resource for daily reflection and conversation.</p>
     <div class="outreach-org-actions">
-      <a class="btn btn-primary outreach-primary" href="mailto:tymeprojectorg@gmail.com?subject=T.Y.M.E.%20institutional%20inquiry">Contact Us About Institutional Use</a>
-      <a class="btn outreach-secondary" href="#development">Read 7 Free Daily Reflections</a>
+      <a class="btn btn-primary outreach-primary" href="#development">Read 7 Free Daily Reflections</a>
+      <a class="btn outreach-secondary" href="mailto:tymeprojectorg@gmail.com?subject=T.Y.M.E.%20institutional%20inquiry">Contact Us About Group &amp; Institutional Use</a>
     </div>
     <p class="outreach-disclaimer">Designed to complement existing recovery support, not replace professional treatment.</p>
     <p class="outreach-disclaimer">Please avoid including private medical or recovery details in email.</p>
