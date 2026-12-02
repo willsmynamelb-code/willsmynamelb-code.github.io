@@ -60,7 +60,7 @@ try {
     await page.evaluate(()=>window.scrollTo(0,0));
     const metrics=await page.evaluate(()=>{
       const hero=document.querySelector('.hero');
-      const btns=[...document.querySelectorAll('.outreach-hero .home-actions a, .outreach-institution-link, .outreach-org-actions a, .living-vision-invitation .home-actions a, .book-purchase-actions a, .reader-day-btn, .month-pick, #menuButton')]
+      const btns=[...document.querySelectorAll('.outreach-hero .home-actions a, .outreach-institution-link, .outreach-org-actions a, .elegance-founder-actions a, .elegance-community-actions a, #resources .resource a, .elegance-contact-action a, .book-purchase-actions a, .reader-day-btn, .month-pick, #menuButton')]
         .filter(el=>el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0)
         .map(el=>({name:el.getAttribute('aria-label')||el.textContent.trim().slice(0,25),w:Math.round(el.getBoundingClientRect().width),h:Math.round(el.getBoundingClientRect().height)}));
       return {
@@ -87,7 +87,7 @@ try {
     checks(width+'px horizontal reflow',metrics.scrollWidth<=width+1,'scrollWidth '+metrics.scrollWidth);
     checks(width+'px book-first institutional section order',metrics.missionOrder);
     const visionMetrics=await page.evaluate(()=>{
-      const hero=document.querySelector('#home'), vision=document.querySelector('#vision'), invitation=document.querySelector('.living-vision-invitation'), book=document.querySelector('#book');
+      const hero=document.querySelector('#home'), vision=document.querySelector('#vision'), invitation=document.querySelector('#connect'), book=document.querySelector('#book');
       const passage=vision.querySelector('.vision-copy'), heading=vision.querySelector('#vision-title'), closing=vision.querySelector('.vision-statement');
       const rect=e=>e.getBoundingClientRect();
       return {heroHeight:rect(hero).height,visionTop:rect(vision).top,visionColor:getComputedStyle(vision).backgroundColor,bodyColor:getComputedStyle(passage.querySelector('p')).color,headingColor:getComputedStyle(heading).color,
@@ -97,7 +97,7 @@ try {
         bodyFits:passage.scrollWidth<=passage.clientWidth+1,headerBottom:document.querySelector('.nav-wrap').getBoundingClientRect().bottom};
     });
     checks(width+'px dark Vision palette',visionMetrics.visionColor==='rgb(9, 45, 50)'&&visionMetrics.bodyColor==='rgb(247, 242, 228)'&&visionMetrics.headingColor==='rgb(233, 196, 138)',JSON.stringify(visionMetrics));
-    checks(width+'px reader and book precede institutional section and preserved Vision/Facebook invitation',visionMetrics.order&&visionMetrics.heroActions===2&&visionMetrics.invitationActions.length===1&&visionMetrics.invitationActions[0].includes('Follow on Facebook')&&visionMetrics.bookActions===3);
+    checks(width+'px reader and book precede institutional section and preserved Vision and consolidated community actions',visionMetrics.order&&visionMetrics.heroActions===2&&visionMetrics.invitationActions.length===2&&visionMetrics.invitationActions[0].includes('Follow T.Y.M.E. on Facebook')&&visionMetrics.invitationActions[1].includes('Contact T.Y.M.E.')&&visionMetrics.bookActions===3);
     checks(width+'px complete Vision fits without clipping',visionMetrics.bodyFits&&visionMetrics.closingContained&&visionMetrics.passageWidth<=658.5);
     const outreach=await page.evaluate(()=>{
       const c=document.querySelector('#home .hero-cover'), a=document.querySelector('#home .outreach-primary'), h=document.querySelector('#home h1'), org=document.querySelector('#home .outreach-institution-link');
@@ -129,7 +129,18 @@ try {
     checks(width+'px editorial responsive grid and purchase alignment',editorial.columns===(width<768?3:width<1024?4:6)&&editorial.purchaseColumns===(width<768?1:3)&&editorial.aligned,JSON.stringify(editorial));
     checks(width+'px editorial colors and touch targets',editorial.monthCount===12&&editorial.selectedColor==='rgb(233, 196, 138)'&&editorial.panelColor==='rgb(18, 60, 62)'&&editorial.orgColor==='rgb(242, 235, 220)'&&editorial.small.length===0,JSON.stringify(editorial));
     checks(width+'px approved concise editorial copy',editorial.intro==='Explore twelve chapter themes, each inspired by a Step of recovery.'&&editorial.orgTitle==='Reflection for yourself. Connection with others.');
+    const elegance=await page.evaluate(()=>{
+      const f=document.querySelector('#mission .elegance-founder-grid'),resources=[...document.querySelectorAll('#resources .resource')],contact=document.querySelector('#contact'),community=document.querySelector('#connect');
+      const columns=e=>getComputedStyle(e).gridTemplateColumns.split(' ').length;
+      const actions=[...document.querySelectorAll('#mission a,#connect a,#resources .resource a,#contact a')];
+      return {founderColumns:columns(f),resourceColumns:resources.map(columns),bodySizes:resources.map(r=>parseFloat(getComputedStyle(r.querySelector('p')).fontSize)),touch:actions.map(e=>({label:e.textContent.trim(),w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height})),count:resources.length,facebook:[...document.querySelectorAll('a[href="https://www.facebook.com/tyme.today.you.mean.everything"]')].length,contactActions:contact.querySelectorAll('a').length,oldStrip:!!document.querySelector('.living-vision-invitation'),anchors:['mission','about','connect','share','share-title','support','resources','contact'].every(id=>document.getElementById(id)?.getBoundingClientRect().height>0),notice:community.textContent.includes('Financial contributions are not being collected through this website at this time.'),founderLinks:[...f.querySelectorAll('a')].map(a=>a.getAttribute('href'))};
+    });
+    checks(width+'px Elegance responsive founder and resource reading order',elegance.founderColumns===(width<1024?1:2)&&elegance.resourceColumns.every(n=>n===(width<1024?1:2))&&elegance.count===7&&elegance.bodySizes.every(n=>n>=16),JSON.stringify(elegance));
+    checks(width+'px Elegance lower-page control targets',elegance.touch.every(t=>t.w>=44&&t.h>=44),JSON.stringify(elegance.touch));
+    checks(width+'px Elegance consolidated actions, legacy anchors and notices',elegance.facebook===2&&elegance.contactActions===1&&!elegance.oldStrip&&elegance.anchors&&elegance.notice&&JSON.stringify(elegance.founderLinks)===JSON.stringify(['https://www.linkedin.com/in/william-meyers-tyme/','https://www.amazon.com/author/williammeyerstyme']),JSON.stringify(elegance));
     if(width===390 || width===1440) {
+      for(const id of ['mission','connect','resources','contact']) await page.locator('#'+id).screenshot({path:'qa-results/elegance-'+id+'-'+width+'.png',animations:'disabled'});
+      await page.locator('footer').screenshot({path:'qa-results/elegance-footer-'+width+'.png',animations:'disabled'});
       await page.locator('#home').screenshot({path:'qa-results/golden-awakening-hero-'+width+'.png',animations:'disabled'});
       await page.locator('#institutions').screenshot({path:'qa-results/golden-awakening-audience-'+width+'.png',animations:'disabled'});
       await page.locator('.month-pick[data-month="2"]').click();
@@ -249,8 +260,12 @@ try {
   const expectedFormats=[['Paperback','B0HQY8BFKL'],['Hardcover','B0HT9XLVWG'],['Kindle','B0HQV7DYGN']];
   checks('Simplified purchase labels retain descriptive accessible names',await page.locator('#journey .book-purchase-actions a').evaluateAll(els=>els.every(a=>a.getAttribute('aria-label')===a.textContent.trim().replace(' ↗','')+' on Amazon (opens in a new tab)')));
   checks('All three format buttons have exact Amazon URLs and labels',formats.length===3&&expectedFormats.every(([label,id],i)=>formats[i].label.startsWith(label)&&formats[i].url==='https://www.amazon.com/dp/'+id),JSON.stringify(formats));
+  const resourceURLs=['https://findtreatment.gov/','https://support.smartrecovery.org/find-a-smart-meeting','https://988lifeline.org/','https://dignityandpowernow.org/programs','https://antirecidivism.org/our-programs/supportive-services/','https://rescuealifefoundation.org/jsrap-rental-assistance-program/','https://www.dor.ca.gov/Home/EmploymentServices'];
+  checks('Exact seven independent resource destinations',JSON.stringify(await page.locator('#resources .resource a').evaluateAll(els=>els.map(e=>e.getAttribute('href'))))===JSON.stringify(resourceURLs));
+  checks('Founder professional and Amazon links are exact and safe external destinations',await page.locator('#mission .elegance-founder-actions a').evaluateAll(els=>els.length===2&&els[0].getAttribute('href')==='https://www.linkedin.com/in/william-meyers-tyme/'&&els[1].getAttribute('href')==='https://www.amazon.com/author/williammeyerstyme'&&els.every(e=>e.target==='_blank'&&e.relList.contains('noopener')&&e.relList.contains('noreferrer'))));
+  checks('General contact inquiry subject and consolidated service privacy safeguards',await page.locator('#contact a').getAttribute('href')==='mailto:tymeprojectorg@gmail.com?subject=T.Y.M.E.%20inquiry'&&await page.locator('#contact .elegance-contact-notice').textContent()==='Please do not include private medical or recovery details in email. T.Y.M.E. does not currently offer housing, treatment, clinical or emergency services.');
   const emails=await page.locator('a[href^="mailto:"]').evaluateAll(els=>els.map(el=>el.getAttribute('href')));
-  checks('All four contact links use approved mailbox',emails.length===4&&emails.every(url=>url.split('?')[0]==='mailto:tymeprojectorg@gmail.com')&&await page.locator('.contact-link').textContent()==='tymeprojectorg@gmail.com',JSON.stringify(emails));
+  checks('Both institutional and general contact links use approved mailbox',emails.length===2&&emails.every(url=>url.split('?')[0]==='mailto:tymeprojectorg@gmail.com')&&await page.locator('.contact-link').textContent()==='tymeprojectorg@gmail.com',JSON.stringify(emails));
   checks('Institutional contact and privacy copy preserved',await page.locator('#institutions a[href^="mailto:"]').getAttribute('href')==='mailto:tymeprojectorg@gmail.com?subject=T.Y.M.E.%20institutional%20inquiry' && (await page.locator('#institutions').textContent()).includes('Please avoid including private medical or recovery details in email.') && (await page.locator('#institutions').textContent()).includes('not replace professional treatment.'));
   checks('Exact institutional copy and both protected disclaimers',await page.locator('#institutions .editorial-institution-intro').textContent()==='Whether you are navigating your own recovery, pursuing personal growth or supporting others through a recovery program, T.Y.M.E. offers a meaningful resource for daily reflection and conversation.'&&await page.locator('#institutions .outreach-disclaimer').allTextContents().then(a=>JSON.stringify(a)===JSON.stringify(['Designed to complement existing recovery support, not replace professional treatment.','Please avoid including private medical or recovery details in email.'])));
   const events=await page.evaluate(()=>{
@@ -363,6 +378,8 @@ try {
       return {word:el.textContent.trim(),lines:new Set(rects.map(r=>Math.round(r.top))).size};
     });
     checks('Golden Awakening Companion remains an intact word at 200%, '+width+'px',intactTitle.word==='Companion'&&intactTitle.lines===1,JSON.stringify(intactTitle));
+    const eleganceFit=await page.locator('#mission h2,#mission h3,#mission p,#mission a,#connect h2,#connect p,#connect a,#resources h2,#resources h3,#resources p,#resources a,#contact h2,#contact p,#contact a,footer p,footer nav a').evaluateAll(els=>els.filter(el=>el.clientWidth>0).map(el=>({text:el.textContent.trim().slice(0,40),width:el.clientWidth,scroll:el.scrollWidth})).filter(e=>e.scroll>e.width+3));
+    checks('Editorial Elegance lower-page text reflow at 200%, '+width+'px',eleganceFit.length===0,JSON.stringify(eleganceFit));
     const editorialFit=await page.locator('#journey .month-pick,#journey .month-nav,#journey .book-purchase-actions a,#institutions .outreach-org-actions a,#journey .month-summary,#institutions .editorial-institution-intro').evaluateAll(els=>els.map(el=>({text:el.textContent.trim().slice(0,30),width:el.clientWidth,scroll:el.scrollWidth})).filter(e=>e.scroll>e.width+3));
     checks('Editorial controls and copy fit at 200% text size, '+width+'px',editorialFit.length===0,JSON.stringify(editorialFit));
     const monthButtonsFit=await page.locator('.month-actions .month-nav').evaluateAll(els=>
