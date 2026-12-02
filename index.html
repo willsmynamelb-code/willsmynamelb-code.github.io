@@ -496,10 +496,10 @@
     .mission-first-hero.hero::before {
       background: linear-gradient(90deg, rgb(9 45 50 / 48%), rgb(9 45 50 / 26%) 40%, transparent 68%);
     }
-    .mission-first-hero.hero::after, .mission-first-hero h1::after { display: none; }
+    .mission-first-hero.hero::after, .mission-first-hero h2::after { display: none; }
     .mission-first-hero .hero-inner { display: block; min-height: 0; padding-block: clamp(48px, 5.1vw, 73px) 54px; }
     .mission-first-hero .hero-copy { max-width: 730px; }
-    .mission-first-hero h1 {
+    .mission-first-hero h2 {
       overflow-wrap: anywhere;
       max-width: none;
       margin: 19px 0 37px;
@@ -508,7 +508,7 @@
       line-height: 1.18;
       letter-spacing: -.033em;
     }
-    .mission-first-hero h1 em { display: block; font-size: 1.21em; line-height: 1.16; }
+    .mission-first-hero h2 em { display: block; font-size: 1.21em; line-height: 1.16; }
     .mission-first-tagline {
       margin: 0 0 13px;
       font: 400 clamp(1.3rem, 2vw, 1.625rem)/1.42 'Libre Baskerville', Georgia, serif;
@@ -638,8 +638,8 @@
           url('illuminated-path-hero.svg') 93% 52% / max(100%, 706px) auto no-repeat;
       }
       .mission-first-hero .eyebrow { color: #ffe1ac; font-size: .625rem; line-height: 1.6; letter-spacing: .083em; }
-      .mission-first-hero h1 { margin: 15px 0 0; font-size: clamp(1.875rem, 9.75vw, 2.625rem); line-height: 1.24; }
-      .mission-first-hero h1 em { font-size: 1.29em; line-height: 1.2; }
+      .mission-first-hero h2 { margin: 15px 0 0; font-size: clamp(1.875rem, 9.75vw, 2.625rem); line-height: 1.24; }
+      .mission-first-hero h2 em { font-size: 1.29em; line-height: 1.2; }
       .mission-first-tagline { margin: 12px 0; font-size: 1.3125rem; line-height: 1.38; }
       .mission-first-hero .lead { margin: 0 0 12px; font-size: 1rem; line-height: 1.5625; }
       .home-actions { grid-template-columns: minmax(0, 162fr) minmax(0, 170fr); gap: 12px 10px; }
@@ -681,8 +681,8 @@
       }
     }
     .mission-first-hero .hero-inner { min-height: 350px; padding-block: 44px 55px; }
-    .mission-first-hero h1 { margin: 19px 0 0; }
-    .mission-first-hero h1 em { font-style: italic; color: inherit; }
+    .mission-first-hero h2 { margin: 19px 0 0; }
+    .mission-first-hero h2 em { font-style: italic; color: inherit; }
     .mission-first-vision.vision { background: #092d32; color: #f7f2e4; padding-block: 48px; }
     .mission-first-vision .vision-layout {
       max-width: 850px; display: grid; grid-template-columns: minmax(0, 1fr);
@@ -774,6 +774,77 @@
       .reader-first-journey .book-purchase-actions { grid-template-columns:minmax(0,1fr); }
       .reader-first-journey .book-purchase-row { padding:24px 24px 0; }
     }
+
+    /* Institutional outreach: approved Figma 216:801 / 216:1174. Original artwork and tokens retained. */
+    .outreach-hero.hero { background:#092d32 url('illuminated-path-hero.svg') center center / cover no-repeat; }
+    .outreach-hero.hero::before { background:linear-gradient(90deg,rgba(9,45,50,.96) 0%,rgba(9,45,50,.83) 48%,rgba(9,45,50,.43) 100%); }
+    .outreach-hero.hero::after,.outreach-hero h1::after { display:none; }
+    .outreach-hero .hero-inner { display:block; min-height:690px; padding-block:94px 90px; }
+    .outreach-hero .hero-copy { display:grid; grid-template-columns:minmax(0,730px) minmax(0,1fr); grid-template-areas:"eyebrow cover" "title cover" "description cover" "formats cover" "actions cover" "note cover" "institution cover"; gap:22px clamp(30px,7vw,100px); align-items:start; align-content:start; }
+    .outreach-hero .outreach-eyebrow { grid-area:eyebrow; color:#e9c48a; font-size:.8125rem; letter-spacing:.025em; }
+    .outreach-title { grid-area:title; min-width:0; }
+    .outreach-hero h1 { font:400 clamp(2.25rem,4.75vw,4.25rem)/1.23 'Libre Baskerville',Georgia,serif; color:#fcf8f0; letter-spacing:-.02em; margin:0 0 20px; overflow-wrap:anywhere; }
+    .outreach-author { font-size:1.375rem; color:#e9c48a; margin:0; }
+    .outreach-hero .hero-cover { grid-area:cover; justify-self:center; align-self:start; width:min(100%,300px); height:auto; margin:5px 0 0; }
+    .outreach-description { grid-area:description; color:#e8ede2; font-size:1.3125rem; line-height:1.4; max-width:630px; margin:0; }
+    .outreach-formats { grid-area:formats; color:#fcf8f0; font-size:.9375rem; font-weight:600; margin:0; }
+    .outreach-hero .outreach-actions { grid-area:actions; display:flex; flex-wrap:wrap; gap:14px; align-items:center; }
+    .outreach-hero .outreach-primary,.outreach-institutions .outreach-primary { background:#e9c48a; color:#123c3e; min-height:50px; padding:12px 20px; font-size:.875rem; font-weight:600; text-align:center; white-space:normal; max-width:100%; overflow-wrap:anywhere; }
+    .outreach-hero .outreach-primary { width:min(100%,292px); }
+    .outreach-hero .outreach-secondary,.outreach-institutions .outreach-secondary { min-height:50px; background:transparent; border-color:transparent; color:#fcf8f0; text-decoration:underline; text-underline-offset:3px; font-size:.875rem; font-weight:600; padding:12px 16px; text-align:center; white-space:normal; max-width:100%; }
+    .outreach-hero .outreach-secondary { width:min(100%,230px); }
+    .outreach-hero .outreach-primary:hover,.outreach-institutions .outreach-primary:hover { background:#f3d39e; }
+    .outreach-hero .outreach-secondary:hover,.outreach-institutions .outreach-secondary:hover { color:#e9c48a; background:transparent; }
+    .outreach-note { grid-area:note; color:#e8ede2; font-size:.875rem; margin:0; }
+    .outreach-institution-link { grid-area:institution; display:flex; align-items:center; min-height:44px; width:fit-content; max-width:100%; color:#e9c48a; font-size:1rem; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+    .outreach-hero a:focus-visible,.outreach-institutions a:focus-visible { outline:3px solid #fcf8f0; outline-offset:3px; }
+    /* Single-column book browser: prevent implicit grid tracks from squeezing the heading. */
+    .reader-first-journey .journey-layout { display:flex; flex-direction:column; align-items:stretch; }
+    .reader-first-journey .journey-layout > * { width:100%; min-width:0; max-width:100%; overflow-wrap:anywhere; }
+    .reader-first-journey #book h2 { overflow-wrap:anywhere; hyphens:auto; }
+    .outreach-institutions { background:#092d32; color:#e8ede2; padding-block:72px; border-top:1px solid rgba(233,196,138,.35); }
+    .outreach-institutions .eyebrow { color:#e9c48a; }
+    .outreach-institutions h2 { color:#fcf8f0; font-size:clamp(1.75rem,3vw,2.625rem); max-width:950px; margin:18px 0; line-height:1.25; }
+    .outreach-institutions p { max-width:950px; font-size:1.1875rem; line-height:1.55; margin:0 0 18px; }
+    .outreach-org-actions { display:flex; flex-direction:column; align-items:flex-start; gap:18px; margin:18px 0; }
+    .outreach-org-actions .btn { width:min(100%,340px); }
+    .outreach-institutions .outreach-disclaimer { font-size:.875rem; margin-bottom:14px; }
+    /* Keep enlarged text in normal flow, including long words at 200% text scaling. */
+    .outreach-hero .hero-copy > *, .outreach-hero .outreach-actions > *,
+    .outreach-institutions .wrap > *, .outreach-org-actions > * {
+      min-width:0; max-width:100%; overflow-wrap:anywhere;
+    }
+    .outreach-hero .outreach-secondary, .outreach-institutions .outreach-secondary {
+      overflow-wrap:anywhere;
+    }
+    .outreach-institutions h2 { overflow-wrap:anywhere; hyphens:auto; }
+    .outreach-hero .outreach-institution-link { overflow-wrap:anywhere; }
+    .mission-first-hero h2 { font-family:'Libre Baskerville',Georgia,serif; font-weight:400; }
+    @media(min-width:741px) and (max-width:1279px) {
+      .outreach-hero .hero-inner { padding-block:72px 64px; }
+      .outreach-hero .hero-copy { grid-template-columns:minmax(0,1.65fr) minmax(0,1fr); column-gap:clamp(30px,5vw,64px); }
+    }
+    @media(max-width:740px) {
+      .outreach-hero.hero { background-size:auto 1254px; background-position:calc(50% - 176px) -290px; }
+      .outreach-hero.hero::before { background:rgba(9,45,50,.66); }
+      .outreach-hero .hero-inner { min-height:630px; padding-block:34px 50px; }
+      .outreach-hero .hero-copy { grid-template-columns:minmax(0,36.25%) minmax(0,1fr); grid-template-areas:"eyebrow eyebrow" "cover title" "cover formats" "description description" "primary primary" "note note" "secondary secondary" "institution institution"; column-gap:18px; row-gap:18px; }
+      .outreach-hero .outreach-eyebrow { font-size:.6875rem; }
+      .outreach-hero h1 { font-size:clamp(1.35rem,7.44vw,1.8125rem); line-height:1.23; margin:0 0 10px; }
+      .outreach-author { font-size:.875rem; }
+      .outreach-hero .hero-cover { width:100%; margin:0; }
+      .outreach-description { font-size:1.0625rem; line-height:1.45; }
+      .outreach-formats { font-size:.8125rem; font-weight:400; }
+      .outreach-hero .outreach-actions { display:contents; }
+      .outreach-hero .outreach-primary { grid-area:primary; width:100%; }
+      .outreach-hero .outreach-secondary { grid-area:secondary; width:100%; }
+      .outreach-note { font-size:.8125rem; }
+      .outreach-institution-link { font-size:.9375rem; }
+      .outreach-institutions { padding-block:48px; }
+      .outreach-institutions p { font-size:1rem; }
+      .outreach-org-actions .btn { width:100%; }
+    }
+
 </style>
 </head>
 <body>
@@ -795,69 +866,23 @@
   </nav>
 </header>
   <main id="main-content" tabindex="-1">
-    <section class="hero mission-first-hero" id="home">
-  <div class="wrap hero-inner">
-    <div class="hero-copy">
-      <div class="mission-title">
-        <div class="eyebrow">Recovery · Human dignity · Personal growth</div>
-        <h1>Today You Mean <em>Everything.</em></h1>
-      </div>
-
+    <section class="hero outreach-hero" id="home" aria-labelledby="home-title">
+  <div class="wrap hero-inner"><div class="hero-copy">
+    <div class="eyebrow outreach-eyebrow">T.Y.M.E. · 365 Daily Reflections</div>
+    <div class="outreach-title"><h1 id="home-title">A Sober Companion</h1><p class="outreach-author">By William Meyers</p></div>
+    <img class="hero-cover" src="tyme-sober-companion-cover.webp" width="720" height="1152" alt="Cover of T.Y.M.E. — Today You Mean Everything: A Sober Companion by William Meyers" fetchpriority="high" decoding="async">
+    <p class="outreach-description">365 daily reflections for recovery and everyday life. Honest reflection. Practical action. One day at a time.</p>
+    <p class="outreach-formats">Paperback · Hardcover · Kindle</p>
+    <div class="home-actions outreach-actions">
+      <a class="btn btn-primary outreach-primary" href="#development">Read 7 Free Daily Reflections</a>
+      <a class="btn outreach-secondary" href="#journey">Explore the Full Book</a>
     </div>
-  </div>
+    <p class="outreach-note">No registration. No purchase required.</p>
+    <a class="outreach-institution-link" href="#institutions">For Recovery Programs &amp; Organizations</a>
+  </div></div>
 </section>
 
-<section class="section-pad vision mission-first-vision" id="vision" tabindex="-1" aria-labelledby="vision-title">
-      <div class="wrap vision-layout">
-        <div class="vision-heading">
-          <div class="eyebrow">Looking ahead</div>
-          <h2 id="vision-title">The Vision of T.Y.M.E.</h2>
-        </div>
-        <div class="vision-copy">
-          <p>My vision for <strong>T.Y.M.E. (Today You Mean Everything)</strong> is to help create a world where no one is defined by their past, their struggles, or their mistakes.</p>
-          <p>T.Y.M.E. began with books inspired by lived experience and a simple belief: meaningful change can begin today. But the vision extends far beyond any one book or one person's story.</p>
-          <p><strong>We all have a story to tell.</strong> The lessons we gain through our hardest experiences may be exactly what someone else needs to find their way forward.</p>
-          <p class="vision-flashlight">I think of it as passing a flashlight to someone in the dark.</p>
-          <p>We cannot walk their path for them, but we can help them see the next step. If sharing my story brings hope to even one person, it will have been worth telling. And when others share what they have learned, that light reaches farther.</p>
-          <p>My hope is to grow T.Y.M.E. into a compassionate, recovery-centered community offering encouragement, connection, and practical resources. Over time, I envision partnerships with qualified professionals and organizations providing counseling, therapy, sober living, and eventually licensed treatment and rehabilitation services.</p>
-          <p class="vision-note">These are goals for the future. Today, our work begins with books, reflection, and connections to independent resources.</p>
-          <blockquote class="vision-statement">Because your past does not define your future, and today, you mean everything.</blockquote>
-        </div>
-        <div class="vision-byline">
-          <svg class="vision-sunrise" viewBox="0 0 340 205" width="340" height="205" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-  <defs>
-    <linearGradient id="tymeSunGlow" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F6DCAC"/><stop offset="100%" stop-color="#D9AB73"/></linearGradient>
-    <linearGradient id="tymeHillFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#40786F"/><stop offset="100%" stop-color="#1C5552"/></linearGradient>
-  </defs>
-  <circle cx="170" cy="89" r="53" fill="url(#tymeSunGlow)" opacity=".94"/>
-  <path d="M72 89a98 98 0 0 1 196 0M37 91a133 133 0 0 1 266 0" fill="none" stroke="#E9C68C" stroke-width="1.5" opacity=".45"/>
-  <path d="M0 145Q44 94 89 124T170 111T265 120T340 100V205H0Z" fill="#427D71" opacity=".75"/>
-  <path d="M0 160Q72 115 130 144T252 139T340 143V205H0Z" fill="url(#tymeHillFill)"/>
-  <path d="M0 181Q56 158 114 173T225 163T340 162V205H0Z" fill="#174B4B"/>
-  <path d="M171 205C147 191 157 180 179 170C202 158 200 150 182 143" fill="none" stroke="#EED6AD" stroke-width="12" stroke-linecap="round" opacity=".78"/>
-  <path d="M172 205C151 192 160 181 180 171C198 161 198 153 183 145" fill="none" stroke="#F8E6C8" stroke-width="3" stroke-linecap="round" opacity=".8"/>
-</svg>
-          <p class="vision-signature"><strong>William Meyers</strong><span>Founder, T.Y.M.E.</span></p>
-        </div>
-      </div>
-    </section>
-
-<div class="living-vision-invitation">
-  <div class="wrap">
-    <div class="living-vision-invitation-copy">
-      <p class="mission-first-tagline">Your past does not define your future.</p>
-      <p class="lead">A vision rooted in recovery, human dignity, personal growth and the belief that meaningful change can begin today.</p>
-      <div class="home-actions">
-        <a class="btn btn-primary" href="https://www.facebook.com/tyme.today.you.mean.everything" target="_blank" rel="noopener noreferrer">Follow on Facebook<svg class="external-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
-      </div>
-    </div>
-  </div>
-</div>
-
-
-    
-    
-    <section class="section-pad reflection" id="development" aria-labelledby="reader-title">
+<section class="section-pad reflection" id="development" aria-labelledby="reader-title">
   <div class="wrap">
     <div class="section-head sample-wrap reader-intro">
       <div class="eyebrow">A free seven-day reading experience</div>
@@ -951,7 +976,7 @@
   </div>
 </section>
 
-<section class="section-pad journey reader-first-journey" id="journey" aria-labelledby="book-title"><div class="wrap journey-layout"><div class="section-head" id="book"><div class="eyebrow">Inside the book</div><h2 id="book-title">Twelve months.<br>One day at a time.</h2><p class="consolidated-book-intro"><strong>T.Y.M.E. — Today You Mean Everything: A Sober Companion</strong> by William Meyers offers 365 daily reflections for recovery and everyday life. Honest reflection. Practical action. One day at a time.</p><p>Each month draws from a Step of recovery. Tap to explore the book's chapter themes.</p></div><div class="journey-cover"><img src="tyme-sober-companion-cover.webp" width="720" height="1152" alt="Cover of A Sober Companion by William Meyers" loading="lazy" decoding="async"><p>William Meyers</p></div><div class="journey-browser"><div class="month-selector-head"><span>CHAPTER THEMES</span><span class="selector-meta">12 MONTHS · 12 STEPS</span></div><div class="month-grid" id="monthGrid" role="group" aria-label="Choose a month"><button class="month-pick active" type="button" data-month="0" aria-pressed="true" aria-controls="monthPanel" aria-label="January, Step 1: The Courage to Begin">Jan</button><button class="month-pick" type="button" data-month="1" aria-pressed="false" aria-controls="monthPanel" aria-label="February, Step 2: Trusting What We Cannot Control">Feb</button><button class="month-pick" type="button" data-month="2" aria-pressed="false" aria-controls="monthPanel" aria-label="March, Step 3: The Choice to Let Go">Mar</button><button class="month-pick" type="button" data-month="3" aria-pressed="false" aria-controls="monthPanel" aria-label="April, Step 4: Looking Without Looking Away">Apr</button><button class="month-pick" type="button" data-month="4" aria-pressed="false" aria-controls="monthPanel" aria-label="May, Step 5: The Courage to Be Known">May</button><button class="month-pick" type="button" data-month="5" aria-pressed="false" aria-controls="monthPanel" aria-label="June, Step 6: Making Room for Change">Jun</button><button class="month-pick" type="button" data-month="6" aria-pressed="false" aria-controls="monthPanel" aria-label="July, Step 7: Strength With Open Hands">Jul</button><button class="month-pick" type="button" data-month="7" aria-pressed="false" aria-controls="monthPanel" aria-label="August, Step 8: The Lives Our Choices Touch">Aug</button><button class="month-pick" type="button" data-month="8" aria-pressed="false" aria-controls="monthPanel" aria-label="September, Step 9: Repair, One Choice at a Time">Sep</button><button class="month-pick" type="button" data-month="9" aria-pressed="false" aria-controls="monthPanel" aria-label="October, Step 10: The Practice of Returning">Oct</button><button class="month-pick" type="button" data-month="10" aria-pressed="false" aria-controls="monthPanel" aria-label="November, Step 11: Listening Beyond the Noise">Nov</button><button class="month-pick" type="button" data-month="11" aria-pressed="false" aria-controls="monthPanel" aria-label="December, Step 12: A Life Given Back">Dec</button></div><div class="month-panel" id="monthPanel" role="region" aria-live="polite" aria-label="Selected month">
+<section class="section-pad journey reader-first-journey" id="journey" aria-labelledby="book-title"><div class="wrap journey-layout"><div class="section-head" id="book"><div class="eyebrow">Inside the book</div><h2 id="book-title">Twelve months.<br>One day at a time.</h2><p class="consolidated-book-intro"><strong>T.Y.M.E. — Today You Mean Everything: A Sober Companion</strong> by William Meyers offers 365 daily reflections for recovery and everyday life. Honest reflection. Practical action. One day at a time.</p><p>Each month draws from a Step of recovery. Tap to explore the book's chapter themes.</p></div><div class="journey-browser"><div class="month-selector-head"><span>CHAPTER THEMES</span><span class="selector-meta">12 MONTHS · 12 STEPS</span></div><div class="month-grid" id="monthGrid" role="group" aria-label="Choose a month"><button class="month-pick active" type="button" data-month="0" aria-pressed="true" aria-controls="monthPanel" aria-label="January, Step 1: The Courage to Begin">Jan</button><button class="month-pick" type="button" data-month="1" aria-pressed="false" aria-controls="monthPanel" aria-label="February, Step 2: Trusting What We Cannot Control">Feb</button><button class="month-pick" type="button" data-month="2" aria-pressed="false" aria-controls="monthPanel" aria-label="March, Step 3: The Choice to Let Go">Mar</button><button class="month-pick" type="button" data-month="3" aria-pressed="false" aria-controls="monthPanel" aria-label="April, Step 4: Looking Without Looking Away">Apr</button><button class="month-pick" type="button" data-month="4" aria-pressed="false" aria-controls="monthPanel" aria-label="May, Step 5: The Courage to Be Known">May</button><button class="month-pick" type="button" data-month="5" aria-pressed="false" aria-controls="monthPanel" aria-label="June, Step 6: Making Room for Change">Jun</button><button class="month-pick" type="button" data-month="6" aria-pressed="false" aria-controls="monthPanel" aria-label="July, Step 7: Strength With Open Hands">Jul</button><button class="month-pick" type="button" data-month="7" aria-pressed="false" aria-controls="monthPanel" aria-label="August, Step 8: The Lives Our Choices Touch">Aug</button><button class="month-pick" type="button" data-month="8" aria-pressed="false" aria-controls="monthPanel" aria-label="September, Step 9: Repair, One Choice at a Time">Sep</button><button class="month-pick" type="button" data-month="9" aria-pressed="false" aria-controls="monthPanel" aria-label="October, Step 10: The Practice of Returning">Oct</button><button class="month-pick" type="button" data-month="10" aria-pressed="false" aria-controls="monthPanel" aria-label="November, Step 11: Listening Beyond the Noise">Nov</button><button class="month-pick" type="button" data-month="11" aria-pressed="false" aria-controls="monthPanel" aria-label="December, Step 12: A Life Given Back">Dec</button></div><div class="month-panel" id="monthPanel" role="region" aria-live="polite" aria-label="Selected month">
     <div class="month-panel-accent" aria-hidden="true"><svg viewBox="0 0 190 152" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
       <circle cx="106" cy="62" r="35" fill="#E4BF84" opacity=".22"/>
       <path d="M44 72a62 62 0 0 1 124 0M24 72a82 82 0 0 1 164 0" stroke="#C89658" stroke-width="1.5" opacity=".42"/>
@@ -978,6 +1003,83 @@
         <a class="btn btn-primary" href="https://www.amazon.com/dp/B0HQV7DYGN" target="_blank" rel="noopener noreferrer">Kindle on Amazon ↗</a>
       </div>
     </div></section>
+    
+    
+    <section class="section-pad outreach-institutions" id="institutions" aria-labelledby="institutions-title">
+  <div class="wrap">
+    <div class="eyebrow">For Recovery Programs &amp; Organizations</div>
+    <h2 id="institutions-title">365 reflections. Meaningful conversations.</h2>
+    <p>T.Y.M.E. — Today You Mean Everything: A Sober Companion offers a daily reflection resource that recovery programs, sober living communities, peer support groups and other organizations may consider incorporating into their existing activities.</p>
+    <p>Each daily reflection includes a practical action and a question for personal reflection. Explore the first seven days at no cost and discover whether T.Y.M.E. may be a meaningful addition to your program.</p>
+    <div class="outreach-org-actions">
+      <a class="btn outreach-secondary" href="#development">Read 7 Free Daily Reflections</a>
+      <a class="btn btn-primary outreach-primary" href="mailto:tymeprojectorg@gmail.com?subject=T.Y.M.E.%20institutional%20inquiry">Contact Us About Institutional Use</a>
+    </div>
+    <p class="outreach-disclaimer">Designed to complement existing recovery support, not replace professional treatment.</p>
+    <p class="outreach-disclaimer">Please avoid including private medical or recovery details in email.</p>
+  </div>
+</section>
+
+<section class="hero mission-first-hero" id="vision-intro" aria-labelledby="vision-intro-title">
+  <div class="wrap hero-inner">
+    <div class="hero-copy">
+      <div class="mission-title">
+        <div class="eyebrow">Recovery · Human dignity · Personal growth</div>
+        <h2 id="vision-intro-title">Today You Mean <em>Everything.</em></h2>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="section-pad vision mission-first-vision" id="vision" tabindex="-1" aria-labelledby="vision-title">
+      <div class="wrap vision-layout">
+        <div class="vision-heading">
+          <div class="eyebrow">Looking ahead</div>
+          <h2 id="vision-title">The Vision of T.Y.M.E.</h2>
+        </div>
+        <div class="vision-copy">
+          <p>My vision for <strong>T.Y.M.E. (Today You Mean Everything)</strong> is to help create a world where no one is defined by their past, their struggles, or their mistakes.</p>
+          <p>T.Y.M.E. began with books inspired by lived experience and a simple belief: meaningful change can begin today. But the vision extends far beyond any one book or one person's story.</p>
+          <p><strong>We all have a story to tell.</strong> The lessons we gain through our hardest experiences may be exactly what someone else needs to find their way forward.</p>
+          <p class="vision-flashlight">I think of it as passing a flashlight to someone in the dark.</p>
+          <p>We cannot walk their path for them, but we can help them see the next step. If sharing my story brings hope to even one person, it will have been worth telling. And when others share what they have learned, that light reaches farther.</p>
+          <p>My hope is to grow T.Y.M.E. into a compassionate, recovery-centered community offering encouragement, connection, and practical resources. Over time, I envision partnerships with qualified professionals and organizations providing counseling, therapy, sober living, and eventually licensed treatment and rehabilitation services.</p>
+          <p class="vision-note">These are goals for the future. Today, our work begins with books, reflection, and connections to independent resources.</p>
+          <blockquote class="vision-statement">Because your past does not define your future, and today, you mean everything.</blockquote>
+        </div>
+        <div class="vision-byline">
+          <svg class="vision-sunrise" viewBox="0 0 340 205" width="340" height="205" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="tymeSunGlow" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F6DCAC"/><stop offset="100%" stop-color="#D9AB73"/></linearGradient>
+    <linearGradient id="tymeHillFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#40786F"/><stop offset="100%" stop-color="#1C5552"/></linearGradient>
+  </defs>
+  <circle cx="170" cy="89" r="53" fill="url(#tymeSunGlow)" opacity=".94"/>
+  <path d="M72 89a98 98 0 0 1 196 0M37 91a133 133 0 0 1 266 0" fill="none" stroke="#E9C68C" stroke-width="1.5" opacity=".45"/>
+  <path d="M0 145Q44 94 89 124T170 111T265 120T340 100V205H0Z" fill="#427D71" opacity=".75"/>
+  <path d="M0 160Q72 115 130 144T252 139T340 143V205H0Z" fill="url(#tymeHillFill)"/>
+  <path d="M0 181Q56 158 114 173T225 163T340 162V205H0Z" fill="#174B4B"/>
+  <path d="M171 205C147 191 157 180 179 170C202 158 200 150 182 143" fill="none" stroke="#EED6AD" stroke-width="12" stroke-linecap="round" opacity=".78"/>
+  <path d="M172 205C151 192 160 181 180 171C198 161 198 153 183 145" fill="none" stroke="#F8E6C8" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+</svg>
+          <p class="vision-signature"><strong>William Meyers</strong><span>Founder, T.Y.M.E.</span></p>
+        </div>
+      </div>
+    </section>
+
+<div class="living-vision-invitation">
+  <div class="wrap">
+    <div class="living-vision-invitation-copy">
+      <p class="mission-first-tagline">Your past does not define your future.</p>
+      <p class="lead">A vision rooted in recovery, human dignity, personal growth and the belief that meaningful change can begin today.</p>
+      <div class="home-actions">
+        <a class="btn btn-primary" href="https://www.facebook.com/tyme.today.you.mean.everything" target="_blank" rel="noopener noreferrer">Follow on Facebook<svg class="external-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+
     
     
     <section class="section-pad mission" id="mission"><div class="wrap"><div class="mission-about"><div class="mission-copy"><div class="eyebrow" style="color:#80512f">The purpose behind T.Y.M.E.</div><h2>Today is where change begins.</h2><p>We cannot change yesterday, but we can choose how we meet today. T.Y.M.E. brings honest reflection, responsibility, compassion, and connection to people navigating recovery and everyday life.</p><p class="mission-quote">We don't deny the past. We learn from it. We don't ignore the future. We prepare for it.</p><h3 id="about">About the founder</h3><p>T.Y.M.E. was founded by William Lee Meyers, who writes as William Meyers. His lived experiences with addiction and mental health challenges helped shape this project and the book <em>A Sober Companion</em>.</p><p class="founder-gold-action lower-gold-actions"><a class="btn btn-secondary-gold" href="https://www.amazon.com/author/williammeyerstyme" target="_blank" rel="noopener noreferrer" aria-label="Meet the Author on Amazon">Meet the Author ↗</a></p></div></div></div></section>

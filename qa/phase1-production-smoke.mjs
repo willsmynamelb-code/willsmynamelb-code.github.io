@@ -73,7 +73,7 @@ try {
     await page.setViewportSize({width,height:900});
     const res=await page.goto(BASE,{waitUntil:'domcontentloaded',timeout:25000});
     await page.evaluate(()=>document.fonts.ready);
-    for(const selector of ['.journey-cover img']){
+    for(const selector of ['.outreach-hero .hero-cover']){
       const image=page.locator(selector);
       await image.scrollIntoViewIfNeeded({timeout:5000});
       await image.evaluate(img=>img.decode().catch(()=>{}),undefined,{timeout:5000});
@@ -83,8 +83,8 @@ try {
       width:innerWidth,scroll:document.documentElement.scrollWidth,
       css:!![...document.styleSheets].find(s=>s.href?.includes('phase1-illuminated.css')),
       svg:[document.querySelector('#home'),document.querySelector('#home .mission-title')].some(el=>el&&getComputedStyle(el).backgroundImage.includes('illuminated-path-hero.svg')),
-      cover:document.querySelector('.journey-cover img')?.naturalWidth>0&&document.querySelectorAll('img[src="tyme-sober-companion-cover.webp"]').length===1,
-      missionOrder:['home','vision','development','journey'].every((id,i,ids)=>i===0||Boolean(document.getElementById(ids[i-1])?.compareDocumentPosition(document.getElementById(id)) & Node.DOCUMENT_POSITION_FOLLOWING)),
+      cover:document.querySelector('.outreach-hero .hero-cover')?.naturalWidth>0&&document.querySelectorAll('img[src="tyme-sober-companion-cover.webp"]').length===1,
+      missionOrder:['home','development','journey','institutions','vision-intro','vision'].every((id,i,ids)=>i===0||Boolean(document.getElementById(ids[i-1])?.compareDocumentPosition(document.getElementById(id)) & Node.DOCUMENT_POSITION_FOLLOWING)),
       days:document.querySelectorAll('[data-reader-day]').length,
       months:document.querySelectorAll('.month-pick').length
     }));
@@ -122,7 +122,9 @@ try {
   const formats=await page.locator('#journey .book-purchase-actions a').evaluateAll(els=>els.map(a=>a.href));
   check('Live three direct Amazon format destinations',JSON.stringify(formats)===JSON.stringify(['https://www.amazon.com/dp/B0HQY8BFKL','https://www.amazon.com/dp/B0HT9XLVWG','https://www.amazon.com/dp/B0HQV7DYGN']));
   const mail=await page.locator('a[href^="mailto:"]').evaluateAll(els=>els.map(a=>a.getAttribute('href')));
-  check('Live contact links use new mailbox',mail.length===3&&mail.every(x=>x.split('?')[0]==='mailto:tymeprojectorg@gmail.com'));
+  check('Live contact links use approved mailbox',mail.length===4&&mail.every(x=>x.split('?')[0]==='mailto:tymeprojectorg@gmail.com'));
+  check('Live hero free sample, full book and institutional anchors',await page.locator('#home .outreach-primary').getAttribute('href')==='#development' && await page.locator('#home .outreach-secondary').getAttribute('href')==='#journey' && await page.locator('#home .outreach-institution-link').getAttribute('href')==='#institutions');
+  check('Live institutional contact and privacy notice',await page.locator('#institutions a[href^="mailto:"]').getAttribute('href')==='mailto:tymeprojectorg@gmail.com?subject=T.Y.M.E.%20institutional%20inquiry' && (await page.locator('#institutions').textContent()).includes('Please avoid including private medical or recovery details in email.'));
   check('Live duplicate book section absent; legacy anchor retained',await page.locator('.mission-first-book').count()===0&&await page.locator('#book').count()===1);
   // A clean browser context tests opt-out without writing data to the user's browser.
   const privacy=await browser.newContext({viewport:{width:390,height:844}});

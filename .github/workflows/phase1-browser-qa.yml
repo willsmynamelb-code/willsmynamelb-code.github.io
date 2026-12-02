@@ -8,6 +8,7 @@ on:
       - phase1-approved-figma-implementation
       - qa/v38-reader-production-repair
       - design/living-vision-concept-b
+      - institutional-outreach-reader-first
     paths:
       - index.html
       - phase1-illuminated.css
@@ -31,7 +32,7 @@ permissions:
 
 jobs:
   browser-qa:
-    if: ${{ github.event_name != 'pull_request' || github.head_ref == 'refinement/reader-first-hardcover-contact' }}
+    if: ${{ github.event_name != 'pull_request' || github.head_ref == 'refinement/reader-first-hardcover-contact' || github.head_ref == 'institutional-outreach-reader-first' }}
     name: Playwright responsive, reader, privacy and accessibility QA
     runs-on: ubuntu-latest
     timeout-minutes: 20
