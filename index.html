@@ -887,6 +887,7 @@
     #institutions .eyebrow { color:#885922; font-size:.6875rem; letter-spacing:0; }
     #institutions h2 { color:#123c3e; font:400 clamp(1.75rem,2.92vw,2.625rem)/1.25 'Libre Baskerville',Georgia,serif; margin:0; max-width:950px; }
     #institutions p { color:#123c3e; margin:0; max-width:950px; font-size:1.1875rem; line-height:1.5; }
+    #institutions .group-use-example { max-width:min(100%,35.5rem); }
     #institutions .outreach-org-actions { flex-direction:row; align-items:center; flex-wrap:wrap; gap:18px; width:100%; margin:0; }
     #institutions .outreach-primary { background:#123c3e; color:#fcf8f0; border:1px solid #123c3e; border-radius:999px; }
     #institutions .outreach-primary:hover { background:#245554; color:#fcf8f0; }
@@ -1190,7 +1191,22 @@ footer.footer .footer-nav nav{display:grid;grid-template-columns:repeat(2,minmax
   </div>
 </section>
 
-<section class="section-pad journey reader-first-journey" id="journey" aria-labelledby="book-title"><div class="wrap journey-layout"><div class="section-head" id="book"><div class="eyebrow">Inside the book</div><h2 id="book-title">Twelve months.<br>One day at a time.</h2><p class="editorial-book-intro">Explore twelve chapter themes, each inspired by a Step of recovery.</p></div><div class="journey-browser"><div class="month-selector-head"><span>CHOOSE A MONTH</span></div><div class="month-grid" id="monthGrid" role="group" aria-label="Choose a month"><button class="month-pick active" type="button" data-month="0" aria-pressed="true" aria-controls="monthPanel" aria-label="January, Step 1: The Courage to Begin">Jan</button><button class="month-pick" type="button" data-month="1" aria-pressed="false" aria-controls="monthPanel" aria-label="February, Step 2: Trusting What We Cannot Control">Feb</button><button class="month-pick" type="button" data-month="2" aria-pressed="false" aria-controls="monthPanel" aria-label="March, Step 3: The Choice to Let Go">Mar</button><button class="month-pick" type="button" data-month="3" aria-pressed="false" aria-controls="monthPanel" aria-label="April, Step 4: Looking Without Looking Away">Apr</button><button class="month-pick" type="button" data-month="4" aria-pressed="false" aria-controls="monthPanel" aria-label="May, Step 5: The Courage to Be Known">May</button><button class="month-pick" type="button" data-month="5" aria-pressed="false" aria-controls="monthPanel" aria-label="June, Step 6: Making Room for Change">Jun</button><button class="month-pick" type="button" data-month="6" aria-pressed="false" aria-controls="monthPanel" aria-label="July, Step 7: Strength With Open Hands">Jul</button><button class="month-pick" type="button" data-month="7" aria-pressed="false" aria-controls="monthPanel" aria-label="August, Step 8: The Lives Our Choices Touch">Aug</button><button class="month-pick" type="button" data-month="8" aria-pressed="false" aria-controls="monthPanel" aria-label="September, Step 9: Repair, One Choice at a Time">Sep</button><button class="month-pick" type="button" data-month="9" aria-pressed="false" aria-controls="monthPanel" aria-label="October, Step 10: The Practice of Returning">Oct</button><button class="month-pick" type="button" data-month="10" aria-pressed="false" aria-controls="monthPanel" aria-label="November, Step 11: Listening Beyond the Noise">Nov</button><button class="month-pick" type="button" data-month="11" aria-pressed="false" aria-controls="monthPanel" aria-label="December, Step 12: A Life Given Back">Dec</button></div><div class="month-panel" id="monthPanel" role="region" aria-live="polite" aria-label="Selected month">
+<section class="section-pad journey reader-first-journey" id="journey" aria-labelledby="book-title">
+  <div class="wrap journey-layout">
+    <div class="section-head" id="book">
+      <div class="eyebrow">Inside the book</div>
+      <h2 id="book-title">Twelve months.<br>One day at a time.</h2>
+      <p class="editorial-book-intro">Explore twelve chapter themes, each inspired by a Step of recovery.</p>
+    </div>
+    <div class="book-purchase-row" aria-label="Book formats">
+      <div class="book-purchase-copy"><strong>Continue your journey.</strong><span>Available on Amazon</span></div>
+      <div class="book-purchase-actions">
+        <a class="btn btn-primary" href="https://www.amazon.com/dp/B0HQY8BFKL" target="_blank" rel="noopener noreferrer" aria-label="Paperback on Amazon (opens in a new tab)">Paperback ↗</a>
+        <a class="btn btn-primary" href="https://www.amazon.com/dp/B0HT9XLVWG" target="_blank" rel="noopener noreferrer" aria-label="Hardcover on Amazon (opens in a new tab)">Hardcover ↗</a>
+        <a class="btn btn-primary" href="https://www.amazon.com/dp/B0HQV7DYGN" target="_blank" rel="noopener noreferrer" aria-label="Kindle on Amazon (opens in a new tab)">Kindle ↗</a>
+      </div>
+    </div>
+    <div class="journey-browser"><div class="month-selector-head"><span>CHOOSE A MONTH</span></div><div class="month-grid" id="monthGrid" role="group" aria-label="Choose a month"><button class="month-pick active" type="button" data-month="0" aria-pressed="true" aria-controls="monthPanel" aria-label="January, Step 1: The Courage to Begin">Jan</button><button class="month-pick" type="button" data-month="1" aria-pressed="false" aria-controls="monthPanel" aria-label="February, Step 2: Trusting What We Cannot Control">Feb</button><button class="month-pick" type="button" data-month="2" aria-pressed="false" aria-controls="monthPanel" aria-label="March, Step 3: The Choice to Let Go">Mar</button><button class="month-pick" type="button" data-month="3" aria-pressed="false" aria-controls="monthPanel" aria-label="April, Step 4: Looking Without Looking Away">Apr</button><button class="month-pick" type="button" data-month="4" aria-pressed="false" aria-controls="monthPanel" aria-label="May, Step 5: The Courage to Be Known">May</button><button class="month-pick" type="button" data-month="5" aria-pressed="false" aria-controls="monthPanel" aria-label="June, Step 6: Making Room for Change">Jun</button><button class="month-pick" type="button" data-month="6" aria-pressed="false" aria-controls="monthPanel" aria-label="July, Step 7: Strength With Open Hands">Jul</button><button class="month-pick" type="button" data-month="7" aria-pressed="false" aria-controls="monthPanel" aria-label="August, Step 8: The Lives Our Choices Touch">Aug</button><button class="month-pick" type="button" data-month="8" aria-pressed="false" aria-controls="monthPanel" aria-label="September, Step 9: Repair, One Choice at a Time">Sep</button><button class="month-pick" type="button" data-month="9" aria-pressed="false" aria-controls="monthPanel" aria-label="October, Step 10: The Practice of Returning">Oct</button><button class="month-pick" type="button" data-month="10" aria-pressed="false" aria-controls="monthPanel" aria-label="November, Step 11: Listening Beyond the Noise">Nov</button><button class="month-pick" type="button" data-month="11" aria-pressed="false" aria-controls="monthPanel" aria-label="December, Step 12: A Life Given Back">Dec</button></div><div class="month-panel" id="monthPanel" role="region" aria-live="polite" aria-label="Selected month">
     <div class="month-panel-accent" aria-hidden="true"><svg viewBox="0 0 190 152" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
       <circle cx="106" cy="62" r="35" fill="#E4BF84" opacity=".22"/>
       <path d="M44 72a62 62 0 0 1 124 0M24 72a82 82 0 0 1 164 0" stroke="#C89658" stroke-width="1.5" opacity=".42"/>
@@ -1209,14 +1225,9 @@ footer.footer .footer-nav nav{display:grid;grid-template-columns:repeat(2,minmax
       <span id="monthIndex" class="month-index" aria-label="Month 1 of 12">01 <span aria-hidden="true">/</span> 12</span>
       <button class="month-nav month-nav-next" type="button" id="monthNext" aria-label="Next month"><span>Next</span><span class="month-nav-arrow" aria-hidden="true">→</span></button>
     </div>
-  </div></div><div class="book-purchase-row" aria-label="Book formats">
-      <div class="book-purchase-copy"><strong>Continue your journey.</strong><span>Available on Amazon</span></div>
-      <div class="book-purchase-actions">
-        <a class="btn btn-primary" href="https://www.amazon.com/dp/B0HQY8BFKL" target="_blank" rel="noopener noreferrer" aria-label="Paperback on Amazon (opens in a new tab)">Paperback ↗</a>
-        <a class="btn btn-primary" href="https://www.amazon.com/dp/B0HT9XLVWG" target="_blank" rel="noopener noreferrer" aria-label="Hardcover on Amazon (opens in a new tab)">Hardcover ↗</a>
-        <a class="btn btn-primary" href="https://www.amazon.com/dp/B0HQV7DYGN" target="_blank" rel="noopener noreferrer" aria-label="Kindle on Amazon (opens in a new tab)">Kindle ↗</a>
-      </div>
-    </div></div></section>
+  </div></div>
+  </div>
+</section>
     
     
     <section class="section-pad outreach-institutions" id="institutions" aria-labelledby="institutions-title">
@@ -1224,6 +1235,7 @@ footer.footer .footer-nav nav{display:grid;grid-template-columns:repeat(2,minmax
     <div class="eyebrow">For Individuals, Groups &amp; Organizations</div>
     <h2 id="institutions-title">Reflection for yourself. <span class="awakening-invitation-line">Connection with others.</span></h2>
     <p class="editorial-institution-intro">Whether you are navigating your own recovery, pursuing personal growth or supporting others through a recovery program, T.Y.M.E. offers a meaningful resource for daily reflection and conversation.</p>
+    <p class="group-use-example">For a voluntary group discussion, read one reflection together and invite anyone who wishes to share or pass.</p>
     <div class="outreach-org-actions">
       <a class="btn btn-primary outreach-primary" href="#development">Read 7 Free Daily Reflections</a>
       <a class="btn outreach-secondary" href="mailto:tymeprojectorg@gmail.com?subject=T.Y.M.E.%20institutional%20inquiry">Contact Us About Group &amp; Institutional Use</a>
