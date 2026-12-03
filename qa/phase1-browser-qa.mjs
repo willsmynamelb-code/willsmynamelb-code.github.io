@@ -440,6 +440,50 @@ try {
     console.log('AXE '+width+' '+JSON.stringify(violations));
     checks('Axe '+width+'px no serious or critical violations',!violations.some(v=>v.impact==='critical'||v.impact==='serious'));
   }
+
+  // Set Chromium's user preference before loading the page, independently of browser zoom.
+  const fontSession = await context.newCDPSession(page);
+  for (const fontSize of [16, 32]) {
+    await fontSession.send('Page.setFontSizes', {fontSizes: {standard: fontSize}});
+    for (const width of widths) {
+      await page.setViewportSize({width, height:900});
+      await page.goto(BASE, {waitUntil:'load'});
+      await page.evaluate(() => document.fonts.ready);
+      const failures = [];
+      for (let day = 1; day <= 7; day++) {
+        await page.locator('[data-reader-select="'+day+'"]').click();
+        const issues = await page.locator('#readerDay'+day).evaluate((entry, size) => {
+          const expectedSizes = [
+            ['.body p', size],
+            ['.reader-prompts p:not(.entry-last)', size],
+            ['.reader-prompts .entry-last', size * 1.375],
+            ['.prompt-label, .sample-date', size * .6875],
+            ['.epigraph', size * (innerWidth <= 740 ? 1.0625 : 1.125)]
+          ];
+          const issues = [];
+          for (const [selector, expected] of expectedSizes) {
+            const items = [...entry.querySelectorAll(selector)];
+            if (!items.length || items.some(el => parseFloat(getComputedStyle(el).fontSize) !== expected)) {
+              issues.push(selector+' should be '+expected+'px');
+            }
+          }
+          const blocks = entry.querySelectorAll('h3, p, .prompt-label, .sample-date');
+          for (const el of blocks) {
+            const rect = el.getBoundingClientRect();
+            if (!rect.height || el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1 ||
+                rect.left < -1 || rect.right > innerWidth + 1) {
+              issues.push('Text extends outside its box: '+el.textContent.trim().slice(0,40));
+            }
+          }
+          return issues;
+        }, fontSize);
+        if (issues.length) failures.push({day, issues});
+      }
+      checks(width+'px, '+fontSize+'px browser default: all seven readings scale and fit',
+        failures.length === 0, JSON.stringify(failures));
+    }
+  }
+  await fontSession.detach();
 } catch(error) {
   report.notes.push('Browser QA fatal: '+String(error.stack||error));
   checks('Browser QA execution completes',false,String(error.message||error));
