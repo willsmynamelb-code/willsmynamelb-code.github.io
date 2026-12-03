@@ -124,8 +124,11 @@ try {
       const rect=e=>e.getBoundingClientRect(),p=rect(panel),b=rect(buy),h=rect(document.querySelector('#book'));
       const selected=grid.querySelector('[aria-pressed="true"]');
       const controls=[...grid.querySelectorAll('button'),...panel.querySelectorAll('.month-nav'),...buy.querySelectorAll('a'),...org.querySelectorAll('a')];
-      return {columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,purchaseColumns:getComputedStyle(buy.querySelector('.book-purchase-actions')).gridTemplateColumns.split(' ').length,aligned:Math.abs(p.left-b.left)<=1&&Math.abs(p.right-b.right)<=1&&Math.abs(h.left-p.left)<=1,monthCount:grid.querySelectorAll('button').length,selectedColor:getComputedStyle(selected).backgroundColor,panelColor:getComputedStyle(panel).backgroundColor,orgColor:getComputedStyle(org).backgroundColor,small:controls.filter(e=>rect(e).width<44||rect(e).height<44).map(e=>e.textContent.trim()),intro:intro?.textContent.trim(),orgTitle:org.querySelector('h2').textContent.trim()};
+      const formatsBeforeMonths = buy.previousElementSibling?.id === 'book' && buy.nextElementSibling === panel
+        && h.bottom <= b.top && b.bottom <= p.top;
+      return {formatsBeforeMonths, columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,purchaseColumns:getComputedStyle(buy.querySelector('.book-purchase-actions')).gridTemplateColumns.split(' ').length,aligned:Math.abs(p.left-b.left)<=1&&Math.abs(p.right-b.right)<=1&&Math.abs(h.left-p.left)<=1,monthCount:grid.querySelectorAll('button').length,selectedColor:getComputedStyle(selected).backgroundColor,panelColor:getComputedStyle(panel).backgroundColor,orgColor:getComputedStyle(org).backgroundColor,small:controls.filter(e=>rect(e).width<44||rect(e).height<44).map(e=>e.textContent.trim()),intro:intro?.textContent.trim(),orgTitle:org.querySelector('h2').textContent.trim()};
     });
+    checks(width+'px book formats follow the introduction and precede the chapter browser in reading and visual order',editorial.formatsBeforeMonths);
     checks(width+'px editorial responsive grid and purchase alignment',editorial.columns===(width<768?3:width<1024?4:6)&&editorial.purchaseColumns===(width<768?1:3)&&editorial.aligned,JSON.stringify(editorial));
     checks(width+'px editorial colors and touch targets',editorial.monthCount===12&&editorial.selectedColor==='rgb(233, 196, 138)'&&editorial.panelColor==='rgb(18, 60, 62)'&&editorial.orgColor==='rgb(242, 235, 220)'&&editorial.small.length===0,JSON.stringify(editorial));
     checks(width+'px approved concise editorial copy',editorial.intro==='Explore twelve chapter themes, each inspired by a Step of recovery.'&&editorial.orgTitle==='Reflection for yourself. Connection with others.');
@@ -195,9 +198,20 @@ try {
   await page.goto(BASE,{waitUntil:'domcontentloaded'});
   await page.locator('#home .outreach-primary').click();
   checks('Hero free-sample CTA navigates to reader',await page.evaluate(()=>location.hash==='#development'));
-  await page.goto(BASE,{waitUntil:'domcontentloaded'});
-  await page.locator('#home .outreach-secondary').click();
-  checks('Hero full-book CTA navigates to chapter and purchase section',await page.evaluate(()=>location.hash==='#journey'));
+  for (const viewport of [{width:1440,height:900}, {width:390,height:844}]) {
+    await page.setViewportSize(viewport);
+    await page.goto(BASE,{waitUntil:'domcontentloaded'});
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator('#home .outreach-secondary').click();
+    const formatsInView = await page.locator('#journey .book-purchase-actions a').evaluateAll(links => {
+      const headerBottom = document.querySelector('.nav-wrap').getBoundingClientRect().bottom;
+      return location.hash === '#journey' && links.length === 3 && links.every(link => {
+        const rect = link.getBoundingClientRect();
+        return rect.height > 0 && rect.top >= headerBottom && rect.bottom <= innerHeight;
+      });
+    });
+    checks(viewport.width+'px full-book shortcut lands with all three formats visible',formatsInView);
+  }
   await page.goto(BASE,{waitUntil:'domcontentloaded'});
   await page.locator('#home .outreach-institution-link').click();
   checks('Hero institutional link navigates to program section',await page.evaluate(()=>location.hash==='#institutions'));
@@ -269,6 +283,11 @@ try {
   checks('Both institutional and general contact links use approved mailbox',emails.length===2&&emails.every(url=>url.split('?')[0]==='mailto:tymeprojectorg@gmail.com')&&await page.locator('.contact-link').textContent()==='tymeprojectorg@gmail.com',JSON.stringify(emails));
   checks('Institutional contact and privacy copy preserved',await page.locator('#institutions a[href^="mailto:"]').getAttribute('href')==='mailto:tymeprojectorg@gmail.com?subject=T.Y.M.E.%20institutional%20inquiry' && (await page.locator('#institutions').textContent()).includes('Please avoid including private medical or recovery details in email.') && (await page.locator('#institutions').textContent()).includes('not replace professional treatment.'));
   checks('Exact institutional copy and both protected disclaimers',await page.locator('#institutions .editorial-institution-intro').textContent()==='Whether you are navigating your own recovery, pursuing personal growth or supporting others through a recovery program, T.Y.M.E. offers a meaningful resource for daily reflection and conversation.'&&await page.locator('#institutions .outreach-disclaimer').allTextContents().then(a=>JSON.stringify(a)===JSON.stringify(['Designed to complement existing recovery support, not replace professional treatment.','Please avoid including private medical or recovery details in email.'])));
+  const example = page.locator('#institutions .group-use-example');
+  const approvedExample = 'For a voluntary group discussion, read one reflection together and invite anyone who wishes to share or pass.';
+  checks('Voluntary group-use example appears once between the introduction and actions',
+    await example.count() === 1 && await example.textContent() === approvedExample &&
+    await page.locator('#institutions .editorial-institution-intro + .group-use-example + .outreach-org-actions').count() === 1);
   const events=await page.evaluate(()=>{
     // Intercept default navigation and inspect local gtag queue only; no external requests.
     const collected=[];
@@ -381,7 +400,7 @@ try {
     checks('Golden Awakening Companion remains an intact word at 200%, '+width+'px',intactTitle.word==='Companion'&&intactTitle.lines===1,JSON.stringify(intactTitle));
     const eleganceFit=await page.locator('#mission h2,#mission h3,#mission p,#mission a,#connect h2,#connect p,#connect a,#resources h2,#resources h3,#resources p,#resources a,#contact h2,#contact p,#contact a,footer p,footer nav a').evaluateAll(els=>els.filter(el=>el.clientWidth>0).map(el=>({text:el.textContent.trim().slice(0,40),width:el.clientWidth,scroll:el.scrollWidth})).filter(e=>e.scroll>e.width+3));
     checks('Editorial Elegance lower-page text reflow at 200%, '+width+'px',eleganceFit.length===0,JSON.stringify(eleganceFit));
-    const editorialFit=await page.locator('#journey .month-pick,#journey .month-nav,#journey .book-purchase-actions a,#institutions .outreach-org-actions a,#journey .month-summary,#institutions .editorial-institution-intro').evaluateAll(els=>els.map(el=>({text:el.textContent.trim().slice(0,30),width:el.clientWidth,scroll:el.scrollWidth})).filter(e=>e.scroll>e.width+3));
+    const editorialFit=await page.locator('#journey .month-pick,#journey .month-nav,#journey .book-purchase-actions a,#institutions .outreach-org-actions a,#journey .month-summary,#institutions .editorial-institution-intro,#institutions .group-use-example').evaluateAll(els=>els.map(el=>({text:el.textContent.trim().slice(0,30),width:el.clientWidth,scroll:el.scrollWidth})).filter(e=>e.scroll>e.width+3));
     checks('Editorial controls and copy fit at 200% text size, '+width+'px',editorialFit.length===0,JSON.stringify(editorialFit));
     const monthButtonsFit=await page.locator('.month-actions .month-nav').evaluateAll(els=>
       els.every(el=>el.scrollWidth<=el.clientWidth+2));
