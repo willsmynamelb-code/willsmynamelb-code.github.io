@@ -12,6 +12,7 @@ on:
       - editorial-cohesion-consolidation
       - golden-awakening-refinement
       - editorial-elegance-credibility
+      - reader-reviews-retail-discovery
     paths:
       - index.html
       - phase1-illuminated.css

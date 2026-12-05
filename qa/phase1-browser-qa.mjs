@@ -91,13 +91,13 @@ try {
       const passage=vision.querySelector('.vision-copy'), heading=vision.querySelector('#vision-title'), closing=vision.querySelector('.vision-statement');
       const rect=e=>e.getBoundingClientRect();
       return {heroHeight:rect(hero).height,visionTop:rect(vision).top,visionColor:getComputedStyle(vision).backgroundColor,bodyColor:getComputedStyle(passage.querySelector('p')).color,headingColor:getComputedStyle(heading).color,
-        heroActions:hero.querySelectorAll('.home-actions a').length,invitationActions:[...invitation.querySelectorAll('a')].map(a=>a.textContent.trim()),bookActions:document.querySelectorAll('#journey .book-purchase-actions a').length,
+        heroActions:hero.querySelectorAll('.home-actions a').length,invitationActions:[...invitation.querySelectorAll('.elegance-community-actions a')].map(a=>a.textContent.trim()),reviewActions:[...invitation.querySelectorAll('#reader-voice a')].map(a=>a.textContent.trim()),bookActions:document.querySelectorAll('#journey .book-purchase-actions a').length,
         order:!!(vision.compareDocumentPosition(invitation)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(book.compareDocumentPosition(document.querySelector('#institutions'))&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(document.querySelector('#institutions').compareDocumentPosition(vision)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(document.querySelector('#development').compareDocumentPosition(book)&Node.DOCUMENT_POSITION_FOLLOWING),
         passageWidth:rect(passage).width,closingContained:rect(closing).bottom<=rect(vision).bottom,
         bodyFits:passage.scrollWidth<=passage.clientWidth+1,headerBottom:document.querySelector('.nav-wrap').getBoundingClientRect().bottom};
     });
     checks(width+'px dark Vision palette',visionMetrics.visionColor==='rgb(9, 45, 50)'&&visionMetrics.bodyColor==='rgb(247, 242, 228)'&&visionMetrics.headingColor==='rgb(233, 196, 138)',JSON.stringify(visionMetrics));
-    checks(width+'px reader and book precede institutional section and preserved Vision and consolidated community actions',visionMetrics.order&&visionMetrics.heroActions===2&&visionMetrics.invitationActions.length===2&&visionMetrics.invitationActions[0].includes('Follow T.Y.M.E. on Facebook')&&visionMetrics.invitationActions[1].includes('Contact T.Y.M.E.')&&visionMetrics.bookActions===3);
+    checks(width+'px reader and book precede institutional section and preserved Vision and consolidated community actions',visionMetrics.order&&visionMetrics.heroActions===2&&visionMetrics.invitationActions.length===2&&visionMetrics.invitationActions[0].includes('Follow T.Y.M.E. on Facebook')&&visionMetrics.invitationActions[1].includes('Contact T.Y.M.E.')&&visionMetrics.reviewActions.length===1&&visionMetrics.reviewActions[0].includes('Leave an Amazon Review')&&visionMetrics.bookActions===3);
     checks(width+'px complete Vision fits without clipping',visionMetrics.bodyFits&&visionMetrics.closingContained&&visionMetrics.passageWidth<=658.5);
     const outreach=await page.evaluate(()=>{
       const c=document.querySelector('#home .hero-cover'), a=document.querySelector('#home .outreach-primary'), h=document.querySelector('#home h1'), org=document.querySelector('#home .outreach-institution-link');
@@ -124,8 +124,13 @@ try {
       const rect=e=>e.getBoundingClientRect(),p=rect(panel),b=rect(buy),h=rect(document.querySelector('#book'));
       const selected=grid.querySelector('[aria-pressed="true"]');
       const controls=[...grid.querySelectorAll('button'),...panel.querySelectorAll('.month-nav'),...buy.querySelectorAll('a'),...org.querySelectorAll('a')];
-      const formatsBeforeMonths = buy.previousElementSibling?.id === 'book' && buy.nextElementSibling === panel
-        && h.bottom <= b.top && b.bottom <= p.top;
+      // Concept B inserts one release-gated retail section at this exact point.
+      // The actual branch retains Amazon first, then the two founder-confirmed retailers.
+      const retail=document.getElementById('retail-discovery'),r=rect(retail);
+      const formatsBeforeMonths = buy.previousElementSibling?.id === 'book'
+        && buy.nextElementSibling === retail && retail.nextElementSibling === panel
+        && !retail.hidden && r.height > 0 && retail.querySelectorAll('a[href]').length===2
+        && h.bottom <= b.top && b.bottom <= r.top && r.bottom <= p.top;
       return {formatsBeforeMonths, columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,purchaseColumns:getComputedStyle(buy.querySelector('.book-purchase-actions')).gridTemplateColumns.split(' ').length,aligned:Math.abs(p.left-b.left)<=1&&Math.abs(p.right-b.right)<=1&&Math.abs(h.left-p.left)<=1,monthCount:grid.querySelectorAll('button').length,selectedColor:getComputedStyle(selected).backgroundColor,panelColor:getComputedStyle(panel).backgroundColor,orgColor:getComputedStyle(org).backgroundColor,small:controls.filter(e=>rect(e).width<44||rect(e).height<44).map(e=>e.textContent.trim()),intro:intro?.textContent.trim(),orgTitle:org.querySelector('h2').textContent.trim()};
     });
     checks(width+'px book formats follow the introduction and precede the chapter browser in reading and visual order',editorial.formatsBeforeMonths);
@@ -484,6 +489,183 @@ try {
     }
   }
   await fontSession.detach();
+
+  // Concept B: three founder-confirmed destinations are active in actual branch HTML. This test
+  // context never visits real retailer/review pages or transmits analytics.
+  const discoveryContext=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'});
+  const discoveryPage=await discoveryContext.newPage();
+  const discoveryErrors=[];
+  discoveryPage.on('pageerror',e=>discoveryErrors.push(e.message));
+  let fixture=null;
+  let blockedExternal=0;
+  const testOnlyDestinations={
+    amazon_review_click:'https://www.amazon.com/review/create-review?asin=B0HQY8BFKL',
+    goodreads_review_click:'https://www.goodreads.com/book/show/999999999999999',
+    thriftbooks_purchase_click:'https://www.thriftbooks.com/w/tyme-today-you-mean-everything-a-sober-companion/60922799/',
+    booksamillion_purchase_click:'https://www.booksamillion.com/p/QA-ONLY/9798140007737',
+    abebooks_purchase_click:'https://www.abebooks.com/products/isbn/9798140007737'
+  };
+  // These URLs are test fixtures, not destination-verification evidence.
+  // Goodreads and BAM paths are intentionally synthetic; never publish them.
+  await discoveryContext.route('**/*',async route=>{
+    const u=new URL(route.request().url());
+    if(u.origin!=='http://127.0.0.1:8765'){blockedExternal++;return route.abort();}
+    if(u.pathname==='/' && route.request().isNavigationRequest() && fixture!==null){
+      const response=await route.fetch();
+      let html=await response.text();
+      for(const key of Object.keys(testOnlyDestinations)){
+        const target=new RegExp('(^\\s*'+key+': )(null|"[^"\\n]*")(?=,?$)','m');
+        if(!target.test(html))throw new Error('Unexpected release gate fixture: '+key);
+        html=html.replace(target,(_match,prefix)=>prefix+JSON.stringify(fixture[key]??null));
+      }
+      return route.fulfill({response,body:html});
+    }
+    return route.continue();
+  });
+  const gateStatus=async()=>discoveryPage.evaluate(()=>({
+    retailHidden:document.getElementById('retail-discovery').hidden,
+    reviewHidden:document.getElementById('reader-voice').hidden,
+    noticeHidden:document.getElementById('discovery-analytics-notice').hidden,
+    actualHidden:['retail-discovery','reader-voice','discovery-analytics-notice'].map(id=>getComputedStyle(document.getElementById(id)).display==='none'),
+    events:[...document.querySelectorAll('a[data-discovery-event]')].map(a=>a.dataset.discoveryEvent),
+    count:document.querySelectorAll('#retail-discovery a,#reader-voice a').length
+  }));
+  await discoveryPage.goto(BASE,{waitUntil:'domcontentloaded'});
+  let state=await gateStatus();
+  const expectedActual=['thriftbooks_purchase_click','abebooks_purchase_click','amazon_review_click'];
+  checks('Concept B actual branch: exactly three founder-confirmed destinations active; two unresolved withheld',
+    !state.retailHidden&&!state.reviewHidden&&!state.noticeHidden&&state.actualHidden.every(v=>!v)&&state.count===3&&JSON.stringify(state.events)===JSON.stringify(expectedActual),JSON.stringify(state));
+  const actualUrls=await discoveryPage.locator('a[data-discovery-event]').evaluateAll(els=>Object.fromEntries(els.map(a=>[a.dataset.discoveryEvent,a.getAttribute('href')])));
+  checks('Concept B actual branch exact confirmed URLs, no substitute links',
+    expectedActual.every(key=>actualUrls[key]===testOnlyDestinations[key])&&Object.keys(actualUrls).length===3,JSON.stringify(actualUrls));
+  for(const width of widths){
+    await discoveryPage.setViewportSize({width,height:900});
+    await discoveryPage.goto(BASE,{waitUntil:'domcontentloaded'});
+    await discoveryPage.evaluate(()=>document.fonts.ready);
+    const visual=await discoveryPage.evaluate(()=>{
+      const retail=document.getElementById('retail-discovery'),voice=document.getElementById('reader-voice');
+      const a=[...document.querySelectorAll('a[data-discovery-event]')],rect=x=>x.getBoundingClientRect();
+      const fit=x=>x.clientWidth>0&&x.scrollWidth<=x.clientWidth+3;
+      const purchase=document.querySelector('.book-purchase-row'),portal=document.querySelector('.journey-browser'),actions=document.querySelector('#connect .elegance-community-actions');
+      return {width:innerWidth,count:a.length,reflow:document.documentElement.scrollWidth<=innerWidth+1,targets:a.every(x=>rect(x).width>=44&&rect(x).height>=44&&rect(x).left>=-1&&rect(x).right<=innerWidth+1),fit:[...a,...retail.querySelectorAll('h3,p'),...voice.querySelectorAll('h3,p')].every(fit),order:rect(purchase).bottom<=rect(retail).top&&rect(retail).bottom<=rect(portal).top&&rect(actions).bottom<=rect(voice).top,twoRetailersSameRow:Math.abs(rect(a[0]).top-rect(a[1]).top)<=1,reviewActionCount:voice.querySelectorAll('a').length};
+    });
+    checks('Concept B actual three-link visual hierarchy, targets and reflow at '+width+'px',visual.count===3&&visual.reflow&&visual.targets&&visual.fit&&visual.order&&visual.twoRetailersSameRow&&visual.reviewActionCount===1,JSON.stringify(visual));
+    if(width===390||width===1440){
+      // Section crops exclude fixed navigation overlays only; real full-page capture is also retained.
+      await discoveryPage.screenshot({path:'qa-results/discovery-actual-full-'+width+'.png',fullPage:true,animations:'disabled'});
+      const style='.nav-wrap,.skip-link{visibility:hidden!important}';
+      await discoveryPage.locator('#journey').screenshot({path:'qa-results/discovery-actual-journey-'+width+'.png',animations:'disabled',style});
+      await discoveryPage.locator('#connect').screenshot({path:'qa-results/discovery-actual-community-'+width+'.png',animations:'disabled',style});
+    }
+  }
+  fixture={};
+  await discoveryPage.goto(BASE,{waitUntil:'domcontentloaded'});
+  state=await gateStatus();
+  checks('Concept B all-withheld fixture: no visible empty sections or links',state.retailHidden&&state.reviewHidden&&state.noticeHidden&&state.actualHidden.every(Boolean)&&state.count===0,JSON.stringify(state));
+  checks('Concept B exact approved section copy present in dormant markup',
+    await discoveryPage.locator('#reader-voice-title').textContent()==='Every Reader Has a Voice' &&
+    await discoveryPage.locator('.reader-voice-invitation').textContent()==='Have you experienced T.Y.M.E.? Your honest perspective may help others discover a meaningful companion for their own journey.' &&
+    await discoveryPage.locator('.reader-voice-voluntary').textContent()==='All feedback is welcome. Reviews are entirely voluntary.' &&
+    await discoveryPage.locator('.reader-voice-privacy').textContent()==='Share only what you feel comfortable making public.' &&
+    await discoveryPage.locator('#retail-discovery-title').textContent()==='Explore other booksellers');
+  fixture={
+    amazon_review_click:'http://www.amazon.com/review/create-review?asin=B0HQY8BFKL',
+    goodreads_review_click:'https://www.goodreads.com/author/list/1397151.William_Meyers',
+    thriftbooks_purchase_click:'https://www.thriftbooks.com.evil.invalid/w/tyme-today-you-mean-everything-a-sober-companion/60922799/',
+    booksamillion_purchase_click:'https://www.booksamillion.com/search2?query=9798140007737',
+    abebooks_purchase_click:'https://www.abebooks.com/products/isbn/0000000000000'
+  };
+  await discoveryPage.goto(BASE,{waitUntil:'domcontentloaded'});
+  state=await gateStatus();
+  checks('Concept B rejects HTTP, mixed author profile, host spoof, catalog search and wrong ISBN',
+    state.count===0&&state.actualHidden.every(Boolean),JSON.stringify(state));
+  fixture={amazon_review_click:'https://user:password@www.amazon.com/review/create-review?asin=B0HQY8BFKL',goodreads_review_click:'javascript:void(0)',thriftbooks_purchase_click:'https://www.thriftbooks.com:8443/w/tyme-today-you-mean-everything-a-sober-companion/60922799/',booksamillion_purchase_click:'https://www.booksamillion.com/p/QA/9798140007737#fragment',abebooks_purchase_click:'https://www.abebooks.com/products/isbn/9798140007737?tracking=identifier'};
+  await discoveryPage.goto(BASE,{waitUntil:'domcontentloaded'});
+  state=await gateStatus();
+  checks('Concept B rejects credentials, non-HTTPS schemes, alternate ports, fragments and unneeded query strings',
+    state.count===0&&state.actualHidden.every(Boolean),JSON.stringify(state));
+  fixture={amazon_review_click:testOnlyDestinations.amazon_review_click};
+  await discoveryPage.goto(BASE,{waitUntil:'domcontentloaded'});
+  state=await gateStatus();
+  checks('Concept B one verified-review fixture reveals only review section and disclosure',
+    state.retailHidden&&!state.reviewHidden&&!state.noticeHidden&&state.count===1&&state.events[0]==='amazon_review_click',JSON.stringify(state));
+  fixture={thriftbooks_purchase_click:testOnlyDestinations.thriftbooks_purchase_click};
+  await discoveryPage.goto(BASE,{waitUntil:'domcontentloaded'});
+  state=await gateStatus();
+  checks('Concept B one verified-retailer fixture reveals only retail section and disclosure',
+    !state.retailHidden&&state.reviewHidden&&!state.noticeHidden&&state.count===1&&state.events[0]==='thriftbooks_purchase_click',JSON.stringify(state));
+  fixture=testOnlyDestinations;
+  for(const width of widths){
+    await discoveryPage.setViewportSize({width,height:900});
+    await discoveryPage.goto(BASE,{waitUntil:'domcontentloaded'});
+    await discoveryPage.evaluate(()=>document.fonts.ready);
+    const metrics=await discoveryPage.evaluate(()=>{
+      const links=[...document.querySelectorAll('a[data-discovery-event]')];
+      const fits=el=>el.clientWidth>0&&el.scrollWidth<=el.clientWidth+2;
+      const within=el=>{const r=el.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&r.width>=44&&r.height>=44};
+      const follows=(a,b)=>!!(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING);
+      return {count:links.length,safe:links.every(a=>a.protocol==='https:'&&a.target==='_blank'&&a.relList.contains('noopener')&&a.relList.contains('noreferrer')&&a.getAttribute('aria-label')?.includes('opens in a new tab')),
+        touch:links.every(within),fit:links.every(fits)&&[...document.querySelectorAll('#reader-voice h3,#reader-voice p,#retail-discovery h3,#retail-discovery p')].every(fits),
+        reflow:document.documentElement.scrollWidth<=innerWidth+1,
+        order:(()=>{
+          const purchase=document.querySelector('.book-purchase-row'),retail=document.getElementById('retail-discovery'),portal=document.querySelector('.journey-browser'),community=document.querySelector('#connect .elegance-community-actions'),voice=document.getElementById('reader-voice');
+          return purchase.nextElementSibling===retail&&retail.nextElementSibling===portal&&follows(community,voice)
+            &&purchase.getBoundingClientRect().bottom<=retail.getBoundingClientRect().top
+            &&retail.getBoundingClientRect().bottom<=portal.getBoundingClientRect().top
+            &&community.getBoundingClientRect().bottom<=voice.getBoundingClientRect().top;
+        })(),
+        reviewLinks:document.querySelectorAll('#reader-voice a').length,retailLinks:document.querySelectorAll('#retail-discovery a').length,
+        footer:!document.getElementById('discovery-analytics-notice').hidden};
+    });
+    checks('Concept B all five fixture links are separated, safe and in approved order at '+width+'px',metrics.count===5&&metrics.safe&&metrics.order&&metrics.reviewLinks===2&&metrics.retailLinks===3&&metrics.footer,JSON.stringify(metrics));
+    checks('Concept B fixture layout reflow, text containment and >=44px targets at '+width+'px',metrics.touch&&metrics.fit&&metrics.reflow,JSON.stringify(metrics));
+    if(width===390||width===1440){
+      await discoveryPage.locator('#journey').screenshot({path:'qa-results/discovery-fixture-journey-'+width+'.png',animations:'disabled'});
+      await discoveryPage.locator('#connect').screenshot({path:'qa-results/discovery-fixture-community-'+width+'.png',animations:'disabled'});
+    }
+    const focus=await discoveryPage.evaluate(()=>{
+      const links=[...document.querySelectorAll('a[data-discovery-event]')];
+      links[0].focus();return document.activeElement===links[0];
+    });
+    await discoveryPage.keyboard.press('Tab');
+    const nextFocus=await discoveryPage.evaluate(()=>{
+      const links=[...document.querySelectorAll('a[data-discovery-event]')];
+      return document.activeElement===links[1]&&links[1].matches(':focus-visible')&&parseFloat(getComputedStyle(links[1]).outlineWidth)>=3;
+    });
+    checks('Concept B native link keyboard navigation and visible focus at '+width+'px',focus&&nextFocus);
+    const scaling=await discoveryPage.evaluate(()=>{
+      document.documentElement.style.fontSize='32px';
+      const nodes=[...document.querySelectorAll('#retail-discovery a,#retail-discovery h3,#retail-discovery p,#reader-voice a,#reader-voice h3,#reader-voice p')];
+      return document.documentElement.scrollWidth<=innerWidth+1&&nodes.every(el=>el.clientWidth>0&&el.scrollWidth<=el.clientWidth+3);
+    });
+    checks('Concept B fixture 200% text scaling at '+width+'px',scaling);
+    await discoveryPage.evaluate(()=>document.documentElement.style.fontSize='');
+    if(width===320||width===390||width===1440){
+      const audit=await new AxeBuilder({page:discoveryPage}).include('#retail-discovery').include('#reader-voice').withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
+      const violations=audit.violations.map(v=>({id:v.id,impact:v.impact,targets:v.nodes.map(n=>n.target)}));
+      checks('Concept B active fixture Axe no serious or critical violations at '+width+'px',!violations.some(v=>v.impact==='serious'||v.impact==='critical'),JSON.stringify(violations));
+    }
+  }
+  const expectedEvents=['thriftbooks_purchase_click','booksamillion_purchase_click','abebooks_purchase_click','amazon_review_click','goodreads_review_click'];
+  const eventResult=await discoveryPage.evaluate(()=>{
+    const links=[...document.querySelectorAll('a[data-discovery-event]')];
+    const before=window.dataLayer.length;
+    links.forEach(a=>{a.addEventListener('click',e=>e.preventDefault(),{once:true});a.click();});
+    return window.dataLayer.slice(before).map(x=>Array.from(x));
+  });
+  checks('Concept B fixture clicks queue exactly one distinct event each, without personal data or URL parameters',
+    JSON.stringify(eventResult)===JSON.stringify(expectedEvents.map(e=>['event',e])),JSON.stringify(eventResult));
+  await discoveryPage.evaluate(()=>{localStorage.setItem('tyme_analytics_opt_out_v1','1')});
+  await discoveryPage.reload({waitUntil:'domcontentloaded'});
+  const privateResult=await discoveryPage.evaluate(()=>{
+    const before=window.dataLayer.length;
+    document.querySelectorAll('a[data-discovery-event],.book-purchase-actions a').forEach(a=>{a.addEventListener('click',e=>e.preventDefault(),{once:true});a.click();});
+    return {flag:window['ga-disable-G-Y46CQ8WRY5'],delta:window.dataLayer.length-before};
+  });
+  checks('Concept B existing and new purchase/review custom events honor opt-out',privateResult.flag===true&&privateResult.delta===0,JSON.stringify(privateResult));
+  checks('Concept B browser has no uncaught JavaScript exceptions',discoveryErrors.length===0,JSON.stringify(discoveryErrors));
+  report.notes.push('Concept B actual branch and isolated fixture tests block external requests. Founder navigation confirmation is separate; no completed sales/reviews inferred. All external requests blocked ('+blockedExternal+' attempted).');
+  await discoveryContext.close();
 } catch(error) {
   report.notes.push('Browser QA fatal: '+String(error.stack||error));
   checks('Browser QA execution completes',false,String(error.message||error));
