@@ -125,14 +125,12 @@ try {
       const selected=grid.querySelector('[aria-pressed="true"]');
       const controls=[...grid.querySelectorAll('button'),...panel.querySelectorAll('.month-nav'),...buy.querySelectorAll('a'),...org.querySelectorAll('a')];
       // Concept B inserts one release-gated retail section at this exact point.
-      // The actual branch must retain the approved reading/visual order and no
-      // visible space or links for the currently unverified destinations.
-      const retail=document.getElementById('retail-discovery');
+      // The actual branch retains Amazon first, then the two founder-confirmed retailers.
+      const retail=document.getElementById('retail-discovery'),r=rect(retail);
       const formatsBeforeMonths = buy.previousElementSibling?.id === 'book'
         && buy.nextElementSibling === retail && retail.nextElementSibling === panel
-        && retail.hidden && getComputedStyle(retail).display === 'none'
-        && rect(retail).height === 0 && !retail.querySelector('a[href]')
-        && h.bottom <= b.top && b.bottom <= p.top;
+        && !retail.hidden && r.height > 0 && retail.querySelectorAll('a[href]').length===2
+        && h.bottom <= b.top && b.bottom <= r.top && r.bottom <= p.top;
       return {formatsBeforeMonths, columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,purchaseColumns:getComputedStyle(buy.querySelector('.book-purchase-actions')).gridTemplateColumns.split(' ').length,aligned:Math.abs(p.left-b.left)<=1&&Math.abs(p.right-b.right)<=1&&Math.abs(h.left-p.left)<=1,monthCount:grid.querySelectorAll('button').length,selectedColor:getComputedStyle(selected).backgroundColor,panelColor:getComputedStyle(panel).backgroundColor,orgColor:getComputedStyle(org).backgroundColor,small:controls.filter(e=>rect(e).width<44||rect(e).height<44).map(e=>e.textContent.trim()),intro:intro?.textContent.trim(),orgTitle:org.querySelector('h2').textContent.trim()};
     });
     checks(width+'px book formats follow the introduction and precede the chapter browser in reading and visual order',editorial.formatsBeforeMonths);
@@ -492,7 +490,7 @@ try {
   }
   await fontSession.detach();
 
-  // Concept B: release gate remains closed in actual branch HTML. This test
+  // Concept B: three founder-confirmed destinations are active in actual branch HTML. This test
   // context never visits real retailer/review pages or transmits analytics.
   const discoveryContext=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'});
   const discoveryPage=await discoveryContext.newPage();
@@ -515,10 +513,10 @@ try {
     if(u.pathname==='/' && route.request().isNavigationRequest() && fixture!==null){
       const response=await route.fetch();
       let html=await response.text();
-      for(const [key,value] of Object.entries(fixture)){
-        const target=key+': null';
-        if(html.split(target).length!==2)throw new Error('Unexpected release gate fixture: '+key);
-        html=html.replace(target,key+': '+JSON.stringify(value));
+      for(const key of Object.keys(testOnlyDestinations)){
+        const target=new RegExp('(^\\s*'+key+': )(null|"[^"\\n]*")(?=,?$)','m');
+        if(!target.test(html))throw new Error('Unexpected release gate fixture: '+key);
+        html=html.replace(target,(_match,prefix)=>prefix+JSON.stringify(fixture[key]??null));
       }
       return route.fulfill({response,body:html});
     }
@@ -534,8 +532,36 @@ try {
   }));
   await discoveryPage.goto(BASE,{waitUntil:'domcontentloaded'});
   let state=await gateStatus();
-  checks('Concept B actual branch: all unverified destinations withheld and no visible empty sections',
-    state.retailHidden&&state.reviewHidden&&state.noticeHidden&&state.actualHidden.every(Boolean)&&state.count===0,JSON.stringify(state));
+  const expectedActual=['thriftbooks_purchase_click','abebooks_purchase_click','amazon_review_click'];
+  checks('Concept B actual branch: exactly three founder-confirmed destinations active; two unresolved withheld',
+    !state.retailHidden&&!state.reviewHidden&&!state.noticeHidden&&state.actualHidden.every(v=>!v)&&state.count===3&&JSON.stringify(state.events)===JSON.stringify(expectedActual),JSON.stringify(state));
+  const actualUrls=await discoveryPage.locator('a[data-discovery-event]').evaluateAll(els=>Object.fromEntries(els.map(a=>[a.dataset.discoveryEvent,a.getAttribute('href')])));
+  checks('Concept B actual branch exact confirmed URLs, no substitute links',
+    expectedActual.every(key=>actualUrls[key]===testOnlyDestinations[key])&&Object.keys(actualUrls).length===3,JSON.stringify(actualUrls));
+  for(const width of widths){
+    await discoveryPage.setViewportSize({width,height:900});
+    await discoveryPage.goto(BASE,{waitUntil:'domcontentloaded'});
+    await discoveryPage.evaluate(()=>document.fonts.ready);
+    const visual=await discoveryPage.evaluate(()=>{
+      const retail=document.getElementById('retail-discovery'),voice=document.getElementById('reader-voice');
+      const a=[...document.querySelectorAll('a[data-discovery-event]')],rect=x=>x.getBoundingClientRect();
+      const fit=x=>x.clientWidth>0&&x.scrollWidth<=x.clientWidth+3;
+      const purchase=document.querySelector('.book-purchase-row'),portal=document.querySelector('.journey-browser'),actions=document.querySelector('#connect .elegance-community-actions');
+      return {width:innerWidth,count:a.length,reflow:document.documentElement.scrollWidth<=innerWidth+1,targets:a.every(x=>rect(x).width>=44&&rect(x).height>=44&&rect(x).left>=-1&&rect(x).right<=innerWidth+1),fit:[...a,...retail.querySelectorAll('h3,p'),...voice.querySelectorAll('h3,p')].every(fit),order:rect(purchase).bottom<=rect(retail).top&&rect(retail).bottom<=rect(portal).top&&rect(actions).bottom<=rect(voice).top,twoRetailersSameRow:Math.abs(rect(a[0]).top-rect(a[1]).top)<=1,reviewActionCount:voice.querySelectorAll('a').length};
+    });
+    checks('Concept B actual three-link visual hierarchy, targets and reflow at '+width+'px',visual.count===3&&visual.reflow&&visual.targets&&visual.fit&&visual.order&&visual.twoRetailersSameRow&&visual.reviewActionCount===1,JSON.stringify(visual));
+    if(width===390||width===1440){
+      // Section crops exclude fixed navigation overlays only; real full-page capture is also retained.
+      await discoveryPage.screenshot({path:'qa-results/discovery-actual-full-'+width+'.png',fullPage:true,animations:'disabled'});
+      const style='.nav-wrap,.skip-link{visibility:hidden!important}';
+      await discoveryPage.locator('#journey').screenshot({path:'qa-results/discovery-actual-journey-'+width+'.png',animations:'disabled',style});
+      await discoveryPage.locator('#connect').screenshot({path:'qa-results/discovery-actual-community-'+width+'.png',animations:'disabled',style});
+    }
+  }
+  fixture={};
+  await discoveryPage.goto(BASE,{waitUntil:'domcontentloaded'});
+  state=await gateStatus();
+  checks('Concept B all-withheld fixture: no visible empty sections or links',state.retailHidden&&state.reviewHidden&&state.noticeHidden&&state.actualHidden.every(Boolean)&&state.count===0,JSON.stringify(state));
   checks('Concept B exact approved section copy present in dormant markup',
     await discoveryPage.locator('#reader-voice-title').textContent()==='Every Reader Has a Voice' &&
     await discoveryPage.locator('.reader-voice-invitation').textContent()==='Have you experienced T.Y.M.E.? Your honest perspective may help others discover a meaningful companion for their own journey.' &&
@@ -638,7 +664,7 @@ try {
   });
   checks('Concept B existing and new purchase/review custom events honor opt-out',privateResult.flag===true&&privateResult.delta===0,JSON.stringify(privateResult));
   checks('Concept B browser has no uncaught JavaScript exceptions',discoveryErrors.length===0,JSON.stringify(discoveryErrors));
-  report.notes.push('Concept B active-state tests use intercepted local HTML and test fixtures only. No destination verification or completed sale/review inferred. All external requests blocked ('+blockedExternal+' attempted).');
+  report.notes.push('Concept B actual branch and isolated fixture tests block external requests. Founder navigation confirmation is separate; no completed sales/reviews inferred. All external requests blocked ('+blockedExternal+' attempted).');
   await discoveryContext.close();
 } catch(error) {
   report.notes.push('Browser QA fatal: '+String(error.stack||error));

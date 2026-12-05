@@ -1066,7 +1066,7 @@ footer.footer .footer-nav nav{display:grid;grid-template-columns:repeat(2,minmax
 #journey #retail-discovery{width:100%;min-width:0;border-top:1px solid #829c93;padding:16px 0 4px;margin:0;text-align:left;scroll-margin-top:100px}
 #retail-discovery h3{font:600 1rem/1.5 'Inter',sans-serif;color:#fcf8f0;margin:0 0 8px}
 #retail-discovery .retail-discovery-actions{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
-#retail-discovery a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:44px;max-width:100%;padding:8px 12px;color:#e9c48a;font:600 .9375rem/1.5 'Inter',sans-serif;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;text-align:center}
+#retail-discovery a{display:inline-flex;align-items:center;justify-content:center;flex:0 1 180px;min-height:48px;min-width:44px;max-width:100%;padding:8px 12px;color:#e9c48a;font:600 .9375rem/1.5 'Inter',sans-serif;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;text-align:center}
 #retail-discovery a:hover{color:#fcf8f0}
 #retail-discovery a:focus-visible,#reader-voice a:focus-visible{outline:3px solid #fcf8f0;outline-offset:3px}
 #retail-discovery p{color:#e8ede2;font:400 .875rem/1.5 'Inter',sans-serif;margin:8px 0 0;max-width:100%}
@@ -1085,7 +1085,7 @@ footer.footer .footer-nav nav{display:grid;grid-template-columns:repeat(2,minmax
 @media(max-width:767px){
   #journey #retail-discovery{padding-top:16px}
   #retail-discovery .retail-discovery-actions{gap:6px}
-  #retail-discovery a{flex:0 1 auto;padding:8px 12px}
+  #retail-discovery a{flex:0 1 min(150px,calc((100% - 6px)/2));padding:8px 8px}
   #connect #reader-voice{padding:28px 20px}
   #connect #reader-voice .reader-voice-invitation{font-size:1rem}
   #reader-voice .reader-voice-actions{flex-direction:column}
@@ -1486,15 +1486,17 @@ footer.footer .footer-nav nav{display:grid;grid-template-columns:repeat(2,minmax
       menu.focus();
     });
 
+    // Founder navigation confirmation (2026-12-05): Amazon review, ThriftBooks, AbeBooks.
+    // Goodreads and Books-A-Million remain withheld pending exact destination verification.
     // Release gate: only set an entry to a book-specific HTTPS destination after
     // independently confirming the title/edition and navigation. Null means withheld.
     // No search URLs, placeholder URLs, or links to a mixed author profile.
     const verifiedDiscoveryDestinations = Object.freeze({
-      amazon_review_click: null,
+      amazon_review_click: "https://www.amazon.com/review/create-review?asin=B0HQY8BFKL",
       goodreads_review_click: null,
-      thriftbooks_purchase_click: null,
+      thriftbooks_purchase_click: "https://www.thriftbooks.com/w/tyme-today-you-mean-everything-a-sober-companion/60922799/",
       booksamillion_purchase_click: null,
-      abebooks_purchase_click: null
+      abebooks_purchase_click: "https://www.abebooks.com/products/isbn/9798140007737"
     });
     const discoveryProviders = [
       {event:'amazon_review_click',kind:'review',label:'Leave an Amazon Review',hosts:['www.amazon.com','amazon.com'],valid:u=>u.pathname==='/review/create-review'&&u.search==='?asin=B0HQY8BFKL'},
