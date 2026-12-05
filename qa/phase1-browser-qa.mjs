@@ -124,7 +124,14 @@ try {
       const rect=e=>e.getBoundingClientRect(),p=rect(panel),b=rect(buy),h=rect(document.querySelector('#book'));
       const selected=grid.querySelector('[aria-pressed="true"]');
       const controls=[...grid.querySelectorAll('button'),...panel.querySelectorAll('.month-nav'),...buy.querySelectorAll('a'),...org.querySelectorAll('a')];
-      const formatsBeforeMonths = buy.previousElementSibling?.id === 'book' && buy.nextElementSibling === panel
+      // Concept B inserts one release-gated retail section at this exact point.
+      // The actual branch must retain the approved reading/visual order and no
+      // visible space or links for the currently unverified destinations.
+      const retail=document.getElementById('retail-discovery');
+      const formatsBeforeMonths = buy.previousElementSibling?.id === 'book'
+        && buy.nextElementSibling === retail && retail.nextElementSibling === panel
+        && retail.hidden && getComputedStyle(retail).display === 'none'
+        && rect(retail).height === 0 && !retail.querySelector('a[href]')
         && h.bottom <= b.top && b.bottom <= p.top;
       return {formatsBeforeMonths, columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,purchaseColumns:getComputedStyle(buy.querySelector('.book-purchase-actions')).gridTemplateColumns.split(' ').length,aligned:Math.abs(p.left-b.left)<=1&&Math.abs(p.right-b.right)<=1&&Math.abs(h.left-p.left)<=1,monthCount:grid.querySelectorAll('button').length,selectedColor:getComputedStyle(selected).backgroundColor,panelColor:getComputedStyle(panel).backgroundColor,orgColor:getComputedStyle(org).backgroundColor,small:controls.filter(e=>rect(e).width<44||rect(e).height<44).map(e=>e.textContent.trim()),intro:intro?.textContent.trim(),orgTitle:org.querySelector('h2').textContent.trim()};
     });
@@ -574,7 +581,13 @@ try {
       return {count:links.length,safe:links.every(a=>a.protocol==='https:'&&a.target==='_blank'&&a.relList.contains('noopener')&&a.relList.contains('noreferrer')&&a.getAttribute('aria-label')?.includes('opens in a new tab')),
         touch:links.every(within),fit:links.every(fits)&&[...document.querySelectorAll('#reader-voice h3,#reader-voice p,#retail-discovery h3,#retail-discovery p')].every(fits),
         reflow:document.documentElement.scrollWidth<=innerWidth+1,
-        order:follows(document.querySelector('.book-purchase-row'),document.getElementById('retail-discovery'))&&follows(document.getElementById('retail-discovery'),document.querySelector('.journey-browser'))&&follows(document.querySelector('#connect .elegance-community-actions'),document.getElementById('reader-voice')),
+        order:(()=>{
+          const purchase=document.querySelector('.book-purchase-row'),retail=document.getElementById('retail-discovery'),portal=document.querySelector('.journey-browser'),community=document.querySelector('#connect .elegance-community-actions'),voice=document.getElementById('reader-voice');
+          return purchase.nextElementSibling===retail&&retail.nextElementSibling===portal&&follows(community,voice)
+            &&purchase.getBoundingClientRect().bottom<=retail.getBoundingClientRect().top
+            &&retail.getBoundingClientRect().bottom<=portal.getBoundingClientRect().top
+            &&community.getBoundingClientRect().bottom<=voice.getBoundingClientRect().top;
+        })(),
         reviewLinks:document.querySelectorAll('#reader-voice a').length,retailLinks:document.querySelectorAll('#retail-discovery a').length,
         footer:!document.getElementById('discovery-analytics-notice').hidden};
     });
