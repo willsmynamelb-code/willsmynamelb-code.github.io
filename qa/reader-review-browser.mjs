@@ -66,16 +66,17 @@ try{
  await verify('Long review expands and collapses independently',async()=>{const more=page.locator('#nr-cards .nr-more');await more.click();const yes=await more.getAttribute('aria-expanded')==='true'&&(await button(page,'nr-cards').textContent()).includes('Long synthetic excerpt. '.repeat(20));await more.click();return yes&&await more.getAttribute('aria-expanded')==='false'});
  await verify('Read all opens browser; pagination and sorting honor all reviews',async()=>{
    await button(page,'nr-all').click();await waitText(page,'nr-page','Page 1 of 3');
+   assert.equal(await button(page,'nr-cards').isVisible(),false);assert.equal(await page.locator('#native-reviews .nr-card:visible').count(),2);
    assert.equal(await button(page,'nr-prev').isDisabled(),true);
    await button(page,'nr-next').click();await waitText(page,'nr-page','Page 2 of 3');
    await button(page,'nr-next').click();await waitText(page,'nr-page','Page 3 of 3');assert.equal(await button(page,'nr-next').isDisabled(),true);
    await button(page,'nr-sort').selectOption('highest');await waitText(page,'nr-page','Page 1 of 3');assert.match(await page.locator('#nr-browser-cards .nr-card').first().textContent(),/5 out of 5/);
    await button(page,'nr-sort').selectOption('lowest');await waitText(page,'nr-page','Page 1 of 3');assert.match(await page.locator('#nr-browser-cards .nr-card').first().textContent(),/1 out of 5/);
-   await button(page,'nr-close-browser').click();return !(await button(page,'nr-browser').isVisible())&&await button(page,'nr-all').evaluate(el=>document.activeElement===el);
+   await button(page,'nr-close-browser').click();return !(await button(page,'nr-browser').isVisible())&&await button(page,'nr-cards').isVisible()&&await button(page,'nr-all').evaluate(el=>document.activeElement===el);
  });
  await verify('Verification is not loaded before opening form',async()=>challengeLoads===0);
  await button(page,'nr-write').click();await page.waitForFunction(()=>!!window.fixtureChallenge);
- await verify('Form opens with accessible focus, unselected rating and consent off',async()=>await button(page,'nr-form-title').evaluate(el=>document.activeElement===el)&&await page.locator('#nr-form input[type=radio]:checked').count()===0&&!(await button(page,'nr-consent').isChecked()));
+ await verify('Form opens with accessible focus, unselected rating and consent off',async()=>!(await button(page,'nr-cards').isVisible())&&await button(page,'nr-form-title').evaluate(el=>document.activeElement===el&&el.getBoundingClientRect().top>=0)&&await page.locator('#nr-form input[type=radio]:checked').count()===0&&!(await button(page,'nr-consent').isChecked()));
  await verify('Keyboard selects rating and exposes selected state',async()=>{
   const one=page.getByRole('radio',{name:'1 star',exact:true});await one.focus();await page.keyboard.press('Space');await page.keyboard.press('ArrowRight');await page.keyboard.press('ArrowRight');assert.equal(await page.getByRole('radio',{name:'3 stars',exact:true}).isChecked(),true);return (await button(page,'nr-rating-status').textContent()).includes('3 of 5')&&await page.locator('.nr-rating label[data-lit=true]').count()===3;
  });
@@ -92,18 +93,18 @@ try{
    await page.setViewportSize({width,height:900});await load('populated');await waitText(page,'nr-summary','5 reviews');
    const layout=async()=>page.evaluate(()=>{const root=document.getElementById('native-reviews'),visible=[...root.querySelectorAll('button,input,textarea,select,.nr-card,.nr-panel')].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');return{page:document.documentElement.scrollWidth<=innerWidth+2,root:root.scrollWidth<=root.clientWidth+2,fit:visible.every(el=>{const r=el.getBoundingClientRect();return r.left>=-2&&r.right<=innerWidth+2}),targets:visible.filter(el=>el.matches('button:not(:disabled)')).every(el=>el.getBoundingClientRect().height>=44)}});
    const home=await layout();record('Default review layout fits '+width+'px',Object.values(home).every(Boolean),JSON.stringify(home));
-   if(width===390||width===1440)await button(page,'reader-voice').screenshot({path:'qa-results/native-review-populated-'+width+'.png',animations:'disabled'});
+   if(width===390||width===1440)await button(page,'reader-voice').screenshot({path:'qa-results/native-review-populated-'+width+'.png',animations:'disabled',style:'.nav-wrap,.skip-link{visibility:hidden!important}'});
    await button(page,'nr-write').click();await page.waitForFunction(()=>!!window.fixtureChallenge);
    const formLayout=await layout();record('Open review form fits '+width+'px',Object.values(formLayout).every(Boolean),JSON.stringify(formLayout));
-   if(width===390||width===1440)await button(page,'reader-voice').screenshot({path:'qa-results/native-review-form-'+width+'.png',animations:'disabled'});
+   if(width===390||width===1440)await button(page,'reader-voice').screenshot({path:'qa-results/native-review-form-'+width+'.png',animations:'disabled',style:'.nav-wrap,.skip-link{visibility:hidden!important}'});
    await page.evaluate(()=>document.documentElement.style.fontSize='32px');const zoom=await layout();record('Review form 200% text reflow '+width+'px',zoom.page&&zoom.root&&zoom.fit,JSON.stringify(zoom));await page.evaluate(()=>document.documentElement.style.fontSize='');
    if([320,390,1440].includes(width)){
      const audit=await new AxeBuilder({page}).include('#reader-voice').withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();const violations=audit.violations.map(v=>({id:v.id,impact:v.impact,targets:v.nodes.map(n=>n.target)}));record('Open review form Axe no serious/critical issues '+width+'px',!violations.some(v=>['serious','critical'].includes(v.impact)),JSON.stringify(violations));
    }
    await button(page,'nr-close-form').click();
    await button(page,'nr-all').click();await waitText(page,'nr-page','Page 1 of 3');
-   const browse=await layout();record('Review browser fits '+width+'px',Object.values(browse).every(Boolean),JSON.stringify(browse));
-   if(width===390||width===1440)await button(page,'reader-voice').screenshot({path:'qa-results/native-review-browser-'+width+'.png',animations:'disabled'});
+   const browse=await layout();record('Review browser fits '+width+'px',Object.values(browse).every(Boolean)&&!(await button(page,'nr-cards').isVisible())&&await page.locator('#native-reviews .nr-card:visible').count()===2,JSON.stringify(browse));
+   if(width===390||width===1440)await button(page,'reader-voice').screenshot({path:'qa-results/native-review-browser-'+width+'.png',animations:'disabled',style:'.nav-wrap,.skip-link{visibility:hidden!important}'});
    report.viewports.push({width,home,formLayout,zoom,browse});
  }
  record('No uncaught browser exceptions or executable review markup',errors.length===0,JSON.stringify(errors));
