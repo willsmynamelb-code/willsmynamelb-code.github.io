@@ -1093,6 +1093,7 @@ footer.footer .footer-nav nav{display:grid;grid-template-columns:repeat(2,minmax
 }
 
 </style>
+  <link rel="stylesheet" href="reader-reviews.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -1237,6 +1238,7 @@ footer.footer .footer-nav nav{display:grid;grid-template-columns:repeat(2,minmax
         <a class="btn btn-primary" href="https://www.amazon.com/dp/B0HT9XLVWG" target="_blank" rel="noopener noreferrer" aria-label="Hardcover on Amazon (opens in a new tab)">Hardcover ↗</a>
         <a class="btn btn-primary" href="https://www.amazon.com/dp/B0HQV7DYGN" target="_blank" rel="noopener noreferrer" aria-label="Kindle on Amazon (opens in a new tab)">Kindle ↗</a>
       </div>
+      <a id="reader-review-shortcut" href="#reader-voice" hidden>Read Reader Reviews ↓</a>
     </div>
     <section id="retail-discovery" aria-labelledby="retail-discovery-title" hidden>
       <h3 id="retail-discovery-title">Explore other booksellers</h3>
@@ -1338,6 +1340,38 @@ footer.footer .footer-nav nav{display:grid;grid-template-columns:repeat(2,minmax
   <div class="eyebrow">The reader’s voice</div>
   <h3 id="reader-voice-title">Every Reader Has a Voice</h3>
   <p class="reader-voice-invitation">Have you experienced T.Y.M.E.? Your honest perspective may help others discover a meaningful companion for their own journey.</p>
+  <!-- Feature gate: both values must be populated only after separate backend release approval. -->
+  <div id="native-reviews" data-endpoint="" data-sitekey="" hidden>
+    <h4>Reader reviews</h4>
+    <div id="nr-summary" class="nr-summary" role="status">Loading reader reviews…</div>
+    <div id="nr-cards" class="nr-cards"></div>
+    <div class="nr-actions">
+      <button type="button" id="nr-all" aria-controls="nr-browser" aria-expanded="false" hidden>Read all reviews</button>
+      <button type="button" id="nr-write" class="nr-primary" aria-controls="nr-form-panel" aria-expanded="false">Write a Review</button>
+    </div>
+    <div id="nr-status" class="nr-status" role="status"></div>
+    <section id="nr-browser" class="nr-panel" aria-labelledby="nr-browser-title" hidden>
+      <div class="nr-panel-header"><h4 id="nr-browser-title" tabindex="-1">Reader Reviews</h4><button type="button" id="nr-close-browser">Close reviews</button></div>
+      <div class="nr-field"><label for="nr-sort" class="nr-label">Sort reviews</label><select id="nr-sort"><option value="newest">Newest first</option><option value="highest">Highest rating</option><option value="lowest">Lowest rating</option></select></div>
+      <div id="nr-browser-cards" class="nr-cards"></div>
+      <div id="nr-page" class="nr-status" role="status"></div>
+      <div class="nr-actions"><button type="button" id="nr-prev" disabled>Previous</button><button type="button" id="nr-next" disabled>Next page</button></div>
+    </section>
+    <section id="nr-form-panel" class="nr-panel" aria-labelledby="nr-form-title" hidden>
+      <div class="nr-panel-header"><h4 id="nr-form-title" tabindex="-1">Write a Review</h4><button type="button" id="nr-close-form">Close form</button></div>
+      <div class="nr-note">Review the book or its free sample. No account or purchase required.</div>
+      <form id="nr-form" autocomplete="off">
+        <fieldset><legend>Your rating (required)</legend><div class="nr-rating"><label data-lit="false"><input type="radio" name="rating" value="1" required aria-label="1 star"><span class="nr-glyph" aria-hidden="true">☆</span><span class="nr-num" aria-hidden="true">1</span></label><label data-lit="false"><input type="radio" name="rating" value="2" required aria-label="2 stars"><span class="nr-glyph" aria-hidden="true">☆</span><span class="nr-num" aria-hidden="true">2</span></label><label data-lit="false"><input type="radio" name="rating" value="3" required aria-label="3 stars"><span class="nr-glyph" aria-hidden="true">☆</span><span class="nr-num" aria-hidden="true">3</span></label><label data-lit="false"><input type="radio" name="rating" value="4" required aria-label="4 stars"><span class="nr-glyph" aria-hidden="true">☆</span><span class="nr-num" aria-hidden="true">4</span></label><label data-lit="false"><input type="radio" name="rating" value="5" required aria-label="5 stars"><span class="nr-glyph" aria-hidden="true">☆</span><span class="nr-num" aria-hidden="true">5</span></label></div><div id="nr-rating-status" class="nr-note" aria-live="polite">Select 1–5 stars.</div></fieldset>
+        <div class="nr-field"><label for="nr-name" class="nr-label">Display name (optional)</label><input type="text" id="nr-name" maxlength="40" placeholder="Anonymous if left blank"></div>
+        <div class="nr-field"><label for="nr-comment" class="nr-label">Your review (required)</label><textarea id="nr-comment" maxlength="1200" required placeholder="What would you like others to know about the book?" aria-describedby="nr-privacy"></textarea><div class="nr-note" id="nr-privacy">Please do not include medical information, recovery histories, contact details or other private information. Maximum 1,200 characters.</div></div>
+        <label class="nr-consent"><input type="checkbox" id="nr-consent" required><span>I consent to public display of my review.</span></label>
+        <div class="nr-note">Reviews are moderated for privacy and authenticity, regardless of star rating. Spam verification uses Cloudflare Turnstile; it does not receive your review text.</div>
+        <div id="nr-challenge" class="nr-challenge"></div>
+        <div class="nr-actions"><button type="submit" id="nr-submit" class="nr-primary">Submit Your Review</button></div>
+        <div id="nr-form-status" class="nr-status" role="status"></div>
+      </form>
+    </section>
+  </div>
   <div class="reader-voice-actions" data-discovery-actions="review"></div>
   <p class="reader-voice-voluntary">All feedback is welcome. Reviews are entirely voluntary.</p>
   <p class="reader-voice-privacy">Share only what you feel comfortable making public.</p>
@@ -1563,5 +1597,6 @@ footer.footer .footer-nav nav{display:grid;grid-template-columns:repeat(2,minmax
     });
     document.getElementById('year').textContent=String(new Date().getFullYear());
   </script>
+  <script src="reader-reviews.js" defer></script>
 </body>
 </html>
