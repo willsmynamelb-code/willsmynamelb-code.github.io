@@ -34,16 +34,18 @@
     const date=new Intl.DateTimeFormat('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(r.published_at));
     article.append(q('p',r.display_name+' · '+date,'nr-meta'));target.append(article)
   }}
-  function showHome(d){summaryText(d);render(cards,d.reviews);all.hidden=d.total<=2;shortcut.hidden=d.total===0;status.textContent=''}
-  async function refresh(){try{showHome(await get())}catch{summary.textContent='Reader reviews are temporarily unavailable.';cards.replaceChildren();all.hidden=true;shortcut.hidden=true;status.textContent='You can still leave a review on Amazon.'}}
+  function showHome(d){summaryText(d);render(cards,d.reviews);syncCards();all.hidden=d.total<=2;shortcut.hidden=d.total===0;status.textContent=''}
+  async function refresh(){try{showHome(await get())}catch{summary.textContent='Reader reviews are temporarily unavailable.';cards.replaceChildren();syncCards();all.hidden=true;shortcut.hidden=true;status.textContent='You can still leave a review on Amazon.'}}
   async function loadBrowse(page=1){
     const seq=++listingSequence;pageInfo.textContent='Loading reviews…';prev.disabled=true;next.disabled=true;browseCards.replaceChildren();
     try{const d=await get(page,sort.value);if(seq!==listingSequence||browse.hidden)return;currentPage=d.page;pages=d.pages;render(browseCards,d.reviews);pageInfo.textContent='Page '+currentPage+' of '+pages+' · '+d.total+' published reviews';prev.disabled=currentPage<=1;next.disabled=currentPage>=pages;}
     catch{if(seq===listingSequence&&!browse.hidden)pageInfo.textContent='Unable to load reviews. Change sorting or close and try again.'}
   }
-  function hideBrowse(focus=false){listingSequence++;browse.hidden=true;all.setAttribute('aria-expanded','false');if(focus&&!all.hidden)all.focus()}
-  function hideForm(focus=false){if(submitting)return;formPanel.hidden=true;write.setAttribute('aria-expanded','false');if(focus)write.focus()}
-  all.addEventListener('click',()=>{if(!browse.hidden){hideBrowse(true);return}if(submitting)return;hideForm();browse.hidden=false;all.setAttribute('aria-expanded','true');sort.value='newest';loadBrowse(1);$('nr-browser-title').focus()});
+  function syncCards(){cards.hidden=!browse.hidden||!formPanel.hidden||!cards.childElementCount}
+  function focusPanel(id){const heading=$(id);heading.focus({preventScroll:true});heading.scrollIntoView({block:'start',behavior:'instant'})}
+  function hideBrowse(focus=false){listingSequence++;browse.hidden=true;syncCards();all.setAttribute('aria-expanded','false');if(focus&&!all.hidden)all.focus()}
+  function hideForm(focus=false){if(submitting)return;formPanel.hidden=true;syncCards();write.setAttribute('aria-expanded','false');if(focus)write.focus()}
+  all.addEventListener('click',()=>{if(!browse.hidden){hideBrowse(true);return}if(submitting)return;hideForm();browse.hidden=false;syncCards();all.setAttribute('aria-expanded','true');sort.value='newest';loadBrowse(1);focusPanel('nr-browser-title')});
   closeBrowse.addEventListener('click',()=>hideBrowse(true));
   sort.addEventListener('change',()=>loadBrowse(1));prev.addEventListener('click',()=>{if(currentPage>1)loadBrowse(currentPage-1)});next.addEventListener('click',()=>{if(currentPage<pages)loadBrowse(currentPage+1)});
   function paintRating(){const value=Number(form.querySelector('input[type=radio]:checked')?.value||0);for(const input of ratingInputs){const lit=Number(input.value)<=value;input.closest('label').dataset.lit=String(lit);input.closest('label').querySelector('.nr-glyph').textContent=lit?'★':'☆'}ratingStatus.textContent=value?value+' of 5 stars selected':'Select 1–5 stars.'}
@@ -57,7 +59,7 @@
     return challengeLoad.then(()=>{if(widget!==null)return;widget=window.turnstile.render('#nr-challenge',{sitekey,action:'reader_review',size:'flexible',theme:'dark',callback:value=>{token=value;if(/^(Complete the spam verification|Verification expired|Verification is unavailable|Spam verification is unavailable)/.test(formStatus.textContent))formStatus.textContent=''},'expired-callback':()=>{token='';formStatus.textContent='Verification expired. Please verify again.'},'error-callback':()=>{token='';formStatus.textContent='Verification is unavailable. Close and reopen the form to try again.'}})});
   }
   function resetChallenge(){token='';if(widget!==null)try{window.turnstile.reset(widget)}catch{}}
-  write.addEventListener('click',()=>{if(!formPanel.hidden){hideForm(true);return}hideBrowse();formPanel.hidden=false;write.setAttribute('aria-expanded','true');$('nr-form-title').focus();formStatus.textContent='';if(formOpened)resetChallenge();formOpened=true;challenge().catch(()=>{formStatus.textContent='Spam verification is unavailable. Your review has not been sent.'})});
+  write.addEventListener('click',()=>{if(!formPanel.hidden){hideForm(true);return}hideBrowse();formPanel.hidden=false;syncCards();write.setAttribute('aria-expanded','true');focusPanel('nr-form-title');formStatus.textContent='';if(formOpened)resetChallenge();formOpened=true;challenge().catch(()=>{formStatus.textContent='Spam verification is unavailable. Your review has not been sent.'})});
   closeForm.addEventListener('click',()=>hideForm(true));
   form.addEventListener('submit',async e=>{
     e.preventDefault();if(submitting||!form.reportValidity())return;
