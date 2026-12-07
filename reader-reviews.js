@@ -1,5 +1,5 @@
 // The public feature fails closed until the separately approved backend is configured.
-// No review content is sent to analytics, storage, URLs or third parties; Turnstile is lazy-loaded.
+// No review content is placed in analytics, browser storage or URLs. Turnstile is lazy-loaded.
 (() => {
   'use strict';
   const root=document.querySelector('#native-reviews');
@@ -54,7 +54,7 @@
       if(window.turnstile){resolve();return}
       const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.async=true;script.referrerPolicy='no-referrer';script.onload=resolve;script.onerror=()=>{script.remove();reject(Error('challenge load'))};document.head.append(script);
     }).catch(error=>{challengeLoad=null;throw error});
-    return challengeLoad.then(()=>{if(widget!==null)return;widget=window.turnstile.render('#nr-challenge',{sitekey,action:'reader_review',size:'flexible',theme:'dark',callback:value=>{token=value;formStatus.textContent=''},'expired-callback':()=>{token='';formStatus.textContent='Verification expired. Please verify again.'},'error-callback':()=>{token='';formStatus.textContent='Verification is unavailable. Close and reopen the form to try again.'}})});
+    return challengeLoad.then(()=>{if(widget!==null)return;widget=window.turnstile.render('#nr-challenge',{sitekey,action:'reader_review',size:'flexible',theme:'dark',callback:value=>{token=value;if(/^(Complete the spam verification|Verification expired|Verification is unavailable|Spam verification is unavailable)/.test(formStatus.textContent))formStatus.textContent=''},'expired-callback':()=>{token='';formStatus.textContent='Verification expired. Please verify again.'},'error-callback':()=>{token='';formStatus.textContent='Verification is unavailable. Close and reopen the form to try again.'}})});
   }
   function resetChallenge(){token='';if(widget!==null)try{window.turnstile.reset(widget)}catch{}}
   write.addEventListener('click',()=>{if(!formPanel.hidden){hideForm(true);return}hideBrowse();formPanel.hidden=false;write.setAttribute('aria-expanded','true');$('nr-form-title').focus();formStatus.textContent='';if(formOpened)resetChallenge();formOpened=true;challenge().catch(()=>{formStatus.textContent='Spam verification is unavailable. Your review has not been sent.'})});
