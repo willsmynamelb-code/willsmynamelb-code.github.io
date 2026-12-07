@@ -13,9 +13,13 @@ on:
       - golden-awakening-refinement
       - editorial-elegance-credibility
       - reader-reviews-retail-discovery
+      - authentic-reader-reviews
     paths:
       - index.html
       - phase1-illuminated.css
+      - reader-reviews.css
+      - reader-reviews.js
+      - 'review-service/**'
       - 'fonts/**'
       - 'qa/**'
       - '.github/workflows/phase1-browser-qa.yml'
@@ -26,6 +30,9 @@ on:
     paths:
       - index.html
       - phase1-illuminated.css
+      - reader-reviews.css
+      - reader-reviews.js
+      - 'review-service/**'
       - 'fonts/**'
       - 'qa/**'
       - '.github/workflows/phase1-browser-qa.yml'
@@ -56,6 +63,12 @@ jobs:
       - name: Verify deployed reflections and current public controls (read-only)
         if: ${{ always() && github.ref_name == 'qa/v38-reader-production-repair' }}
         run: node qa/phase1-production-smoke.mjs
+      - name: Test review service without deployment or real accounts
+        if: ${{ always() && github.ref_name == 'authentic-reader-reviews' }}
+        run: node --test qa/reader-review-service.test.mjs
+      - name: Test native review interface using synthetic data
+        if: ${{ always() && github.ref_name == 'authentic-reader-reviews' }}
+        run: node qa/reader-review-browser.mjs
       - name: Save text report and screenshots as CI artifacts
         if: always()
         uses: actions/upload-artifact@v4
