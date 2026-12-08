@@ -1,0 +1,19 @@
+name: Isolated reader review harness QA (no deploy)
+on:
+  push:
+    branches: [qa/reader-review-edge-isolation]
+    paths:
+      - 'review-edge-test/**'
+      - '.github/workflows/reader-review-edge-qa.yml'
+permissions:
+  contents: read
+jobs:
+  isolated-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test review-edge-test/worker.test.mjs

@@ -1,0 +1,24 @@
+# Isolated real-service test — PREPARATION ONLY
+
+Separate branch and directory. No changes to deployed production Worker, database, live site, Big O, DNS or main. No resources created or deployment authorized by this package.
+
+## Proposed resources
+Each requires Free-plan capacity check and separate approval before creation/deployment.
+- Worker: tyme-reader-reviews-test; Git branch qa/reader-review-edge-isolation; root directory review-edge-test; no build command. Use npx --yes wrangler@4.171.1 deploy --config wrangler.jsonc --dry-run for approved dry run only. Deployment requires separate approval. Never use the production root or Worker name. Automatic builds and preview builds disabled; no custom routes or DNS changes.
+- D1: tyme-reader-reviews-test, separate ID; binding TEST_DB. Run ONLY review-edge-test/schema.sql in that database. Includes an environment marker to prevent accidental writes to the production DB. Confirm IDs differ before replacing placeholder in test configuration. Never add marker to production.
+- Turnstile: TYME Synthetic Review Test, Managed, pre-clearance off, exact hostname tyme-reader-reviews-test.willsmynamelb.workers.dev (verify actual assigned hostname before proceeding). No production widget changes. Real site/secret keys separate from production.
+- Verify Free-plan capacity and shared usage in dashboard; no paid plans, extra credits or subscriptions. D1 quotas are account-shared. No logging, analytics, custom domains or cron.
+
+## Authentication and activation
+Default config locked, both URLs disabled, no valid D1 ID. Code requires explicit TEST_ENABLED=true, exact HTTPS test hostname, UTC ISO TEST_EXPIRES_AT no more than 24 hours away, encrypted TEST_ACCESS_SECRET (64 random lowercase hex chars), distinct encrypted TEST_HMAC_SECRET (64 random lowercase hex chars), encrypted TEST_TURNSTILE_SECRET, TEST_TURNSTILE_SITE_KEY (public). TEST_DB only, never DB. Do not put real keys in git, URL, screenshot or chat. Use locally generated independent random values. HTTP Basic auth is a temporary single-purpose high-entropy credential, not production user authentication. Every route checks it before DB access; no persistent app session, no cookies or arbitrary user input. Android browser support for Basic auth and live Turnstile not verified. If browser fails, stop rather than weakening auth. Disable TEST_ENABLED and test URL after testing, then delete temporary resources only under approval. Expiry denies all subsequent app requests but does not automatically disable the URL. Once separately approved, transport is publicly reachable, content is authenticated. Free account request quotas can still be consumed by unauthenticated requests.
+
+## Test sequence once authorized
+1. Deploy locked, verify build, binding, encrypted keys and URLs; confirm production unchanged. Separately authorize short test URL window. Verify unauthenticated response 401, alternate host forbidden, expiry denies, admin route absent, no CORS. Browser login tester / random test credential (not production credentials).
+2. Complete real widget, select sample 1, submit, expect 201 pending; test listing (still authenticated) shows no review. Retry last token and test invalid token before reaching rate limit; expect 400. Same sample and fresh verification; expect 409 duplicate.
+3. Open ONLY separate test database in D1 Studio. Inspect pending review exact ID. Use documented single-row approval/removal SQL in review-service/MODERATION.md; check timestamp and listing, then remove. Never publish synthetic material to real site.
+4. Fresh tokens for samples 2–4; after first success and duplicate these exhaust five verified attempts in current UTC day. Sample 5 should return 429. If results differ inspect D1 and Siteverify evidence before retrying. Rate test may require clearing synthetic rate rows or new day under approval; never reset production counters.
+5. Close window, disable mode and URL, remove temporary resources and credentials only with explicit approval. Verify production locked and branch unchanged.
+6. Before public release verify actual production widget/origin, CORS, routing, no admin paths, Android accessibility and production failure behavior under separate release gates. Harness shares submit/list code but not production routing/host config. Mock tests cannot prove real challenge, D1, edge IP or dashboard behavior. Cloudflare Siteverify docs describe token-reuse detection as eventually consistent; serialized replay is not proof of concurrent replay rejection. Require atomic replay prevention or documented equivalent before public submissions enabled.
+
+## Automated checks
+node --test review-edge-test/worker.test.mjs (Node 22+, in-memory SQLite with mocked Siteverify). No external calls or deployment. Existing production QA can be rerun separately.

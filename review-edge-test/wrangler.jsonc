@@ -1,0 +1,24 @@
+{
+  "name": "tyme-reader-reviews-test",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-08",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [],
+  "observability": {
+    "enabled": false
+  },
+  "logpush": false,
+  "send_metrics": false,
+  "keep_vars": true,
+  "vars": {
+    "TEST_ENABLED": "false"
+  },
+  "d1_databases": [
+    {
+      "binding": "TEST_DB",
+      "database_name": "tyme-reader-reviews-test",
+      "database_id": "REPLACE_WITH_DISTINCT_TEST_DATABASE_ID"
+    }
+  ]
+}
