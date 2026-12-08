@@ -17,6 +17,7 @@ try{
    if(url.origin!==host)return route.abort();
    const headers=await request.allHeaders();const data=request.postDataBuffer();
    const result=await edge.fetch(new Request(request.url(),{method:request.method(),headers,...(data?{body:data}: {})}),env);
+   console.log(request.method(),url.pathname,'origin:',headers.origin||'(none)','status:',result.status);
    return route.fulfill({status:result.status,headers:Object.fromEntries(result.headers),body:Buffer.from(await result.arrayBuffer())});
   });
   const page=await context.newPage();await page.goto(host);

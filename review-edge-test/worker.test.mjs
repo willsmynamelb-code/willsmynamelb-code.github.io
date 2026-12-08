@@ -30,7 +30,7 @@ test('locked, expired, excessive lifetime, wrong host, missing or wrong authoriz
   const before=reads;
   for(const e of [{TEST_ENABLED:'false'},{TEST_ENABLED:true},{TEST_EXPIRES_AT:'invalid'},{TEST_EXPIRES_AT:new Date(Date.now()-1000).toISOString()},{TEST_EXPIRES_AT:new Date(Date.now()+90000000).toISOString()},{DB:adapter(prod)},{TEST_DB:undefined}])assert.equal((await call('/',{headers},e)).status,503);
   assert.equal((await edge.fetch(new Request('https://alias.example.test/',{headers}),env)).status,403);
-  const page=await call('/');assert.equal(page.status,200);assert.match(await page.text(),/Temporary access key/);assert.equal(page.headers.get('WWW-Authenticate'),null);
+  const page=await call('/');assert.equal(page.status,200);assert.match(await page.text(),/Temporary access key/);assert.equal(page.headers.get('WWW-Authenticate'),null);assert.equal(page.headers.get('Referrer-Policy'),'same-origin');
   for(const path of ['/reviews','/admin']){const r=await call(path);assert.equal(r.status,401);assert.equal(r.headers.get('WWW-Authenticate'),null)}
   assert.equal((await call('/reviews',{headers:{Cookie:cookie.slice(0,-1)+(cookie.endsWith('0')?'1':'0')}})).status,401);
   assert.equal((await call('/reviews',{headers:{Authorization:'Basic '+Buffer.from('tester:'+password).toString('base64')}})).status,401);
@@ -67,7 +67,7 @@ test('rejects accidental production DB even if binding named TEST_DB; distinct c
   assert.equal((await call('/',{headers},{TEST_HMAC_SECRET:password})).status,503);
 });
 test('authenticated browser page contains no secrets, no admin, no cross-origin API, bounded fixed-content input',async()=>{
-  const p=await call('/',{headers});assert.equal(p.status,200);assert.match(p.headers.get('Content-Security-Policy'),/frame-ancestors 'none'/);const html=await p.text();assert.match(html,/Submit verified sample/);assert.ok(!html.includes(password)&&!html.includes(env.TEST_TURNSTILE_SECRET));
+  const p=await call('/',{headers});assert.equal(p.status,200);assert.match(p.headers.get('Content-Security-Policy'),/frame-ancestors 'none'/);assert.equal(p.headers.get('Referrer-Policy'),'same-origin');const html=await p.text();assert.match(html,/Submit verified sample/);assert.ok(!html.includes(password)&&!html.includes(env.TEST_TURNSTILE_SECRET));
   for(const path of ['/admin','/admin/reviews','/test'])assert.equal((await call(path,{headers})).status,404);
   assert.equal((await call('/reviews',{method:'OPTIONS',headers})).status,405);
   assert.equal((await call('/reviews',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:'{}'})).status,403);
