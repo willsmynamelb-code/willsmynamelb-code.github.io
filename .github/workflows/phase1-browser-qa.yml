@@ -43,7 +43,7 @@ permissions:
 
 jobs:
   browser-qa:
-    if: ${{ github.event_name != 'pull_request' || github.head_ref == 'refinement/reader-first-hardcover-contact' || github.head_ref == 'institutional-outreach-reader-first' || github.head_ref == 'editorial-cohesion-consolidation' || github.head_ref == 'golden-awakening-refinement' || github.head_ref == 'editorial-elegance-credibility' }}
+    if: ${{ github.event_name != 'pull_request' || github.head_ref == 'refinement/reader-first-hardcover-contact' || github.head_ref == 'institutional-outreach-reader-first' || github.head_ref == 'editorial-cohesion-consolidation' || github.head_ref == 'golden-awakening-refinement' || github.head_ref == 'editorial-elegance-credibility' || github.head_ref == 'authentic-reader-reviews' }}
     name: Playwright responsive, reader, privacy and accessibility QA
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -64,10 +64,10 @@ jobs:
         if: ${{ always() && github.ref_name == 'qa/v38-reader-production-repair' }}
         run: node qa/phase1-production-smoke.mjs
       - name: Test review service without deployment or real accounts
-        if: ${{ always() && github.ref_name == 'authentic-reader-reviews' }}
+        if: ${{ always() && (github.ref_name == 'authentic-reader-reviews' || github.head_ref == 'authentic-reader-reviews') }}
         run: node --test qa/reader-review-service.test.mjs
       - name: Test native review interface using synthetic data
-        if: ${{ always() && github.ref_name == 'authentic-reader-reviews' }}
+        if: ${{ always() && (github.ref_name == 'authentic-reader-reviews' || github.head_ref == 'authentic-reader-reviews') }}
         run: node qa/reader-review-browser.mjs
       - name: Save text report and screenshots as CI artifacts
         if: always()

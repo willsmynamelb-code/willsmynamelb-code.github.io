@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
 import worker from '../review-service/worker.mjs';
-const ORIGIN='https://tymetobegin.com',HOST='https://review.example.test',issuer='https://example-team.cloudflareaccess.com';
+const ORIGIN='https://tymetobegin.com',HOST='https://tyme-reader-reviews.example.workers.dev',issuer='https://example-team.cloudflareaccess.com';
 const schema=readFileSync(new URL('../review-service/schema.sql',import.meta.url),'utf8');
 const sql=new DatabaseSync(':memory:');sql.exec(schema);
-const DB={prepare(query){let params=[];const wrapper={bind(...p){params=p;return wrapper},async first(){return sql.prepare(query).get(...params)},async all(){return {results:sql.prepare(query).all(...params)}},async run(){return {meta:{changes:Number(sql.prepare(query).run(...params).changes)}}}};return wrapper}};
-const env={DB,TURNSTILE_SECRET:'synthetic-secret',REVIEW_HMAC_SECRET:'synthetic-key-for-local-test-not-real-12345',ACCESS_ISSUER:issuer,ACCESS_AUDIENCE:'test-audience',ADMIN_EMAIL:'admin@example.test'};
+const adapter=database=>({prepare(query){let params=[];const wrapper={bind(...p){params=p;return wrapper},async first(){return database.prepare(query).get(...params)},async all(){return {results:database.prepare(query).all(...params)}},async run(){return {meta:{changes:Number(database.prepare(query).run(...params).changes)}}}};return wrapper}});
+const DB=adapter(sql);
+const env={DB,REVIEW_MODE:'public',REVIEW_API_ORIGIN:HOST,REVIEW_SUBMISSIONS_ENABLED:'true',TURNSTILE_SECRET:'synthetic-secret',REVIEW_HMAC_SECRET:'synthetic-key-for-local-test-not-real-12345',ACCESS_ISSUER:issuer,ACCESS_AUDIENCE:'test-audience',ADMIN_EMAIL:'admin@example.test'};
 const pair=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
 const jwk={...await crypto.subtle.exportKey('jwk',pair.publicKey),kid:'test-key',alg:'RS256'};
 const enc=value=>Buffer.from(JSON.stringify(value)).toString('base64url');
@@ -19,12 +20,12 @@ const seenTokens=new Set();
 globalThis.fetch=async (url,options)=>{
   if(url===issuer+'/cdn-cgi/access/certs')return Response.json({keys:[jwk]});
   assert.equal(url,'https://challenges.cloudflare.com/turnstile/v0/siteverify');
-  const payload=JSON.parse(options.body);assert.deepEqual(Object.keys(payload).sort(),['response','secret']);assert.equal(payload.secret,env.TURNSTILE_SECRET);
+  const payload=JSON.parse(options.body);assert.deepEqual(Object.keys(payload).sort(),['response','secret']);assert.ok([env.TURNSTILE_SECRET,'test-only-secret'].includes(payload.secret));
   const token=payload.response;
   if(token==='down')return new Response('',{status:503});
   if(seenTokens.has(token))return Response.json({success:false});
   seenTokens.add(token);
-  return Response.json({success:token!=='bad',hostname:token==='wrong-host'?'other.test':'tymetobegin.com',action:token==='wrong-action'?'other':'reader_review'});
+  return Response.json({success:token!=='bad',hostname:token==='wrong-host'?'other.test':payload.secret==='test-only-secret'?new URL(HOST).hostname:'tymetobegin.com',action:token==='wrong-action'?'other':'reader_review'});
 };
 const call=(path,init={})=>worker.fetch(new Request(HOST+path,init),env);
 let sequence=0;
@@ -81,5 +82,72 @@ test('fair publication, public projections, sorting and pagination, permanent re
 });
 test('fail closed if credentials or DB missing; no review payload returned on faults',async()=>{
   const res=await worker.fetch(new Request(HOST+'/reviews'),{});assert.equal(res.status,503);assert.deepEqual(await res.json(),{error:'unavailable'});
-  assert.equal((await worker.fetch(new Request(HOST+'/admin',{headers:{'Cf-Access-Jwt-Assertion':token}}),{DB})).status,403);
+  assert.equal((await worker.fetch(new Request(HOST+'/admin',{headers:{'Cf-Access-Jwt-Assertion':token}}),{DB})).status,503);
+});
+
+test('configuration is consolidated and disabled by default',()=>{
+  const config=JSON.parse(readFileSync(new URL('../review-service/wrangler.jsonc',import.meta.url),'utf8'));
+  assert.equal(config.name,'tyme-reader-reviews');assert.equal(config.main,'worker.mjs');assert.equal(config.workers_dev,false);assert.equal(config.preview_urls,false);assert.deepEqual(config.routes,[]);
+  assert.equal(config.observability.enabled,false);assert.equal(config.keep_vars,true);assert.equal(config.logpush,false);assert.equal(config.send_metrics,false);
+  assert.deepEqual(config.d1_databases.map(x=>[x.binding,x.database_name]),[['DB','tyme-reader-reviews-db']]);
+  assert.deepEqual(config.vars,{REVIEW_MODE:'locked',REVIEW_SUBMISSIONS_ENABLED:'false',REVIEW_RETENTION_ENABLED:'false'});
+  assert.equal(config.triggers,undefined);assert.throws(()=>readFileSync(new URL('../review-service/wrangler.json',import.meta.url)),{code:'ENOENT'});
+});
+test('missing, locked, and unrecognized modes deny all paths even with credentials',async()=>{
+  for(const mode of [undefined,'locked','PUBLIC','anything'])for(const path of ['/reviews','/admin','/test']){
+    const r=await worker.fetch(new Request(HOST+path,{headers:{'Cf-Access-Jwt-Assertion':token}}),{...env,REVIEW_MODE:mode});
+    assert.equal(r.status,503);
+  }
+});
+test('public mode rejects alternate hostnames and requires exact explicit submission flag',async()=>{
+  for(const host of ['https://review.example.test','https://preview-tyme-reader-reviews.example.workers.dev','https://tyme-reader-reviews.other.workers.dev']){
+    assert.equal((await worker.fetch(new Request(host+'/reviews'),env)).status,403);
+    assert.equal((await worker.fetch(new Request(host+'/admin',{headers:{'Cf-Access-Jwt-Assertion':token}}),env)).status,403);
+  }
+  for(const value of [undefined,'false','TRUE',true,'1']){
+    const r=await worker.fetch(new Request(HOST+'/reviews',{method:'POST',headers:{origin:ORIGIN}}),{...env,REVIEW_SUBMISSIONS_ENABLED:value});
+    assert.equal(r.status,503);
+  }
+  assert.equal((await worker.fetch(new Request(HOST+'/reviews'),{...env,REVIEW_SUBMISSIONS_ENABLED:'false'})).status,200);
+  assert.equal((await call('/test',{headers:{'Cf-Access-Jwt-Assertion':token}})).status,404);
+});
+test('private test requires valid Access and dedicated test DB; never changes public data',async()=>{
+  const testSql=new DatabaseSync(':memory:');testSql.exec(schema);
+  const testEnv={...env,REVIEW_MODE:'private_test',REVIEW_SUBMISSIONS_ENABLED:'false',TEST_ORIGIN:HOST,TEST_DB:adapter(testSql),TEST_TURNSTILE_SECRET:'test-only-secret',TEST_HMAC_SECRET:'test-only-hmac-secret-at-least-32-chars',TEST_TURNSTILE_SITE_KEY:'synthetic-site-key'};
+  const request=(path,init={},override={})=>worker.fetch(new Request(HOST+path,init),{...testEnv,...override});
+  const auth={'Cf-Access-Jwt-Assertion':token};
+  for(const path of ['/reviews','/admin','/admin/reviews','/test'])assert.equal((await request(path)).status,403);
+  assert.equal((await request('/reviews',{headers:{'Cf-Access-Jwt-Assertion':'forged'}})).status,403);
+  assert.equal((await request('/reviews',{headers:auth},{TEST_DB:undefined})).status,503);
+  assert.equal((await request('/reviews',{headers:auth},{TEST_DB:DB})).status,503);
+  assert.equal((await request('/reviews',{headers:{...auth,origin:ORIGIN}})).status,403);
+  const publicBefore=await data();
+  const harness=await request('/test',{headers:auth});assert.equal(harness.status,200);assert.match(harness.headers.get('Content-Security-Policy'),/frame-ancestors 'none'/);assert.match(await harness.text(),/Synthetic private test/);
+  const body=JSON.stringify({rating:3,comment:'Private test only',displayName:'TEST ONLY',consent:true,token:'private-test-token'});
+  const post={method:'POST',headers:{...auth,'content-type':'application/json',origin:HOST,'CF-Connecting-IP':'192.0.2.2'},body};
+  assert.equal((await request('/reviews',post)).status,201);
+  assert.equal((await (await request('/reviews',{headers:auth})).json()).total,0);
+  const q=await (await request('/admin/reviews',{headers:auth})).json();assert.equal(q.total,1);
+  assert.equal((await request('/admin/reviews/'+q.reviews[0].id,{method:'POST',headers:{...auth,origin:HOST,'Content-Type':'application/json','X-TYME-Admin':'1'},body:'{"action":"publish"}'})).status,200);
+  assert.equal((await (await request('/reviews',{headers:auth})).json()).total,1);
+  assert.deepEqual(await data(),publicBefore);
+  assert.equal((await request('/admin/reviews/'+q.reviews[0].id,{method:'POST',headers:{...auth,origin:HOST,'Content-Type':'application/json','X-TYME-Admin':'1'},body:'{"action":"remove"}'})).status,200);
+  assert.equal(testSql.prepare('SELECT COUNT(*) AS n FROM reviews').get().n,0);
+  testSql.close();
+});
+test('retention is off by default; approved schedule removes only stale pending and old rate buckets',async()=>{
+  const retentionSql=new DatabaseSync(':memory:');retentionSql.exec(schema);
+  const add=retentionSql.prepare("INSERT INTO reviews(id,rating,display_name,comment,status,created_at,published_at,duplicate_key) VALUES(?,3,'Anonymous','Synthetic',?,?,?,?)");
+  add.run('stale','pending','2026-10-01T00:00:00.000Z',null,'a');
+  add.run('recent','pending','2026-12-01T00:00:00.000Z',null,'b');
+  add.run('published','published','2026-10-01T00:00:00.000Z','2026-10-02T00:00:00.000Z','c');
+  retentionSql.prepare("INSERT INTO review_rate VALUES('2026-12-07','old',1),('2026-12-08','today',1)").run();
+  const controller={scheduledTime:Date.parse('2026-12-08T12:00:00Z')};
+  const re={...env,DB:adapter(retentionSql)};
+  await worker.scheduled(controller,re);assert.equal(retentionSql.prepare('SELECT COUNT(*) AS n FROM reviews').get().n,3);
+  await worker.scheduled(controller,{...re,REVIEW_MODE:'private_test',REVIEW_RETENTION_ENABLED:'true'});assert.equal(retentionSql.prepare('SELECT COUNT(*) AS n FROM reviews').get().n,3);
+  await worker.scheduled(controller,{...re,REVIEW_RETENTION_ENABLED:'true'});
+  assert.deepEqual(retentionSql.prepare('SELECT id FROM reviews ORDER BY id').all().map(x=>x.id),['published','recent']);
+  assert.deepEqual(retentionSql.prepare('SELECT day FROM review_rate').all().map(x=>x.day),['2026-12-08']);
+  retentionSql.close();
 });
