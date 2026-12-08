@@ -1,0 +1,35 @@
+import {chromium} from 'playwright';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+import edge from './worker.mjs';
+const host='https://tyme-reader-reviews-test.willsmynamelb.workers.dev',password='a'.repeat(64);
+const db=new DatabaseSync(':memory:');db.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
+const DB={prepare(q){let p=[];const x={bind(...v){p=v;return x},async first(){return db.prepare(q).get(...p)},async all(){return {results:db.prepare(q).all(...p)}},async run(){return {meta:{changes:Number(db.prepare(q).run(...p).changes)}}}};return x}};
+const env={TEST_ENABLED:'true',TEST_EXPIRES_AT:new Date(Date.now()+3600000).toISOString(),TEST_DB:DB,TEST_ACCESS_SECRET:password,TEST_HMAC_SECRET:'b'.repeat(64),TEST_TURNSTILE_SECRET:'mock-test-secret',TEST_TURNSTILE_SITE_KEY:'mock-test-sitekey'};
+const browser=await chromium.launch({headless:true});
+try{
+ for(const width of [320,390,768]){
+  const context=await browser.newContext({viewport:{width,height:800},isMobile:width<768,hasTouch:width<768});
+  await context.route('**/*',async route=>{
+   const request=route.request(),url=new URL(request.url());
+   if(url.origin==='https://challenges.cloudflare.com'){return route.fulfill({contentType:'application/javascript',body:'window.turnstile={render:()=>1,reset:()=>{}};window.tymeReady?.();'})}
+   if(url.origin!==host)return route.abort();
+   const headers=await request.allHeaders();const data=request.postDataBuffer();
+   const result=await edge.fetch(new Request(request.url(),{method:request.method(),headers,...(data?{body:data}: {})}),env);
+   return route.fulfill({status:result.status,headers:Object.fromEntries(result.headers),body:Buffer.from(await result.arrayBuffer())});
+  });
+  const page=await context.newPage();await page.goto(host);
+  await page.getByLabel('Temporary access key').fill('wrong');
+  await page.getByRole('button',{name:'Show key'}).click();assert.equal(await page.locator('#password').getAttribute('type'),'text');
+  await page.getByRole('button',{name:'Hide key'}).click();assert.equal(await page.locator('#password').getAttribute('type'),'password');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await page.getByRole('button',{name:'Sign in'}).click();await page.getByRole('alert').filter({hasText:'64 hexadecimal'}).waitFor();
+  assert.equal(await page.locator('#password').inputValue(),'');
+  await page.getByLabel('Temporary access key').fill('c'.repeat(64));await page.getByRole('button',{name:'Sign in'}).click();await page.getByRole('alert').filter({hasText:'does not match'}).waitFor();
+  await page.getByLabel('Temporary access key').fill('  '+password.toUpperCase()+'  ');await page.getByRole('button',{name:'Sign in'}).click();await page.getByRole('heading',{name:'Isolated reader review test'}).waitFor();
+  const c=(await context.cookies(host)).find(x=>x.name==='__Host-tyme-test');assert.ok(c?.httpOnly&&c.secure&&c.sameSite==='Strict');assert.equal(await page.evaluate(()=>document.cookie.includes('__Host-tyme-test')),false);
+  await page.getByRole('button',{name:'Sign out'}).click();await page.getByRole('heading',{name:'Private T.Y.M.E. test'}).waitFor();assert.ok(!(await context.cookies(host)).some(x=>x.name==='__Host-tyme-test'));
+  await context.close();console.log('PASS mobile sign-in, validation, secure session and logout at '+width+'px');
+ }
+}finally{await browser.close();db.close()}
