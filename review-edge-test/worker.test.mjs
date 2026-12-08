@@ -18,9 +18,9 @@ const headers={Authorization:auth};
 const post=(sample,token,over={})=>call('/reviews',{method:'POST',headers:{...headers,Origin:HOST,'Content-Type':'application/json','CF-Connecting-IP':'192.0.2.9'},body:JSON.stringify({sample,token})},over);
 const seen=new Set();let verifies=0;
 globalThis.fetch=async(url,opts)=>{assert.equal(url,'https://challenges.cloudflare.com/turnstile/v0/siteverify');const x=JSON.parse(opts.body);assert.equal(x.secret,env.TEST_TURNSTILE_SECRET);verifies++;if(x.response==='down')return new Response('',{status:503});if(x.response==='invalid'||seen.has(x.response))return Response.json({success:false});seen.add(x.response);return Response.json({success:true,hostname:x.response==='wrong-host'?'example.test':new URL(HOST).hostname,action:x.response==='wrong-action'?'other':'reader_review'})};
-test('configuration is inert, test-only, no real binding identifiers',()=>{
+test('configuration is inert with the distinct test database identifier',()=>{
   const c=JSON.parse(readFileSync(new URL('./wrangler.jsonc',import.meta.url),'utf8'));
-  assert.equal(c.name,'tyme-reader-reviews-test');assert.equal(c.workers_dev,false);assert.equal(c.preview_urls,false);assert.deepEqual(c.routes,[]);assert.equal(c.vars.TEST_ENABLED,'false');assert.equal(c.d1_databases[0].binding,'TEST_DB');assert.match(c.d1_databases[0].database_id,/^REPLACE_/);assert.equal(c.d1_databases.length,1);assert.equal(c.observability.enabled,false);assert.equal(c.triggers,undefined);
+  assert.equal(c.name,'tyme-reader-reviews-test');assert.equal(c.workers_dev,false);assert.equal(c.preview_urls,false);assert.deepEqual(c.routes,[]);assert.equal(c.vars.TEST_ENABLED,'false');assert.equal(c.d1_databases[0].binding,'TEST_DB');assert.equal(c.d1_databases[0].database_id,'738f1089-eabb-4648-99e2-c668cd4f7e6e');assert.notEqual(c.d1_databases[0].database_id,JSON.parse(readFileSync(new URL('../review-service/wrangler.jsonc',import.meta.url),'utf8')).d1_databases[0].database_id);assert.equal(c.d1_databases.length,1);assert.equal(c.observability.enabled,false);assert.equal(c.triggers,undefined);
 });
 test('locked, expired, excessive lifetime, wrong host, missing or wrong authorization deny before DB or external fetch',async()=>{
   const before=reads;
