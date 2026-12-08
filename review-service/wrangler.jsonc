@@ -1,0 +1,18 @@
+{
+  "name": "tyme-reader-reviews",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-08",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {
+    "enabled": false
+  },
+  "routes": [],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tyme-reader-reviews-db",
+      "database_id": "2f27aee4-971c-47e9-8589-7f9abdc5435a"
+    }
+  ]
+}
