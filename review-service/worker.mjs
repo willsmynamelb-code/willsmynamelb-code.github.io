@@ -16,7 +16,7 @@ async function body(req) {
   let length=0; const parts=[];
   for(;;){const {done,value}=await reader.read(); if(done)break; length+=value.length; if(length>MAX_BODY){await reader.cancel();throw new Error('size')} parts.push(value);}
   const bytes=new Uint8Array(length);let at=0;for(const part of parts){bytes.set(part,at);at+=part.length;}
-  const obj=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+  const obj=JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:false}).decode(bytes));
   if(!obj||typeof obj!=='object'||Array.isArray(obj))throw new Error('shape'); return obj;
 }
 async function hash(secret,value){
