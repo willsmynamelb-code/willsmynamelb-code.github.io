@@ -1,0 +1,4 @@
+local-test.local.json
+.dev.vars*
+.env*
+.wrangler/
