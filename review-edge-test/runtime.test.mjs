@@ -11,8 +11,8 @@ const host='https://tyme-reader-reviews-test.willsmynamelb.workers.dev';
 const password='a'.repeat(64), secret='synthetic-local-siteverify-secret';
 const schema=readFileSync(new URL('./schema.sql',import.meta.url),'utf8').replace(/^--.*$/gm,'').split(';').map(s=>s.trim()).filter(Boolean);
 const sourcePaths=['review-edge-test/worker.mjs','review-service/worker.mjs'];
-async function setup(flags,over={}){
-  const pending=new Map(),unexpected=[];
+async function setup(flags,over={},oldSchema=false){
+  const pending=new Map(),unexpected=[],verified=[];
   const mock={
     pendingInterceptors:()=>[...pending.keys()],
     assertNoPendingInterceptors(){assert.equal(pending.size,0);assert.deepEqual(unexpected,[])},
@@ -28,7 +28,8 @@ async function setup(flags,over={}){
     if(!expected||payload.secret!==secret||Object.keys(payload).sort().join(',')!=='response,secret'){
       unexpected.push('unexpected outbound payload');return new Response(null,{status:502});
     }
-    pending.delete(payload.response);
+    verified.push(payload.response);if(--expected.remaining===0)pending.delete(payload.response);
+    if(expected.barrier)await expected.barrier();
     return new Response(expected.body,{status:expected.status,headers:expected.headers});
   };
   const mf=new Miniflare(convertV4MiniflareOptions({
@@ -42,16 +43,16 @@ async function setup(flags,over={}){
   }));
   try{
     const db=await mf.getD1Database('TEST_DB');
-    await db.batch(schema.map(s=>db.prepare(s)));
+    await db.batch(schema.filter(s=>!oldSchema||!s.includes('review_token_claims')).map(s=>db.prepare(s)));
     const call=(p,opts={})=>mf.dispatchFetch(host+p,{...opts,redirect:'manual'});
     const login=await call('/login',{method:'POST',headers:{Origin:host,'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({password}).toString()});
     const cookie=login.headers.get('Set-Cookie')?.split(';')[0];
     const post=(sample,token,headers={})=>call('/reviews',{method:'POST',headers:{Cookie:cookie,Origin:host,'Content-Type':'application/json','CF-Connecting-IP':'192.0.2.9',...headers},body:JSON.stringify({sample,token})});
     const listing=()=>call('/reviews',{headers:{Cookie:cookie}});
-    const verify=(token,status=200,body={success:true,hostname:new URL(host).hostname,action:'reader_review'},headers={'Content-Type':'application/json'})=>{
-      assert.ok(!pending.has(token));pending.set(token,{status,body:typeof body==='string'?body:JSON.stringify(body),headers});
+    const verify=(token,status=200,body={success:true,hostname:new URL(host).hostname,action:'reader_review'},headers={'Content-Type':'application/json'},remaining=1,barrier)=>{
+      assert.ok(!pending.has(token));pending.set(token,{status,body:typeof body==='string'?body:JSON.stringify(body),headers,remaining,barrier});
     };
-    return {mf,mock,db,call,login,cookie,post,listing,verify};
+    return {mf,mock,db,call,login,cookie,post,listing,verify,verified};
   }catch(e){await mf.dispose();await mock.close();throw e}
 }
 const count=async db=>(await db.prepare('SELECT COUNT(*) AS n FROM reviews').first()).n;
@@ -111,4 +112,43 @@ test('locked and expired configs deny before authentication or outbound calls',a
   const x=await setup(config.compatibility_flags,over);
   try{await expect(x.login,503,'unavailable');await expect(await x.call('/reviews'),503,'unavailable');assert.equal(await count(x.db),0);x.mock.assertNoPendingInterceptors()}finally{await x.mf.dispose();await x.mock.close()}
  }
+});
+
+test('authenticated simultaneous replay: both Siteverify calls succeed, but one D1 claim and review survive',async()=>{
+ const x=await setup(config.compatibility_flags);
+ let arrived=0,release,timer;
+ const both=new Promise(r=>release=r);
+ const barrier=async()=>{if(++arrived===2){clearTimeout(timer);release()}else timer=setTimeout(release,2000);await both};
+ try{
+  const token='synthetic-race-token';
+  x.verify(token,200,undefined,undefined,2,barrier);
+  const rs=await Promise.all([x.post(5,token,{'CF-Connecting-IP':'192.0.2.11'}),x.post(6,token,{'CF-Connecting-IP':'192.0.2.12'})]);
+  assert.equal(arrived,2);assert.equal(x.verified.filter(v=>v===token).length,2);
+  assert.deepEqual(rs.map(r=>r.status).sort((a,b)=>a-b),[201,400]);
+  assert.equal((await rs.find(r=>r.status===400).json()).error,'verification_failed');
+  assert.equal(await count(x.db),1);assert.equal(await attempts(x.db),1);
+  const claims=(await x.db.prepare('SELECT fingerprint,expires_at FROM review_token_claims').all()).results;
+  assert.equal(claims.length,1);assert.match(claims[0].fingerprint,/^[0-9a-f]{64}$/);
+  assert.ok(claims[0].expires_at>Date.now()+14*60000);assert.ok(!JSON.stringify(claims).includes(token));
+  assert.equal((await (await x.listing()).json()).total,0);
+  const row=await x.db.prepare('SELECT id,comment FROM reviews').first();
+  assert.match(row.comment,/^Synthetic review sample [56]$/);
+  await x.db.prepare('DELETE FROM reviews WHERE id=?').bind(row.id).run();
+  x.verify(token);await expect(await x.post(1,token,{'CF-Connecting-IP':'192.0.2.13'}),400,'verification_failed');
+  assert.equal(await count(x.db),0);assert.equal(await attempts(x.db),1);x.mock.assertNoPendingInterceptors();
+ }finally{clearTimeout(timer);await x.mf.dispose();await x.mock.close()}
+});
+test('isolated additive migration is idempotent and missing schema fails closed',async()=>{
+ const x=await setup(config.compatibility_flags,{},true);
+ try{
+  x.verify('before');await expect(await x.post(1,'before'),503,'unavailable');assert.equal(await count(x.db),0);assert.equal(await attempts(x.db),0);
+  const migration=readFileSync(new URL('./migrations/0001_token_claims.sql',import.meta.url),'utf8').replace(/^--.*$/gm,'').split(';').map(s=>s.trim()).filter(Boolean);
+  for(let i=0;i<2;i++)await x.db.batch(migration.map(s=>x.db.prepare(s)));
+  const marker=await x.db.prepare('SELECT purpose FROM tyme_test_environment WHERE id=1').first();assert.equal(marker.purpose,'tyme-edge-synthetic-only-v1');
+  await x.db.prepare('INSERT INTO review_token_claims VALUES(?,?)').bind('e'.repeat(64),Date.now()-1000).run();
+  x.verify('after');await expect(await x.post(1,'after'),201);
+  assert.equal((await x.db.prepare('SELECT COUNT(*) AS n FROM review_token_claims').first()).n,1);
+  assert.equal((await x.db.prepare('SELECT COUNT(*) AS n FROM review_token_claims WHERE fingerprint=?').bind('e'.repeat(64)).first()).n,0);
+  assert.equal(await count(x.db),1);x.mock.assertNoPendingInterceptors();
+ }finally{await x.mf.dispose();await x.mock.close()}
 });

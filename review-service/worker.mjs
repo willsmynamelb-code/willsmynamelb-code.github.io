@@ -8,6 +8,8 @@ function workerOrigin(value){
 }
 const PAGE_SIZE = 2;
 const MAX_BODY = 8192;
+// Turnstile tokens last five minutes. Retain the keyed claim for 15 minutes after verification.
+const REPLAY_WINDOW_MS = 15 * 60 * 1000;
 const SORT = Object.freeze({newest:'published_at DESC,id DESC',highest:'rating DESC,published_at DESC,id DESC',lowest:'rating ASC,published_at DESC,id DESC'});
 const enc = new TextEncoder();
 const base = {'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'no-referrer'};
@@ -52,6 +54,15 @@ export async function submit(req,env,headers,origin,allowedHosts){
   if(!check.ok)return fail('unavailable',503,headers);
   const challenge=await check.json();
   if(challenge.success!==true||!allowedHosts.has(challenge.hostname)||challenge.hostname!==new URL(origin).hostname||challenge.action!=='reader_review')return fail('verification_failed',400,headers);
+  // A UNIQUE primary key serializes claims across all IPs and review payloads.
+  // Siteverify may accept concurrent reuse; only the winner may consume rate quota or insert.
+  const claimedAt=Date.now();
+  const fingerprint=await hash(env.REVIEW_HMAC_SECRET,'turnstile-replay-v1:'+x.token);
+  const claim=await env.DB.prepare('INSERT INTO review_token_claims(fingerprint,expires_at) VALUES(?,?) ON CONFLICT(fingerprint) DO NOTHING').bind(fingerprint,claimedAt+REPLAY_WINDOW_MS).run();
+  if(claim.meta?.changes===0)return fail('verification_failed',400,headers);
+  if(claim.meta?.changes!==1)return fail('unavailable',503,headers);
+  // Keep a successful claim even if a later write fails: fail closed on replay.
+  await env.DB.prepare('DELETE FROM review_token_claims WHERE expires_at<=?').bind(claimedAt).run();
   const rate=await env.DB.prepare('INSERT INTO review_rate(day,bucket,count) VALUES(?,?,1) ON CONFLICT(day,bucket) DO UPDATE SET count=count+1 WHERE count<5').bind(day,bucket).run();
   if(!rate.meta?.changes)return fail('rate_limited',429,headers);
   await env.DB.prepare('DELETE FROM review_rate WHERE day<?').bind(day).run();
@@ -67,6 +78,7 @@ async function prune(db,now){
   const cutoff=new Date(now.getTime()-30*86400000).toISOString();
   await db.prepare("DELETE FROM reviews WHERE status='pending' AND created_at<?").bind(cutoff).run();
   await db.prepare('DELETE FROM review_rate WHERE day<?').bind(now.toISOString().slice(0,10)).run();
+  await db.prepare('DELETE FROM review_token_claims WHERE expires_at<=?').bind(now.getTime()).run();
 }
 export default {
   async fetch(req,env){
