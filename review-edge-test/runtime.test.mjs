@@ -5,14 +5,16 @@ import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 const require=createRequire(import.meta.url);
 const wranglerRequire=createRequire(require.resolve('wrangler'));
-const {Miniflare,createFetchMock}=wranglerRequire('miniflare');
+const {Miniflare}=wranglerRequire('miniflare');
+const miniflareRequire=createRequire(wranglerRequire.resolve('miniflare'));
+const {MockAgent}=miniflareRequire('undici');
 const config=JSON.parse(readFileSync(new URL('./wrangler.jsonc',import.meta.url),'utf8'));
 const host='https://tyme-reader-reviews-test.willsmynamelb.workers.dev';
 const password='a'.repeat(64), secret='synthetic-local-siteverify-secret';
 const schema=readFileSync(new URL('./schema.sql',import.meta.url),'utf8').replace(/^--.*$/gm,'').split(';').map(s=>s.trim()).filter(Boolean);
 const sourcePaths=['review-edge-test/worker.mjs','review-service/worker.mjs'];
 async function setup(flags,over={}){
-  const mock=createFetchMock();mock.disableNetConnect();
+  const mock=new MockAgent();mock.disableNetConnect();
   const mf=new Miniflare({
     modulesRoot:process.cwd(),
     modules:sourcePaths.map(p=>({type:'ESModule',path:resolve(p),contents:readFileSync(p,'utf8')})),
@@ -32,7 +34,7 @@ async function setup(flags,over={}){
     const listing=()=>call('/reviews',{headers:{Cookie:cookie}});
     const verify=(token,status=200,body={success:true,hostname:new URL(host).hostname,action:'reader_review'},headers={'Content-Type':'application/json'})=>mock.get('https://challenges.cloudflare.com').intercept({method:'POST',path:'/turnstile/v0/siteverify',body:JSON.stringify({secret,response:token})}).reply(status,typeof body==='string'?body:JSON.stringify(body),{headers});
     return {mf,mock,db,call,login,cookie,post,listing,verify};
-  }catch(e){await mf.dispose();throw e}
+  }catch(e){await mf.dispose();await mock.close();throw e}
 }
 const count=async db=>(await db.prepare('SELECT COUNT(*) AS n FROM reviews').first()).n;
 const attempts=async db=>(await db.prepare('SELECT COALESCE(SUM(count),0) AS n FROM review_rate').first()).n;
@@ -44,7 +46,7 @@ test('old compatibility date without flag reproduces 503 before Siteverify reque
   await expect(await x.post(1,'old-flag-missing'),503,'unavailable');
   assert.equal(x.mock.pendingInterceptors().length,1,'request must not reach mock');
   assert.equal(await count(x.db),0);assert.equal(await attempts(x.db),0);
- }finally{await x.mf.dispose()}
+ }finally{await x.mf.dispose();await x.mock.close()}
 });
 test('corrected workerd: authentication, outbound redirect refusal, Siteverify and actual local D1 lifecycle',async()=>{
  assert.deepEqual(config.compatibility_flags,['fetch_redirect_error']);
@@ -84,11 +86,11 @@ test('corrected workerd: authentication, outbound redirect refusal, Siteverify a
   assert.equal(await attempts(x.db),5);await expect(await x.post(5,'capped'),429,'rate_limited');assert.equal(await count(x.db),3);
   x.mock.assertNoPendingInterceptors();
   const out=await x.call('/logout',{method:'POST',headers:{Cookie:x.cookie,Origin:host}});assert.equal(out.status,303);assert.match(out.headers.get('Set-Cookie'),/Max-Age=0/);
- }finally{await x.mf.dispose()}
+ }finally{await x.mf.dispose();await x.mock.close()}
 });
 test('locked and expired configs deny before authentication or outbound calls',async()=>{
  for(const over of [{TEST_ENABLED:'false'},{TEST_EXPIRES_AT:'2000-01-01T00:00:00Z'}]){
   const x=await setup(config.compatibility_flags,over);
-  try{await expect(x.login,503,'unavailable');await expect(await x.call('/reviews'),503,'unavailable');assert.equal(await count(x.db),0);x.mock.assertNoPendingInterceptors()}finally{await x.mf.dispose()}
+  try{await expect(x.login,503,'unavailable');await expect(await x.call('/reviews'),503,'unavailable');assert.equal(await count(x.db),0);x.mock.assertNoPendingInterceptors()}finally{await x.mf.dispose();await x.mock.close()}
  }
 });
