@@ -1576,7 +1576,8 @@ footer.footer .footer-nav nav{display:grid;grid-template-columns:repeat(2,minmax
     let hasDiscoveryLinks = false;
     for (const id of ['retail-discovery','reader-voice']) {
       const section = document.getElementById(id);
-      const hasLinks = !!section.querySelector('a[href]');
+      // Only validated discovery destinations, not native-review policy links, open this gate.
+      const hasLinks = !!section.querySelector('[data-discovery-actions] a[data-discovery-event][href]');
       section.hidden = !hasLinks;
       hasDiscoveryLinks ||= hasLinks;
     }
