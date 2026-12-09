@@ -1340,8 +1340,8 @@ footer.footer .footer-nav nav{display:grid;grid-template-columns:repeat(2,minmax
   <div class="eyebrow">The reader’s voice</div>
   <h3 id="reader-voice-title">Every Reader Has a Voice</h3>
   <p class="reader-voice-invitation">Your honest perspective matters. Whether positive, critical or somewhere in between, we welcome your thoughts about T.Y.M.E.</p>
-  <!-- Active values stay blank until separately authorized publication. Release candidates are inert, never read by the runtime. Compare the transcribed public site key with the dashboard before activation. -->
-  <div id="native-reviews" data-endpoint="" data-sitekey="" data-release-endpoint="https://tyme-reader-reviews.willsmynamelb.workers.dev/reviews" data-release-sitekey="0x4AAAAAAGmiqx9GwFx9rkhl" hidden>
+  <!-- Founder-authorized branch release candidate. Public key and endpoint checked against production dashboard. Live publication requires separate approval; backend gates remain independent. -->
+  <div id="native-reviews" data-endpoint="https://tyme-reader-reviews.willsmynamelb.workers.dev/reviews" data-sitekey="0x4AAAAAAGmiqx9GwFx9rkhl" data-release-endpoint="https://tyme-reader-reviews.willsmynamelb.workers.dev/reviews" data-release-sitekey="0x4AAAAAAGmiqx9GwFx9rkhl" hidden>
     <h4>Reader reviews</h4>
     <div id="nr-summary" class="nr-summary" role="status">Loading reader reviews…</div>
     <div id="nr-cards" class="nr-cards"></div>

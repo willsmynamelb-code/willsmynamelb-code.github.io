@@ -11,7 +11,11 @@ const report={checks:[],viewports:[],notes:['Synthetic review records and challe
 const record=(name,pass,detail='')=>{report.checks.push({name,pass:!!pass,detail});console.log((pass?'PASS ':'FAIL ')+name+(detail?' :: '+detail:''))};
 const verify=async(name,fn)=>{try{record(name,await fn())}catch(e){record(name,false,String(e.message))}};
 const fixture=await readFile('index.html','utf8');
-const configured=fixture.replace('data-endpoint="" data-sitekey=""','data-endpoint="'+API+'" data-sitekey="synthetic-only"');
+const SITE_KEY='0x4AAAAAAGmiqx9GwFx9rkhl';
+const configured=fixture;
+const activeAttributes='data-endpoint="'+API+'" data-sitekey="'+SITE_KEY+'"';
+assert.equal(configured.split(activeAttributes).length,2,'actual release configuration must match verified endpoint and public key');
+const disabled=fixture.replace(activeAttributes,'data-endpoint="" data-sitekey=""');
 const stamp='2026-01-01T12:00:00.000Z';
 const reviews=[
  {id:'1',rating:1,comment:'Synthetic critical review — all ratings are welcome.',display_name:'Anonymous',published_at:stamp},
@@ -32,7 +36,7 @@ try{
   const req=route.request(),url=new URL(req.url());
   if(!(url.origin===new URL(API).origin&&url.pathname==='/reviews'&&req.method()==='POST'))nonReviewRequests.push({url:req.url(),body:req.postData()||''});
   if(url.origin===new URL(BASE).origin){
-    if(url.pathname==='/'&&req.resourceType()==='document'&&mode!=='disabled')return route.fulfill({status:200,contentType:'text/html',body:configured});
+    if(url.pathname==='/'&&req.resourceType()==='document'&&mode==='disabled')return route.fulfill({status:200,contentType:'text/html',body:disabled});
     return route.continue();
   }
   if(url.href.startsWith('https://challenges.cloudflare.com/turnstile/v0/api.js')){
@@ -53,9 +57,10 @@ try{
  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>{errors.push('unexpected dialog');d.dismiss()});
  const load=async state=>{mode=state;await page.goto(BASE,{waitUntil:'domcontentloaded'});await page.evaluate(()=>document.fonts.ready)};
  await load('disabled');
- await verify('Default branch does not activate prepared but unconfigured review service',async()=>!(await button(page,'native-reviews').isVisible())&&!(await button(page,'reader-review-shortcut').isVisible())&&challengeLoads===0&&await button(page,'native-reviews').getAttribute('data-endpoint')===''&&await button(page,'native-reviews').getAttribute('data-sitekey')===''&&await button(page,'native-reviews').getAttribute('data-release-endpoint')===API&&!!(await button(page,'native-reviews').getAttribute('data-release-sitekey'))&&!nonReviewRequests.some(x=>x.url.startsWith(API)));
+ await verify('Explicit unconfigured fixture does not activate native review service',async()=>!(await button(page,'native-reviews').isVisible())&&!(await button(page,'reader-review-shortcut').isVisible())&&challengeLoads===0&&await button(page,'native-reviews').getAttribute('data-endpoint')===''&&await button(page,'native-reviews').getAttribute('data-sitekey')===''&&await button(page,'native-reviews').getAttribute('data-release-endpoint')===API&&!!(await button(page,'native-reviews').getAttribute('data-release-sitekey'))&&!nonReviewRequests.some(x=>x.url.startsWith(API)));
  await verify('Existing Amazon review link preserved with feature gate closed',async()=>await page.locator('#reader-voice a[data-discovery-event="amazon_review_click"]').isVisible());
  await load('empty');await waitText(page,'nr-summary','No reviews published yet');
+ await verify('Actual branch uses exact verified endpoint and public site key, with no challenge before interaction',async()=>await button(page,'native-reviews').getAttribute('data-endpoint')===API&&await button(page,'native-reviews').getAttribute('data-sitekey')===SITE_KEY&&await button(page,'native-reviews').isVisible()&&challengeLoads===0);
  await verify('Empty state contains no synthetic stars, cards or review shortcut',async()=>await page.locator('#nr-cards .nr-card').count()===0&&!(await button(page,'nr-all').isVisible())&&!(await button(page,'reader-review-shortcut').isVisible())&&await button(page,'nr-write').isVisible());
  await load('one');await waitText(page,'nr-summary','1 review');
  await verify('One real review displays one card without unnecessary pagination',async()=>await page.locator('#nr-cards .nr-card').count()===1&&!(await button(page,'nr-all').isVisible())&&await button(page,'reader-review-shortcut').isVisible());
@@ -81,6 +86,7 @@ try{
  });
  await verify('Verification is not loaded before opening form',async()=>challengeLoads===0);
  await button(page,'nr-write').click();await page.waitForFunction(()=>!!window.fixtureChallenge);
+ await verify('Actual public key and reader_review action passed to the intercepted challenge',async()=>page.evaluate(key=>window.fixtureChallenge.sitekey===key&&window.fixtureChallenge.action==='reader_review',SITE_KEY));
  await verify('Form opens with accessible focus, unselected rating and consent off',async()=>!(await button(page,'nr-cards').isVisible())&&await button(page,'nr-form-title').evaluate(el=>document.activeElement===el&&el.getBoundingClientRect().top>=0)&&await page.locator('#nr-form input[type=radio]:checked').count()===0&&!(await button(page,'nr-consent').isChecked()));
  await verify('Keyboard selects rating and exposes selected state',async()=>{
   const one=page.getByRole('radio',{name:'1 star',exact:true});await one.focus();await page.keyboard.press('Space');await page.keyboard.press('ArrowRight');await page.keyboard.press('ArrowRight');assert.equal(await page.getByRole('radio',{name:'3 stars',exact:true}).isChecked(),true);return (await button(page,'nr-rating-status').textContent()).includes('3 of 5')&&await page.locator('.nr-rating label[data-lit=true]').count()===3;
@@ -102,6 +108,7 @@ try{
    await page.setViewportSize({width,height:900});await load('populated');await waitText(page,'nr-summary','5 reviews');
    const layout=async()=>page.evaluate(()=>{const root=document.getElementById('native-reviews'),visible=[...root.querySelectorAll('button,input,textarea,select,.nr-card,.nr-panel')].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');return{page:document.documentElement.scrollWidth<=innerWidth+2,root:root.scrollWidth<=root.clientWidth+2,fit:visible.every(el=>{const r=el.getBoundingClientRect();return r.left>=-2&&r.right<=innerWidth+2}),targets:visible.filter(el=>el.matches('button:not(:disabled)')).every(el=>el.getBoundingClientRect().height>=44)}});
    const home=await layout();record('Default review layout fits '+width+'px',Object.values(home).every(Boolean),JSON.stringify(home));
+   record('Populated actual review shortcut remains visible and has a 44px target at '+width+'px',await button(page,'reader-review-shortcut').evaluate(el=>{const r=el.getBoundingClientRect();return !el.hidden&&el.getAttribute('href')==='#reader-voice'&&r.width>=44&&r.height>=44&&r.left>=-1&&r.right<=innerWidth+1}));
    if(width===390||width===1440)await button(page,'reader-voice').screenshot({path:'qa-results/native-review-populated-'+width+'.png',animations:'disabled',style:'.nav-wrap,.skip-link{visibility:hidden!important}'});
    await button(page,'nr-write').click();await page.waitForFunction(()=>!!window.fixtureChallenge);
    const formLayout=await layout();record('Open review form fits '+width+'px',Object.values(formLayout).every(Boolean),JSON.stringify(formLayout));

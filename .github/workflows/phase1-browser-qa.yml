@@ -37,6 +37,15 @@ on:
       - 'qa/**'
       - '.github/workflows/phase1-browser-qa.yml'
   workflow_dispatch:
+    inputs:
+      hosted_review_checks:
+        description: 'Only during separately authorized listing-only URL window; submissions disabled'
+        type: boolean
+        default: false
+      real_google_tag_privacy:
+        description: 'Load real Google tag scripts; intercept every measurement and all review traffic'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -74,6 +83,12 @@ jobs:
       - name: Test native review interface using synthetic data
         if: ${{ always() && (github.ref_name == 'authentic-reader-reviews' || github.head_ref == 'authentic-reader-reviews') }}
         run: node qa/reader-review-browser.mjs
+      - name: Controlled hosted review endpoint checks (explicit dispatch only)
+        if: ${{ github.event_name == 'workflow_dispatch' && github.ref_name == 'authentic-reader-reviews' && inputs.hosted_review_checks }}
+        run: node qa/reader-review-release.mjs hosted
+      - name: Real Google tag privacy checks (explicit dispatch only)
+        if: ${{ github.event_name == 'workflow_dispatch' && github.ref_name == 'authentic-reader-reviews' && inputs.real_google_tag_privacy }}
+        run: node qa/reader-review-release.mjs privacy
       - name: Save text report and screenshots as CI artifacts
         if: always()
         uses: actions/upload-artifact@v4

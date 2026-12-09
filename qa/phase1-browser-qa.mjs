@@ -8,6 +8,13 @@ import AxeBuilder from '@axe-core/playwright';
 
 const BASE = 'http://127.0.0.1:8765/';
 const widths = [320, 360, 390, 768, 1024, 1440];
+const REVIEW_API = 'https://tyme-reader-reviews.willsmynamelb.workers.dev/reviews';
+const REVIEW_KEY = '0x4AAAAAAGmiqx9GwFx9rkhl';
+const EMPTY_REVIEWS = JSON.stringify({total:0,average:null,page:1,pageSize:2,pages:1,reviews:[]});
+// The real configured branch is tested using an intercepted, empty listing only.
+const mockReviewListing = route => route.request().method()==='GET'
+  ? route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:EMPTY_REVIEWS})
+  : route.abort();
 // Approved institutional outreach Figma 216:801 / 216:1174: check book-first order, reflow,
 // cover loading, free-sample visibility and institutional contact without weakening reader tests.
 // Frozen fingerprints of all seven approved V38 web reflections, checked against manuscript pp. 7–13.
@@ -46,6 +53,8 @@ try {
   const context = await browser.newContext({ viewport:{width:1440,height:900}, reducedMotion:'reduce' });
   // Avoid real third-party analytics requests during QA; leave application code unchanged.
   await context.route(/google-analytics\.com|googletagmanager\.com|facebook\.com|amazon\.com|doubleclick\.net/, route => route.abort());
+  await context.route(REVIEW_API+'*',mockReviewListing);
+  await context.route('https://challenges.cloudflare.com/**',route=>route.abort());
   const page = await context.newPage();
   page.on('pageerror',error=>report.pageErrors.push(String(error.message)));
   page.on('console',msg=>{if(msg.type()==='error' && !/ERR_FAILED|google-analytics|googletagmanager/i.test(msg.text()))report.consoleErrors.push(msg.text());});
@@ -430,6 +439,8 @@ try {
   // One specific browser, no persistent account data or analytics traffic.
   const optoutContext=await browser.newContext({viewport:{width:390,height:844}});
   await optoutContext.route(/google-analytics\.com|googletagmanager\.com/,route=>route.abort());
+  await optoutContext.route(REVIEW_API+'*',mockReviewListing);
+  await optoutContext.route('https://challenges.cloudflare.com/**',route=>route.abort());
   const optPage=await optoutContext.newPage();
   optPage.on('dialog',dialog=>dialog.dismiss());
   await optPage.goto(BASE+'#tyme-analytics-off',{waitUntil:'domcontentloaded'});
@@ -518,10 +529,15 @@ try {
   // Goodreads and BAM paths are intentionally synthetic; never publish them.
   await discoveryContext.route('**/*',async route=>{
     const u=new URL(route.request().url());
+    if(u.href.startsWith(REVIEW_API+'?')||u.href===REVIEW_API)return mockReviewListing(route);
     if(u.origin!=='http://127.0.0.1:8765'){blockedExternal++;return route.abort();}
     if(u.pathname==='/' && route.request().isNavigationRequest() && fixture!==null){
       const response=await route.fetch();
       let html=await response.text();
+      // Discovery-only fixtures explicitly close the native gate; the actual branch above stays active.
+      const activeNative='data-endpoint="'+REVIEW_API+'" data-sitekey="'+REVIEW_KEY+'"';
+      if(!html.includes(activeNative))throw new Error('Unexpected native gate fixture');
+      html=html.replace(activeNative,'data-endpoint="" data-sitekey=""');
       for(const key of Object.keys(testOnlyDestinations)){
         const target=new RegExp('(^\\s*'+key+': )(null|"[^"\\n]*")(?=,?$)','m');
         if(!target.test(html))throw new Error('Unexpected release gate fixture: '+key);
@@ -543,6 +559,8 @@ try {
     removalInvisible:document.querySelector('#nr-policy a')?.getClientRects().length===0
   }));
   await discoveryPage.goto(BASE,{waitUntil:'domcontentloaded'});
+  await discoveryPage.waitForFunction(()=>document.getElementById('nr-summary').textContent.includes('No reviews published yet'));
+  checks('Actual configured branch renders native empty listing with no published-review shortcut',await discoveryPage.locator('#native-reviews').isVisible()&&await discoveryPage.locator('#nr-write').isVisible()&&!(await discoveryPage.locator('#reader-review-shortcut').isVisible()));
   let state=await gateStatus();
   const expectedActual=['thriftbooks_purchase_click','abebooks_purchase_click','amazon_review_click'];
   checks('Concept B actual branch: exactly three founder-confirmed destinations active; two unresolved withheld',
