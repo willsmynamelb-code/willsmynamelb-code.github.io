@@ -15,7 +15,7 @@ globalThis.fetch=async (url,options)=>{
   const payload=JSON.parse(options.body);assert.deepEqual(Object.keys(payload).sort(),['response','secret']);assert.ok([env.TURNSTILE_SECRET,'test-only-secret'].includes(payload.secret));
   const token=payload.response;
   if(token==='down')return new Response('',{status:503});
-  if(seenTokens.has(token))return Response.json({success:false});
+  if(seenTokens.has(token)&&!token.startsWith('race-'))return Response.json({success:false});
   seenTokens.add(token);
   return Response.json({success:token!=='bad',hostname:token==='wrong-host'?'other.test':payload.secret==='test-only-secret'?'localhost':'tymetobegin.com',action:token==='wrong-action'?'other':'reader_review'});
 };
@@ -95,6 +95,7 @@ test('fail closed if credentials or DB missing; no review payload returned on fa
 
 test('configuration is consolidated and disabled by default',()=>{
   const config=JSON.parse(readFileSync(new URL('../review-service/wrangler.jsonc',import.meta.url),'utf8'));
+  assert.deepEqual(config.compatibility_flags,['fetch_redirect_error']);assert.equal(config.compatibility_date,'2026-12-08');
   assert.equal(config.name,'tyme-reader-reviews');assert.equal(config.main,'worker.mjs');assert.equal(config.workers_dev,false);assert.equal(config.preview_urls,false);assert.deepEqual(config.routes,[]);
   assert.equal(config.observability.enabled,false);assert.equal(config.keep_vars,true);assert.equal(config.logpush,false);assert.equal(config.send_metrics,false);
   assert.deepEqual(config.d1_databases.map(x=>[x.binding,x.database_name]),[['DB','tyme-reader-reviews-db']]);
@@ -143,7 +144,7 @@ test('local-only harness requires isolated binding and cannot submit caller cont
   assert.equal((await (await callLocal('/reviews')).json()).total,0);
   assert.deepEqual(await data(),before);
   const cfg=JSON.parse(readFileSync(new URL('../review-service/local-test.example.json',import.meta.url),'utf8'));
-  assert.equal(cfg.workers_dev,false);assert.equal(cfg.preview_urls,false);assert.deepEqual(cfg.routes,[]);
+  assert.deepEqual(cfg.compatibility_flags,['fetch_redirect_error']);assert.equal(cfg.workers_dev,false);assert.equal(cfg.preview_urls,false);assert.deepEqual(cfg.routes,[]);
   assert.equal(cfg.dev.ip,'127.0.0.1');assert.equal(cfg.d1_databases.length,1);assert.equal(cfg.d1_databases[0].binding,'TEST_DB');
   assert.equal(cfg.d1_databases[0].database_id,'REPLACE_WITH_VERIFIED_DISTINCT_TEST_DATABASE_ID');
   localSql.close();
@@ -155,6 +156,7 @@ test('retention is off by default; approved schedule removes only stale pending 
   add.run('recent','pending','2026-12-01T00:00:00.000Z',null,'b');
   add.run('published','published','2026-10-01T00:00:00.000Z','2026-10-02T00:00:00.000Z','c');
   retentionSql.prepare("INSERT INTO review_rate VALUES('2026-12-07','old',1),('2026-12-08','today',1)").run();
+  retentionSql.prepare('INSERT INTO review_token_claims VALUES(?,?),(?,?)').run('a'.repeat(64),Date.parse('2026-12-08T11:59:00Z'),'b'.repeat(64),Date.parse('2026-12-08T12:10:00Z'));
   const controller={scheduledTime:Date.parse('2026-12-08T12:00:00Z')};
   const re={...env,DB:adapter(retentionSql)};
   await worker.scheduled(controller,re);assert.equal(retentionSql.prepare('SELECT COUNT(*) AS n FROM reviews').get().n,3);
@@ -162,5 +164,37 @@ test('retention is off by default; approved schedule removes only stale pending 
   await worker.scheduled(controller,{...re,REVIEW_RETENTION_ENABLED:'true'});
   assert.deepEqual(retentionSql.prepare('SELECT id FROM reviews ORDER BY id').all().map(x=>x.id),['published','recent']);
   assert.deepEqual(retentionSql.prepare('SELECT day FROM review_rate').all().map(x=>x.day),['2026-12-08']);
+  assert.deepEqual(retentionSql.prepare('SELECT fingerprint FROM review_token_claims').all().map(x=>x.fingerprint),['b'.repeat(64)]);
   retentionSql.close();
+});
+
+test('atomic token claims survive concurrent Siteverify success, changed content/IP and removal',async()=>{
+ const token='race-shared-unit';
+ const results=await Promise.all([review({token,comment:'Concurrent alpha'},'192.0.2.21'),review({token,comment:'Concurrent beta'},'192.0.2.22')]);
+ assert.deepEqual(results.map(r=>r.status).sort((a,b)=>a-b),[201,400]);
+ assert.equal((await results.find(r=>r.status===400).json()).error,'verification_failed');
+ const rows=sql.prepare("SELECT id FROM reviews WHERE comment IN ('Concurrent alpha','Concurrent beta')").all();assert.equal(rows.length,1);
+ sql.prepare('DELETE FROM reviews WHERE id=?').run(rows[0].id);
+ assert.equal((await review({token,comment:'After removal'},'192.0.2.23')).status,400);
+ const claims=sql.prepare('SELECT * FROM review_token_claims').all();
+ assert.ok(claims.length>0);assert.ok(claims.every(c=>/^[0-9a-f]{64}$/.test(c.fingerprint)&&Number.isInteger(c.expires_at)));
+ assert.ok(!JSON.stringify(claims).includes(token));
+});
+test('additive migration is idempotent, preserves rows and fails closed if missing',async()=>{
+ const old=new DatabaseSync(':memory:');old.exec(schema.split('-- Additive migration only.')[0]);
+ old.prepare("INSERT INTO reviews(id,rating,display_name,comment,status,created_at,duplicate_key) VALUES('preserved',1,'Anonymous','Synthetic preserved','pending','2026-12-08T00:00:00.000Z','preserved')").run();
+ old.prepare("INSERT INTO review_rate VALUES('2026-12-08','old',1)").run();
+ const oldEnv={...env,DB:adapter(old)};
+ const send=token=>worker.fetch(new Request(HOST+'/reviews',{method:'POST',headers:{origin:ORIGIN,'content-type':'application/json','CF-Connecting-IP':'192.0.2.25'},body:JSON.stringify({rating:5,comment:'Synthetic migration check',consent:true,token})}),oldEnv);
+ assert.equal((await send('migration-before')).status,503);
+ assert.equal(old.prepare('SELECT COUNT(*) n FROM reviews').get().n,1);
+ const migration=readFileSync(new URL('../review-service/migrations/0001_token_claims.sql',import.meta.url),'utf8');
+ old.exec(migration);old.exec(migration);
+ assert.equal(old.prepare("SELECT comment FROM reviews WHERE id='preserved'").get().comment,'Synthetic preserved');
+ assert.equal(old.prepare("SELECT count FROM review_rate WHERE bucket='old'").get().count,1);
+ old.prepare('INSERT INTO review_token_claims VALUES(?,?)').run('e'.repeat(64),Date.now()-1000);
+ assert.equal((await send('migration-after')).status,201);
+ assert.equal(old.prepare("SELECT COUNT(*) n FROM review_token_claims WHERE fingerprint=?").get('e'.repeat(64)).n,0);
+ assert.equal(old.prepare('SELECT COUNT(*) n FROM review_token_claims').get().n,1);
+ old.close();
 });

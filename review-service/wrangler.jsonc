@@ -22,5 +22,8 @@
     "REVIEW_MODE": "locked",
     "REVIEW_SUBMISSIONS_ENABLED": "false",
     "REVIEW_RETENTION_ENABLED": "false"
-  }
+  },
+  "compatibility_flags": [
+    "fetch_redirect_error"
+  ]
 }

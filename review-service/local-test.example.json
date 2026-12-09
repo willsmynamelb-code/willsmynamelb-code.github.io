@@ -23,5 +23,8 @@
       "database_id": "REPLACE_WITH_VERIFIED_DISTINCT_TEST_DATABASE_ID",
       "remote": true
     }
+  ],
+  "compatibility_flags": [
+    "fetch_redirect_error"
   ]
 }

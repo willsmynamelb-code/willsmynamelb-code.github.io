@@ -66,6 +66,11 @@ jobs:
       - name: Test review service without deployment or real accounts
         if: ${{ always() && (github.ref_name == 'authentic-reader-reviews' || github.head_ref == 'authentic-reader-reviews') }}
         run: node --test qa/reader-review-service.test.mjs
+      - name: Test production Workers runtime with local D1 and denied network
+        if: ${{ always() && (github.ref_name == 'authentic-reader-reviews' || github.head_ref == 'authentic-reader-reviews') }}
+        run: |
+          npm install --no-save wrangler@4.171.1 playwright @axe-core/playwright
+          node --test qa/reader-review-runtime.test.mjs
       - name: Test native review interface using synthetic data
         if: ${{ always() && (github.ref_name == 'authentic-reader-reviews' || github.head_ref == 'authentic-reader-reviews') }}
         run: node qa/reader-review-browser.mjs
