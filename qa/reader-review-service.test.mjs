@@ -99,7 +99,8 @@ test('configuration is consolidated and disabled by default',()=>{
   assert.equal(config.name,'tyme-reader-reviews');assert.equal(config.main,'worker.mjs');assert.equal(config.workers_dev,false);assert.equal(config.preview_urls,false);assert.deepEqual(config.routes,[]);
   assert.equal(config.observability.enabled,false);assert.equal(config.keep_vars,true);assert.equal(config.logpush,false);assert.equal(config.send_metrics,false);
   assert.deepEqual(config.d1_databases.map(x=>[x.binding,x.database_name]),[['DB','tyme-reader-reviews-db']]);
-  assert.deepEqual(config.vars,{REVIEW_MODE:'locked',REVIEW_SUBMISSIONS_ENABLED:'false',REVIEW_RETENTION_ENABLED:'false'});
+  assert.deepEqual(config.vars,{REVIEW_API_ORIGIN:'https://tyme-reader-reviews.willsmynamelb.workers.dev',REVIEW_MODE:'locked',REVIEW_SUBMISSIONS_ENABLED:'false',REVIEW_RETENTION_ENABLED:'false'});
+  assert.equal(config.triggers,undefined,'no cron installed by branch preparation');
   assert.equal(config.triggers,undefined);assert.throws(()=>readFileSync(new URL('../review-service/wrangler.json',import.meta.url)),{code:'ENOENT'});
 });
 test('missing, locked, and unrecognized modes deny all paths even with credentials',async()=>{

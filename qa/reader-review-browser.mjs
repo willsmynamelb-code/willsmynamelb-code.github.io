@@ -5,7 +5,7 @@ import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {setTimeout as delay} from 'node:timers/promises';
 import {chromium} from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
-const BASE='http://127.0.0.1:8766/',API='https://review.example.test/reviews';
+const BASE='http://127.0.0.1:8766/',API='https://tyme-reader-reviews.willsmynamelb.workers.dev/reviews';
 const server=spawn('python3',['-m','http.server','8766','--bind','127.0.0.1'],{stdio:'ignore'});
 const report={checks:[],viewports:[],notes:['Synthetic review records and challenge only; no production data or external traffic.']};
 const record=(name,pass,detail='')=>{report.checks.push({name,pass:!!pass,detail});console.log((pass?'PASS ':'FAIL ')+name+(detail?' :: '+detail:''))};
@@ -20,7 +20,7 @@ const reviews=[
  {id:'4',rating:4,comment:'Synthetic fourth review.',display_name:'Anonymous',published_at:stamp},
  {id:'5',rating:2,comment:'Synthetic fifth review.',display_name:'Anonymous',published_at:stamp}
 ];
-let mode='disabled',postMode='pending',posts=[],external=[],challengeLoads=0;
+let mode='disabled',postMode='pending',posts=[],external=[],nonReviewRequests=[],challengeLoads=0;
 const errors=[];let browser;
 const cors={'access-control-allow-origin':'*','access-control-allow-methods':'GET, POST, OPTIONS','access-control-allow-headers':'content-type','content-type':'application/json'};
 const waitText=(page,id,pattern)=>page.waitForFunction(({id,pattern})=>document.getElementById(id).textContent.includes(pattern),{id,pattern},{timeout:10000});
@@ -30,6 +30,7 @@ try{
  const context=await browser.newContext({viewport:{width:390,height:900},reducedMotion:'reduce'});
  await context.route('**/*',async route=>{
   const req=route.request(),url=new URL(req.url());
+  if(!(url.origin===new URL(API).origin&&url.pathname==='/reviews'&&req.method()==='POST'))nonReviewRequests.push({url:req.url(),body:req.postData()||''});
   if(url.origin===new URL(BASE).origin){
     if(url.pathname==='/'&&req.resourceType()==='document'&&mode!=='disabled')return route.fulfill({status:200,contentType:'text/html',body:configured});
     return route.continue();
@@ -52,7 +53,7 @@ try{
  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>{errors.push('unexpected dialog');d.dismiss()});
  const load=async state=>{mode=state;await page.goto(BASE,{waitUntil:'domcontentloaded'});await page.evaluate(()=>document.fonts.ready)};
  await load('disabled');
- await verify('Default branch does not activate unconfigured review service',async()=>!(await button(page,'native-reviews').isVisible())&&!(await button(page,'reader-review-shortcut').isVisible())&&challengeLoads===0);
+ await verify('Default branch does not activate prepared but unconfigured review service',async()=>!(await button(page,'native-reviews').isVisible())&&!(await button(page,'reader-review-shortcut').isVisible())&&challengeLoads===0&&await button(page,'native-reviews').getAttribute('data-endpoint')===''&&await button(page,'native-reviews').getAttribute('data-sitekey')===''&&await button(page,'native-reviews').getAttribute('data-release-endpoint')===API&&!!(await button(page,'native-reviews').getAttribute('data-release-sitekey'))&&!nonReviewRequests.some(x=>x.url.startsWith(API)));
  await verify('Existing Amazon review link preserved with feature gate closed',async()=>await page.locator('#reader-voice a[data-discovery-event="amazon_review_click"]').isVisible());
  await load('empty');await waitText(page,'nr-summary','No reviews published yet');
  await verify('Empty state contains no synthetic stars, cards or review shortcut',async()=>await page.locator('#nr-cards .nr-card').count()===0&&!(await button(page,'nr-all').isVisible())&&!(await button(page,'reader-review-shortcut').isVisible())&&await button(page,'nr-write').isVisible());
@@ -74,6 +75,10 @@ try{
    await button(page,'nr-sort').selectOption('lowest');await waitText(page,'nr-page','Page 1 of 3');assert.match(await page.locator('#nr-browser-cards .nr-card').first().textContent(),/1 out of 5/);
    await button(page,'nr-close-browser').click();return !(await button(page,'nr-browser').isVisible())&&await button(page,'nr-cards').isVisible()&&await button(page,'nr-all').evaluate(el=>document.activeElement===el);
  });
+ await verify('Privacy guidelines are discoverable without opening a form or loading verification',async()=>{
+  const details=button(page,'nr-policy'),summary=details.locator('summary');assert.equal(await details.getAttribute('open'),null);await summary.focus();await page.keyboard.press('Enter');
+  const copy=await details.innerText();assert.match(copy,/All ratings and honest opinions are treated equally/);assert.match(copy,/eligible for deletion after 30 days/);assert.match(copy,/eligible for cleanup after 15 minutes/);assert.match(copy,/seven-day database recovery window/);assert.match(copy,/tymeprojectorg@gmail.com/);assert.ok(await summary.evaluate(el=>el.getBoundingClientRect().height>=44));await page.keyboard.press('Enter');return await details.getAttribute('open')===null&&challengeLoads===0;
+ });
  await verify('Verification is not loaded before opening form',async()=>challengeLoads===0);
  await button(page,'nr-write').click();await page.waitForFunction(()=>!!window.fixtureChallenge);
  await verify('Form opens with accessible focus, unselected rating and consent off',async()=>!(await button(page,'nr-cards').isVisible())&&await button(page,'nr-form-title').evaluate(el=>document.activeElement===el&&el.getBoundingClientRect().top>=0)&&await page.locator('#nr-form input[type=radio]:checked').count()===0&&!(await button(page,'nr-consent').isChecked()));
@@ -81,12 +86,16 @@ try{
   const one=page.getByRole('radio',{name:'1 star',exact:true});await one.focus();await page.keyboard.press('Space');await page.keyboard.press('ArrowRight');await page.keyboard.press('ArrowRight');assert.equal(await page.getByRole('radio',{name:'3 stars',exact:true}).isChecked(),true);return (await button(page,'nr-rating-status').textContent()).includes('3 of 5')&&await page.locator('.nr-rating label[data-lit=true]').count()===3;
  });
  await button(page,'nr-comment').fill('Synthetic review privacy test');
+ await button(page,'nr-name').fill('Synthetic Privacy Canary Name');
  await verify('Consent is required and invalid submissions are not sent',async()=>{await button(page,'nr-submit').click();return posts.length===0&&!await button(page,'nr-consent').isChecked()});
  await button(page,'nr-consent').check();postMode='unavailable';await button(page,'nr-submit').click();await waitText(page,'nr-form-status','draft is still here');
  await verify('Failed submission retains text, rating and consent',async()=>await button(page,'nr-comment').inputValue()==='Synthetic review privacy test'&&await page.getByRole('radio',{name:'3 stars',exact:true}).isChecked()&&await button(page,'nr-consent').isChecked());
- postMode='pending';await button(page,'nr-submit').click();await waitText(page,'nr-form-status','pending moderation');
- await verify('Successful submission clears form, stays pending and never increases public review count',async()=>await button(page,'nr-comment').inputValue()===''&&!(await button(page,'nr-consent').isChecked())&&(await button(page,'nr-summary').textContent()).includes('5 reviews')&&posts.length===2&&posts.every(x=>x.rating===3&&x.consent===true&&x.comment==='Synthetic review privacy test'&&Object.keys(x).sort().join(',')==='comment,consent,displayName,rating,token'));
- await verify('No review payload in dataLayer or browser storage',async()=>page.evaluate(()=>!JSON.stringify(window.dataLayer||[]).includes('Synthetic review privacy test')&&!JSON.stringify(localStorage).includes('Synthetic review privacy test')&&!JSON.stringify(sessionStorage).includes('Synthetic review privacy test')));
+ postMode='pending';await button(page,'nr-submit').click();await waitText(page,'nr-form-status','It will not appear immediately');
+ await verify('Successful submission clears form, stays pending and never increases public review count',async()=>await button(page,'nr-comment').inputValue()===''&&!(await button(page,'nr-consent').isChecked())&&(await button(page,'nr-summary').textContent()).includes('5 reviews')&&posts.length===2&&posts.every(x=>x.rating===3&&x.consent===true&&x.comment==='Synthetic review privacy test'&&x.displayName==='Synthetic Privacy Canary Name'&&Object.keys(x).sort().join(',')==='comment,consent,displayName,rating,token'));
+ await verify('No review payload or automatic review form event in queued analytics or browser storage (synthetic blocked-tag fixture)',async()=>page.evaluate(()=>{
+   const values=JSON.stringify([window.dataLayer||[],localStorage,sessionStorage]);return !/Synthetic review privacy test|Synthetic Privacy Canary Name|synthetic-(?:reset-)?token|form_start|form_submit|nr-comment|nr-name|"rating"|"displayName"|"token"/i.test(values);
+ }));
+ await verify('No synthetic review fields or token in non-review network requests (blocked external traffic)',async()=>!nonReviewRequests.some(x=>/Synthetic(?:%20|\+| )review(?:%20|\+| )privacy(?:%20|\+| )test|Synthetic(?:%20|\+| )Privacy(?:%20|\+| )Canary(?:%20|\+| )Name|synthetic-(?:reset-)?token|(?:[?&]en=)(?:form_start|form_submit)/i.test(x.url+' '+x.body)));
  await button(page,'nr-close-form').click();
  await verify('Closing review form restores focus to launch control',async()=>!(await button(page,'nr-form-panel').isVisible())&&await button(page,'nr-write').evaluate(el=>document.activeElement===el));
  for(const width of [320,360,390,768,1024,1440]){
@@ -96,6 +105,7 @@ try{
    if(width===390||width===1440)await button(page,'reader-voice').screenshot({path:'qa-results/native-review-populated-'+width+'.png',animations:'disabled',style:'.nav-wrap,.skip-link{visibility:hidden!important}'});
    await button(page,'nr-write').click();await page.waitForFunction(()=>!!window.fixtureChallenge);
    const formLayout=await layout();record('Open review form fits '+width+'px',Object.values(formLayout).every(Boolean),JSON.stringify(formLayout));
+   await button(page,'nr-policy').locator('summary').click();const policyLayout=await layout();record('Expanded privacy policy fits '+width+'px',policyLayout.page&&policyLayout.root&&policyLayout.fit&&await button(page,'nr-policy').locator('summary').evaluate(el=>el.getBoundingClientRect().height>=44),JSON.stringify(policyLayout));await button(page,'nr-policy').locator('summary').click();
    if(width===390||width===1440)await button(page,'reader-voice').screenshot({path:'qa-results/native-review-form-'+width+'.png',animations:'disabled',style:'.nav-wrap,.skip-link{visibility:hidden!important}'});
    await page.evaluate(()=>document.documentElement.style.fontSize='32px');const zoom=await layout();record('Review form 200% text reflow '+width+'px',zoom.page&&zoom.root&&zoom.fit,JSON.stringify(zoom));await page.evaluate(()=>document.documentElement.style.fontSize='');
    if([320,390,1440].includes(width)){

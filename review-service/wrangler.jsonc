@@ -19,6 +19,7 @@
     }
   ],
   "vars": {
+    "REVIEW_API_ORIGIN": "https://tyme-reader-reviews.willsmynamelb.workers.dev",
     "REVIEW_MODE": "locked",
     "REVIEW_SUBMISSIONS_ENABLED": "false",
     "REVIEW_RETENTION_ENABLED": "false"

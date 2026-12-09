@@ -71,7 +71,7 @@
       const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',body:JSON.stringify({rating,comment,displayName,consent,token}),signal:AbortSignal.timeout(15000)});
       const d=await r.json().catch(()=>({}));
       if(r.status===201&&d.status==='pending'){
-        form.reset();paintRating();formStatus.textContent='Thank you. Your review has been received and is pending moderation.';
+        form.reset();paintRating();formStatus.textContent='Thank you. Your review has been received. It will not appear immediately.';
       }else{formStatus.textContent=d.error==='duplicate'?'A matching review has already been received.':r.status===429?'The submission limit has been reached. Please try another day.':'We couldn’t submit your review. Your draft is still here. Please try again.'}
     }catch{formStatus.textContent='We couldn’t confirm your submission. Your draft is still here. Please try again.'}
     finally{submitting=false;send.disabled=false;closeForm.disabled=false;write.disabled=false;resetChallenge()}

@@ -10,13 +10,15 @@ SELECT id,rating,display_name,comment,created_at FROM reviews WHERE status='pend
 ```
 
 ## Approve one authentic review
-Check the complete review for consent, relevance, authenticity, private details and abuse. Copy the exact UUID from the chosen row. Replace only the placeholder with that UUID; never use a name, partial ID or a wildcard. The following atomic statement updates status and publication timestamp together, only for an unprocessed pending row. Run once; expect exactly one returned ID. Zero rows means stop and inspect; never broaden the filter. Do not edit the review content.
+Check the complete review for consent, relevance, authenticity, private details and abuse. Copy the exact UUID from the chosen row. Replace only the placeholder with that UUID; never use a name, partial ID or a wildcard. The following atomic statement updates status and publication timestamp together, only for an unprocessed pending row. Run once; expect exactly one returned ID. Zero rows means stop and inspect; never broaden the filter. Do not edit the review content. Accept authentic critical, neutral and positive reviews equally; withhold spam, fraud, unrelated material, threats, abuse, private disclosures or undisclosed material conflicts of interest pending clarification. No incentives, pressure or purchase-verification claims.
 
 ```sql
 UPDATE reviews SET status='published', published_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id='REPLACE_WITH_EXACT_REVIEW_ID' AND status='pending' AND published_at IS NULL RETURNING id,status,published_at;
 ```
 
-## Remove one review
+## Removal requests and one-review deletion
+Acknowledge requests via tymeprojectorg@gmail.com with a target of seven days and aim for resolution within 14 days. Identify the exact review using minimal information (public display name, approximate date or review reference); do not request recovery details, medical records or identity documents unnecessarily. Avoid recording review text in email replies or trackers. Confirm the requester has a reasonable claim to the review or that removal is justified by the privacy/abuse guidelines. Explain that active deletion does not erase third-party copies or the seven-day D1 recovery window.
+
 Confirm the exact UUID and status (pending or published). Replace the two placeholders only. Run only after deciding to remove a single review for an approved moderation reason or valid removal request. Expect exactly one returned ID. If zero, stop and inspect. This deletes the active row, not necessarily provider recovery copies.
 
 ```sql
@@ -28,4 +30,4 @@ DELETE FROM reviews WHERE id='REPLACE_WITH_EXACT_REVIEW_ID' AND status='REPLACE_
 SELECT id,status,published_at FROM reviews WHERE id='REPLACE_WITH_EXACT_REVIEW_ID';
 ```
 
-If approval returned a timestamp, verify the public list only after publication approval. If removal returned one row, the read-only check should return zero rows. Never publish private details or synthetic test reviews; never suppress criticism merely because of rating. Do not paste actual review contents into chats or trackers. D1 Studio's mobile editing and authentication must be verified with synthetic test records before release.
+If approval returned a timestamp, verify the public list only after publication approval. If removal returned one row, the read-only check should return zero rows. Never publish private details or synthetic test reviews; never suppress criticism merely because of rating. Do not paste actual review contents into chats or trackers. Isolated synthetic moderation was verified on Dec 8; production MFA was subsequently screenshot-verified. Do not repeat synthetic tests in production. Use the approved daily cleanup only after explicit scheduling approval; pending reviews are eligible for removal after 30 days.

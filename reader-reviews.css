@@ -16,7 +16,7 @@
 #native-reviews button:hover:not(:disabled){background:#245554;color:#fcf8f0}
 #native-reviews .nr-primary:hover:not(:disabled){background:#f3d39e;color:#123c3e}
 #native-reviews button:disabled{opacity:.5;cursor:default}
-#native-reviews :is(button,a,input,textarea,select):focus-visible,#reader-review-shortcut:focus-visible{outline:3px solid #fcf8f0;outline-offset:3px}
+#native-reviews :is(button,a,input,textarea,select,summary):focus-visible,#reader-review-shortcut:focus-visible{outline:3px solid #fcf8f0;outline-offset:3px}
 #native-reviews .nr-panel{width:min(100%,800px);align-self:center;justify-self:center;min-width:0;background:#092d32;border:1px solid #e9c48a;border-radius:16px;padding:24px;display:grid;gap:16px}
 #native-reviews .nr-panel .nr-cards{grid-template-columns:minmax(0,1fr)}
 #native-reviews .nr-panel-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
@@ -37,6 +37,10 @@
 #native-reviews .nr-consent{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}
 #native-reviews .nr-consent input{flex:0 0 24px;width:24px;height:24px;accent-color:#e9c48a}
 #native-reviews .nr-note{font-size:.875rem;color:#e8ede2}
+#native-reviews .nr-policy{min-width:0;max-width:100%;color:#e8ede2;font-size:.875rem;line-height:1.6;overflow-wrap:anywhere}
+#native-reviews .nr-policy summary{min-height:44px;padding:10px 0;color:#e9c48a;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#native-reviews .nr-policy-body{display:grid;gap:12px;padding:0 0 12px}
+#native-reviews .nr-policy a{color:#e9c48a;text-decoration:underline;overflow-wrap:anywhere}
 #native-reviews .nr-status:empty{display:none}
 #native-reviews .nr-status{font-size:.9375rem;color:#fcf8f0}
 #native-reviews .nr-more{justify-self:start;border:0;border-radius:4px;text-decoration:underline;text-underline-offset:3px;padding:4px 0;color:#e9c48a;min-height:44px}
@@ -56,5 +60,5 @@
 }
 
 /* Keep focus destinations clear of the site’s sticky navigation. */
-#native-reviews :is(h4,button,input,textarea,select){scroll-margin-top:120px;scroll-margin-bottom:24px}
+#native-reviews :is(h4,button,input,textarea,select,summary){scroll-margin-top:120px;scroll-margin-bottom:24px}
 #native-reviews h4:focus-visible{outline:3px solid #fcf8f0;outline-offset:3px}
