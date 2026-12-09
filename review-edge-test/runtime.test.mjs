@@ -5,25 +5,41 @@ import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 const require=createRequire(import.meta.url);
 const wranglerRequire=createRequire(require.resolve('wrangler'));
-const {Miniflare}=wranglerRequire('miniflare');
-const miniflareRequire=createRequire(wranglerRequire.resolve('miniflare'));
-const {MockAgent}=miniflareRequire('undici');
+const {Miniflare,convertV4MiniflareOptions}=wranglerRequire('miniflare');
 const config=JSON.parse(readFileSync(new URL('./wrangler.jsonc',import.meta.url),'utf8'));
 const host='https://tyme-reader-reviews-test.willsmynamelb.workers.dev';
 const password='a'.repeat(64), secret='synthetic-local-siteverify-secret';
 const schema=readFileSync(new URL('./schema.sql',import.meta.url),'utf8').replace(/^--.*$/gm,'').split(';').map(s=>s.trim()).filter(Boolean);
 const sourcePaths=['review-edge-test/worker.mjs','review-service/worker.mjs'];
 async function setup(flags,over={}){
-  const mock=new MockAgent();mock.disableNetConnect();
-  const mf=new Miniflare({
+  const pending=new Map(),unexpected=[];
+  const mock={
+    pendingInterceptors:()=>[...pending.keys()],
+    assertNoPendingInterceptors(){assert.equal(pending.size,0);assert.deepEqual(unexpected,[])},
+    close:async()=>{}
+  };
+  // An explicit outbound service handles only registered synthetic requests.
+  // Any other destination or request is rejected without a network fetch.
+  const outboundService=async request=>{
+    if(request.url!=='https://challenges.cloudflare.com/turnstile/v0/siteverify'||request.method!=='POST'){
+      unexpected.push('unexpected outbound destination or method');return new Response(null,{status:502});
+    }
+    const payload=await request.json();const expected=pending.get(payload.response);
+    if(!expected||payload.secret!==secret||Object.keys(payload).sort().join(',')!=='response,secret'){
+      unexpected.push('unexpected outbound payload');return new Response(null,{status:502});
+    }
+    pending.delete(payload.response);
+    return new Response(expected.body,{status:expected.status,headers:expected.headers});
+  };
+  const mf=new Miniflare(convertV4MiniflareOptions({
     modulesRoot:process.cwd(),
     modules:sourcePaths.map(p=>({type:'ESModule',path:resolve(p),contents:readFileSync(p,'utf8')})),
     compatibilityDate:config.compatibility_date,compatibilityFlags:flags,
     cf:false,host:'127.0.0.1',port:0,
     d1Databases:{TEST_DB:'synthetic-runtime-db'},
     bindings:{TEST_ENABLED:'true',TEST_EXPIRES_AT:new Date(Date.now()+3600000).toISOString(),TEST_ACCESS_SECRET:password,TEST_HMAC_SECRET:'b'.repeat(64),TEST_TURNSTILE_SECRET:secret,TEST_TURNSTILE_SITE_KEY:'mock-test-sitekey',...over},
-    fetchMock:mock
-  });
+    outboundService
+  }));
   try{
     const db=await mf.getD1Database('TEST_DB');
     await db.batch(schema.map(s=>db.prepare(s)));
@@ -32,7 +48,9 @@ async function setup(flags,over={}){
     const cookie=login.headers.get('Set-Cookie')?.split(';')[0];
     const post=(sample,token,headers={})=>call('/reviews',{method:'POST',headers:{Cookie:cookie,Origin:host,'Content-Type':'application/json','CF-Connecting-IP':'192.0.2.9',...headers},body:JSON.stringify({sample,token})});
     const listing=()=>call('/reviews',{headers:{Cookie:cookie}});
-    const verify=(token,status=200,body={success:true,hostname:new URL(host).hostname,action:'reader_review'},headers={'Content-Type':'application/json'})=>mock.get('https://challenges.cloudflare.com').intercept({method:'POST',path:'/turnstile/v0/siteverify',body:JSON.stringify({secret,response:token})}).reply(status,typeof body==='string'?body:JSON.stringify(body),{headers});
+    const verify=(token,status=200,body={success:true,hostname:new URL(host).hostname,action:'reader_review'},headers={'Content-Type':'application/json'})=>{
+      assert.ok(!pending.has(token));pending.set(token,{status,body:typeof body==='string'?body:JSON.stringify(body),headers});
+    };
     return {mf,mock,db,call,login,cookie,post,listing,verify};
   }catch(e){await mf.dispose();await mock.close();throw e}
 }
