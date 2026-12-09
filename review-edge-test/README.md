@@ -1,6 +1,6 @@
 # Isolated real-service test — PREPARATION ONLY
 
-Separate branch and directory. No changes to deployed production Worker, database, live site, Big O, DNS or main. Existing isolated resources are founder-confirmed; this revision is branch-only and not authorized for deployment. Test URL was switched off by the founder after Basic login failed.
+Separate branch and directory. No changes to deployed production Worker, database, live site, Big O, DNS or main. Existing isolated resources are founder-confirmed; this revision is branch-only and not authorized for deployment. Mobile sign-in and browser Turnstile succeeded on Dec 8; valid and invalid submissions returned 503. A read-only console query showed zero reviews and rate entries after the first failure. Both URLs and test mode were disabled again.
 
 ## Proposed resources
 Each requires Free-plan capacity check and separate approval before creation/deployment.
@@ -22,3 +22,6 @@ Default config locked, both URLs disabled, distinct test D1 ID configured. Code 
 
 ## Automated checks
 node --test review-edge-test/worker.test.mjs (Node 22+, in-memory SQLite with mocked Siteverify). No external service calls or deployment. Browser QA uses Playwright with a loopback HTTPS server and ephemeral self-signed test certificate, translating only the local test origin to the canonical Worker origin. It exercises actual HTTP redirects and browser cookies, with a mocked Turnstile script. No deployed endpoint is contacted. Existing production QA can be rerun separately.
+
+## Workers runtime regression gate
+Cloudflare documents that redirect:error rejects before sending a request without fetch_redirect_error for compatibility dates before 2026-12-22 (https://developers.cloudflare.com/workers/configuration/compatibility-flags/#reject-redirects-in-fetch). Keep the existing date and opt in explicitly; never follow redirects with Turnstile credentials. The production configuration has the same omission and is unchanged pending separate authorization. CI runs Miniflare/workerd using the pinned Wrangler dependency, local D1 and outbound Siteverify mocks with network disabled, plus the existing Node and browser suites. The runtime test compares the old and corrected flag configuration, checks redirect refusal, authentication, database writes, moderation and rate limiting. No real secrets or remote resources. Real hosted Siteverify and D1 behavior remain unverified; serial replay mocks do not establish atomic concurrent token replay protection. No deployment until successful QA and separate approval.

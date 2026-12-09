@@ -1,0 +1,94 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import {resolve} from 'node:path';
+const require=createRequire(import.meta.url);
+const wranglerRequire=createRequire(require.resolve('wrangler'));
+const {Miniflare,createFetchMock}=wranglerRequire('miniflare');
+const config=JSON.parse(readFileSync(new URL('./wrangler.jsonc',import.meta.url),'utf8'));
+const host='https://tyme-reader-reviews-test.willsmynamelb.workers.dev';
+const password='a'.repeat(64), secret='synthetic-local-siteverify-secret';
+const schema=readFileSync(new URL('./schema.sql',import.meta.url),'utf8').replace(/^--.*$/gm,'').split(';').map(s=>s.trim()).filter(Boolean);
+const sourcePaths=['review-edge-test/worker.mjs','review-service/worker.mjs'];
+async function setup(flags,over={}){
+  const mock=createFetchMock();mock.disableNetConnect();
+  const mf=new Miniflare({
+    modulesRoot:process.cwd(),
+    modules:sourcePaths.map(p=>({type:'ESModule',path:resolve(p),contents:readFileSync(p,'utf8')})),
+    compatibilityDate:config.compatibility_date,compatibilityFlags:flags,
+    cf:false,host:'127.0.0.1',port:0,
+    d1Databases:{TEST_DB:'synthetic-runtime-db'},
+    bindings:{TEST_ENABLED:'true',TEST_EXPIRES_AT:new Date(Date.now()+3600000).toISOString(),TEST_ACCESS_SECRET:password,TEST_HMAC_SECRET:'b'.repeat(64),TEST_TURNSTILE_SECRET:secret,TEST_TURNSTILE_SITE_KEY:'mock-test-sitekey',...over},
+    fetchMock:mock
+  });
+  try{
+    const db=await mf.getD1Database('TEST_DB');
+    await db.batch(schema.map(s=>db.prepare(s)));
+    const call=(p,opts={})=>mf.dispatchFetch(host+p,{...opts,redirect:'manual'});
+    const login=await call('/login',{method:'POST',headers:{Origin:host,'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({password}).toString()});
+    const cookie=login.headers.get('Set-Cookie')?.split(';')[0];
+    const post=(sample,token,headers={})=>call('/reviews',{method:'POST',headers:{Cookie:cookie,Origin:host,'Content-Type':'application/json','CF-Connecting-IP':'192.0.2.9',...headers},body:JSON.stringify({sample,token})});
+    const listing=()=>call('/reviews',{headers:{Cookie:cookie}});
+    const verify=(token,status=200,body={success:true,hostname:new URL(host).hostname,action:'reader_review'},headers={'Content-Type':'application/json'})=>mock.get('https://challenges.cloudflare.com').intercept({method:'POST',path:'/turnstile/v0/siteverify',body:JSON.stringify({secret,response:token})}).reply(status,typeof body==='string'?body:JSON.stringify(body),{headers});
+    return {mf,mock,db,call,login,cookie,post,listing,verify};
+  }catch(e){await mf.dispose();throw e}
+}
+const count=async db=>(await db.prepare('SELECT COUNT(*) AS n FROM reviews').first()).n;
+const attempts=async db=>(await db.prepare('SELECT COALESCE(SUM(count),0) AS n FROM review_rate').first()).n;
+async function expect(r,status,error){assert.equal(r.status,status,await r.clone().text());if(error)assert.equal((await r.json()).error,error)}
+test('old compatibility date without flag reproduces 503 before Siteverify request',async()=>{
+ const x=await setup([]);
+ try{
+  assert.equal(x.login.status,303);x.verify('old-flag-missing');
+  await expect(await x.post(1,'old-flag-missing'),503,'unavailable');
+  assert.equal(x.mock.pendingInterceptors().length,1,'request must not reach mock');
+  assert.equal(await count(x.db),0);assert.equal(await attempts(x.db),0);
+ }finally{await x.mf.dispose()}
+});
+test('corrected workerd: authentication, outbound redirect refusal, Siteverify and actual local D1 lifecycle',async()=>{
+ assert.deepEqual(config.compatibility_flags,['fetch_redirect_error']);
+ const x=await setup(config.compatibility_flags);
+ try{
+  assert.equal(x.login.status,303);assert.match(x.login.headers.get('Set-Cookie'),/Secure; HttpOnly; SameSite=Strict/);
+  assert.match(await (await x.call('/')).text(),/Temporary access key/);
+  await expect(await x.call('/reviews'),401,'authentication_required');
+  await expect(await x.call('/admin',{headers:{Cookie:x.cookie}}),404,'not_found');
+  await expect(await x.post(1,'foreign',{Origin:'https://tymetobegin.com'}),403);
+  await expect(await x.post(1,'bad-cookie',{Cookie:x.cookie+'x'}),401);
+  await expect(await x.post(0,'bad-sample'),400,'invalid_submission');
+  const page=await x.call('/',{headers:{Cookie:x.cookie}});assert.equal(page.status,200);assert.match(await page.text(),/Submit verified sample/);
+  for(const status of [301,302,303,307,308]){
+   const token='redirect-'+status;x.verify(token,status,'',{Location:'https://blocked.invalid/redirect'});
+   await expect(await x.post(1,token),503,'unavailable');
+   assert.equal(x.mock.pendingInterceptors().length,0,'initial redirect must be received');
+  }
+  x.verify('redirect-no-location',302,'',{});await expect(await x.post(1,'redirect-no-location'),503,'unavailable');
+  x.verify('upstream-down',503,'');await expect(await x.post(1,'upstream-down'),503,'unavailable');
+  x.verify('malformed-json',200,'not-json');await expect(await x.post(1,'malformed-json'),503,'unavailable');
+  for(const [token,body] of [['invalid',{success:false}],['wrong-host',{success:true,hostname:'example.test',action:'reader_review'}],['wrong-action',{success:true,hostname:new URL(host).hostname,action:'other'}]]){
+   x.verify(token,200,body);await expect(await x.post(1,token),400,'verification_failed');
+  }
+  assert.equal(await count(x.db),0);assert.equal(await attempts(x.db),0);
+  x.verify('valid-1');const valid=await x.post(1,'valid-1');await expect(valid,201);assert.equal((await valid.json()).status,'pending');
+  assert.equal(await count(x.db),1);assert.equal(await attempts(x.db),1);
+  assert.equal((await (await x.listing()).json()).total,0);
+  x.verify('valid-1',200,{success:false});await expect(await x.post(1,'valid-1'),400,'verification_failed');
+  x.verify('duplicate');await expect(await x.post(1,'duplicate'),409,'duplicate');assert.equal(await attempts(x.db),2);
+  const row=await x.db.prepare('SELECT id,rating,status,comment FROM reviews').first();assert.equal(row.rating,1);assert.equal(row.status,'pending');assert.equal(row.comment,'Synthetic review sample 1');
+  const guide=readFileSync(new URL('../review-service/MODERATION.md',import.meta.url),'utf8');const fence=String.fromCharCode(96).repeat(3);const stmts=guide.split(fence+'sql\n').slice(1).map(s=>s.split('\n'+fence)[0]);
+  const published=await x.db.prepare(stmts[1].replace('REPLACE_WITH_EXACT_REVIEW_ID',row.id)).all();assert.equal(published.results.length,1);
+  const list=await (await x.listing()).json();assert.equal(list.total,1);assert.equal(list.reviews[0].rating,1);
+  const deleted=await x.db.prepare(stmts[2].replace('REPLACE_WITH_EXACT_REVIEW_ID',row.id).replace('REPLACE_WITH_CONFIRMED_STATUS','published')).all();assert.equal(deleted.results.length,1);assert.equal((await (await x.listing()).json()).total,0);
+  for(let i=2;i<=4;i++){x.verify('valid-'+i);await expect(await x.post(i,'valid-'+i),201)}
+  assert.equal(await attempts(x.db),5);await expect(await x.post(5,'capped'),429,'rate_limited');assert.equal(await count(x.db),3);
+  x.mock.assertNoPendingInterceptors();
+  const out=await x.call('/logout',{method:'POST',headers:{Cookie:x.cookie,Origin:host}});assert.equal(out.status,303);assert.match(out.headers.get('Set-Cookie'),/Max-Age=0/);
+ }finally{await x.mf.dispose()}
+});
+test('locked and expired configs deny before authentication or outbound calls',async()=>{
+ for(const over of [{TEST_ENABLED:'false'},{TEST_EXPIRES_AT:'2000-01-01T00:00:00Z'}]){
+  const x=await setup(config.compatibility_flags,over);
+  try{await expect(x.login,503,'unavailable');await expect(await x.call('/reviews'),503,'unavailable');assert.equal(await count(x.db),0);x.mock.assertNoPendingInterceptors()}finally{await x.mf.dispose()}
+ }
+});

@@ -17,6 +17,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --test review-edge-test/worker.test.mjs
-      - run: npm install --no-save playwright
+      - run: npm install --no-save wrangler@4.171.1 playwright
+      - run: node --test review-edge-test/runtime.test.mjs
       - run: npx playwright install --with-deps chromium
       - run: node review-edge-test/login.browser.mjs

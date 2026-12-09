@@ -20,5 +20,8 @@
       "database_name": "tyme-reader-reviews-test",
       "database_id": "738f1089-eabb-4648-99e2-c668cd4f7e6e"
     }
+  ],
+  "compatibility_flags": [
+    "fetch_redirect_error"
   ]
 }
