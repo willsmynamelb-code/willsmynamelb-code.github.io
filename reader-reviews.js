@@ -14,7 +14,15 @@
   const ratingInputs=[...form.querySelectorAll('input[type=radio]')];
   let token='',widget=null,challengeLoad=null,currentPage=1,pages=1,listingSequence=0,submitting=false,formOpened=false;
   function stars(rating){const v=Math.max(0,Math.min(5,Math.round(rating)));return '★'.repeat(v)+'☆'.repeat(5-v)}
-  function summaryText(d){summary.replaceChildren();if(!d.total){summary.textContent='No reviews published yet. Be among the first to share your experience.';return}const s=q('span',stars(d.average),'nr-stars');s.setAttribute('aria-hidden','true');summary.append(s,document.createTextNode(' '+d.average.toFixed(1)+' out of 5 · '+d.total+' '+(d.total===1?'review':'reviews')))}
+  function summaryText(d){
+    summary.replaceChildren();
+    if(!d.total){summary.dataset.state='empty';summary.append(q('span','No reviews published yet.','nr-empty-title'),q('span',' Be among the first to share your experience.','nr-summary-detail'));return}
+    summary.dataset.state='populated';
+    const s=q('span','★','nr-score-icon');s.setAttribute('aria-hidden','true');
+    const score=q('span',d.average.toFixed(1)+' out of 5','nr-score');
+    const count=q('span',' · '+d.total+' '+(d.total===1?'review':'reviews'),'nr-summary-detail');
+    summary.append(s,score,count);
+  }
   function validate(d){
     if(!d||!Number.isSafeInteger(d.total)||d.total<0||!Number.isSafeInteger(d.page)||d.page<1||!Number.isSafeInteger(d.pages)||d.pages<1||d.page>d.pages||d.pageSize!==2||d.pages!==Math.max(1,Math.ceil(d.total/2))||!Array.isArray(d.reviews)||d.reviews.length>2||(d.total===0?d.average!==null:typeof d.average!=='number'||!Number.isFinite(d.average)||d.average<1||d.average>5))throw Error('invalid response');
     if(d.reviews.length!==Math.min(2,Math.max(0,d.total-(d.page-1)*2)))throw Error('invalid result count');
@@ -34,8 +42,8 @@
     const date=new Intl.DateTimeFormat('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(r.published_at));
     article.append(q('p',r.display_name+' · '+date,'nr-meta'));target.append(article)
   }}
-  function showHome(d){summaryText(d);render(cards,d.reviews);syncCards();all.hidden=d.total<=2;shortcut.hidden=d.total===0;status.textContent=''}
-  async function refresh(){try{showHome(await get())}catch{summary.textContent='Reader reviews are temporarily unavailable.';cards.replaceChildren();syncCards();all.hidden=true;shortcut.hidden=true;status.textContent='You can still leave a review on Amazon.'}}
+  function showHome(d){summaryText(d);render(cards,d.reviews);syncCards();all.hidden=d.total<=2;status.textContent=''}
+  async function refresh(){try{showHome(await get())}catch{summary.dataset.state='unavailable';summary.textContent='Reader reviews are temporarily unavailable.';cards.replaceChildren();syncCards();all.hidden=true;status.textContent='You can still leave a review on Amazon.'}}
   async function loadBrowse(page=1){
     const seq=++listingSequence;pageInfo.textContent='Loading reviews…';prev.disabled=true;next.disabled=true;browseCards.replaceChildren();
     try{const d=await get(page,sort.value);if(seq!==listingSequence||browse.hidden)return;currentPage=d.page;pages=d.pages;render(browseCards,d.reviews);pageInfo.textContent='Page '+currentPage+' of '+pages+' · '+d.total+' published reviews';prev.disabled=currentPage<=1;next.disabled=currentPage>=pages;}
@@ -76,5 +84,5 @@
     }catch{formStatus.textContent='We couldn’t confirm your submission. Your draft is still here. Please try again.'}
     finally{submitting=false;send.disabled=false;closeForm.disabled=false;write.disabled=false;resetChallenge()}
   });
-  paintRating();root.hidden=false;root.closest('#reader-voice').hidden=false;root.closest('#reader-voice').classList.add('nr-enabled');refresh();
+  paintRating();root.hidden=false;root.closest('#reader-voice').hidden=false;root.closest('#reader-voice').classList.add('nr-enabled');document.querySelectorAll('[data-review-entry]').forEach(link=>{link.hidden=false});refresh();
 })();

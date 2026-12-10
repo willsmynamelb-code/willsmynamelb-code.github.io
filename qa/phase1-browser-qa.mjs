@@ -133,14 +133,11 @@ try {
       const rect=e=>e.getBoundingClientRect(),p=rect(panel),b=rect(buy),h=rect(document.querySelector('#book'));
       const selected=grid.querySelector('[aria-pressed="true"]');
       const controls=[...grid.querySelectorAll('button'),...panel.querySelectorAll('.month-nav'),...buy.querySelectorAll('a:not(#reader-review-shortcut[hidden])'),...org.querySelectorAll('a')];
-      // The gated shortcut intentionally has no target while hidden. Exercise its real CSS
-      // temporarily, without configuring any service, then restore the closed feature gate.
+      // Configured reviews expose discovery even with an empty listing.
       const shortcut=document.getElementById('reader-review-shortcut');
-      const shortcutWasHidden=shortcut.hidden&&getComputedStyle(shortcut).display==='none';
-      shortcut.hidden=false;
+      const shortcutsEnabled=[...document.querySelectorAll('[data-review-entry]')].length===3&&[...document.querySelectorAll('[data-review-entry]')].every(a=>!a.hidden&&a.getAttribute('href')==='#reader-voice');
       const sr=rect(shortcut);
       const shortcutTarget=shortcut.getAttribute('href')==='#reader-voice'&&sr.width>=44&&sr.height>=44&&sr.left>=-1&&sr.right<=innerWidth+1;
-      shortcut.hidden=true;
       // Concept B inserts one release-gated retail section at this exact point.
       // The actual branch retains Amazon first, then the two founder-confirmed retailers.
       const retail=document.getElementById('retail-discovery'),r=rect(retail);
@@ -148,12 +145,12 @@ try {
         && buy.nextElementSibling === retail && retail.nextElementSibling === panel
         && !retail.hidden && r.height > 0 && retail.querySelectorAll('a[href]').length===2
         && h.bottom <= b.top && b.bottom <= r.top && r.bottom <= p.top;
-      return {formatsBeforeMonths,shortcutWasHidden,shortcutTarget, columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,purchaseColumns:getComputedStyle(buy.querySelector('.book-purchase-actions')).gridTemplateColumns.split(' ').length,aligned:Math.abs(p.left-b.left)<=1&&Math.abs(p.right-b.right)<=1&&Math.abs(h.left-p.left)<=1,monthCount:grid.querySelectorAll('button').length,selectedColor:getComputedStyle(selected).backgroundColor,panelColor:getComputedStyle(panel).backgroundColor,orgColor:getComputedStyle(org).backgroundColor,small:controls.filter(e=>rect(e).width<44||rect(e).height<44).map(e=>e.textContent.trim()),intro:intro?.textContent.trim(),orgTitle:org.querySelector('h2').textContent.trim()};
+      return {formatsBeforeMonths,shortcutsEnabled,shortcutTarget, columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,purchaseColumns:getComputedStyle(buy.querySelector('.book-purchase-actions')).gridTemplateColumns.split(' ').length,aligned:Math.abs(p.left-b.left)<=1&&Math.abs(p.right-b.right)<=1&&Math.abs(h.left-p.left)<=1,monthCount:grid.querySelectorAll('button').length,selectedColor:getComputedStyle(selected).backgroundColor,panelColor:getComputedStyle(panel).backgroundColor,orgColor:getComputedStyle(org).backgroundColor,small:controls.filter(e=>rect(e).width<44||rect(e).height<44).map(e=>e.textContent.trim()),intro:intro?.textContent.trim(),orgTitle:org.querySelector('h2').textContent.trim()};
     });
     checks(width+'px book formats follow the introduction and precede the chapter browser in reading and visual order',editorial.formatsBeforeMonths);
     checks(width+'px editorial responsive grid and purchase alignment',editorial.columns===(width<768?3:width<1024?4:6)&&editorial.purchaseColumns===(width<768?1:3)&&editorial.aligned,JSON.stringify(editorial));
     checks(width+'px editorial colors and touch targets',editorial.monthCount===12&&editorial.selectedColor==='rgb(233, 196, 138)'&&editorial.panelColor==='rgb(18, 60, 62)'&&editorial.orgColor==='rgb(242, 235, 220)'&&editorial.small.length===0,JSON.stringify(editorial));
-    checks(width+'px native review shortcut is hidden by default and has a 44px in-viewport target when revealed',editorial.shortcutWasHidden&&editorial.shortcutTarget,JSON.stringify({hidden:editorial.shortcutWasHidden,target:editorial.shortcutTarget}));
+    checks(width+'px configured review shortcuts are enabled and book shortcut has a 44px in-viewport target',editorial.shortcutsEnabled&&editorial.shortcutTarget,JSON.stringify({enabled:editorial.shortcutsEnabled,target:editorial.shortcutTarget}));
     checks(width+'px approved concise editorial copy',editorial.intro==='Explore twelve chapter themes, each inspired by a Step of recovery.'&&editorial.orgTitle==='Reflection for yourself. Connection with others.');
     const elegance=await page.evaluate(()=>{
       const f=document.querySelector('#mission .elegance-founder-grid'),resources=[...document.querySelectorAll('#resources .resource')],contact=document.querySelector('#contact'),community=document.querySelector('#connect');
@@ -560,7 +557,7 @@ try {
   }));
   await discoveryPage.goto(BASE,{waitUntil:'domcontentloaded'});
   await discoveryPage.waitForFunction(()=>document.getElementById('nr-summary').textContent.includes('No reviews published yet'));
-  checks('Actual configured branch renders native empty listing with no published-review shortcut',await discoveryPage.locator('#native-reviews').isVisible()&&await discoveryPage.locator('#nr-write').isVisible()&&!(await discoveryPage.locator('#reader-review-shortcut').isVisible()));
+  checks('Actual configured branch renders native empty listing with a visible review shortcut',await discoveryPage.locator('#native-reviews').isVisible()&&await discoveryPage.locator('#nr-write').isVisible()&&await discoveryPage.locator('#reader-review-shortcut').isVisible()&&await discoveryPage.locator('#home [data-review-entry]').isVisible());
   let state=await gateStatus();
   const expectedActual=['thriftbooks_purchase_click','abebooks_purchase_click','amazon_review_click'];
   checks('Concept B actual branch: exactly three founder-confirmed destinations active; two unresolved withheld',
