@@ -945,17 +945,33 @@
       #home .awakening-tagline { font-size:1.5rem; }
     }
     @media(max-width:740px) {
-      #home.outreach-hero { background-position:-1330px -260px; }
+      /* Restore the original illuminated path at phone widths, using a bounded
+         right-aligned crop and an artwork-relative fade rather than a fixed offset. */
+      #home.outreach-hero {
+        --home-art-width:clamp(840px,240vw,1300px);
+        --home-art-height:calc(var(--home-art-width) * .5625);
+        background-size:var(--home-art-width) auto;
+        background-position:93% -95px;
+      }
       #home.outreach-hero::before {
-        background:linear-gradient(180deg,rgba(9,45,50,.48) 0%,rgba(9,45,50,.78) 30%,rgba(9,45,50,.94) 55%,rgba(9,45,50,.98) 100%),
-          radial-gradient(ellipse 58% 36% at 18% 12%,rgba(233,196,138,.35),transparent),
-          linear-gradient(180deg,rgba(49,122,101,.20),rgba(233,196,138,.10));
+        background:
+          linear-gradient(180deg,rgba(9,45,50,.64) 0px,rgba(9,45,50,.54) 105px,rgba(9,45,50,.48) 175px,rgba(9,45,50,.70) 220px,rgba(9,45,50,.85) 250px,rgba(9,45,50,.96) 320px,#092d32 calc(var(--home-art-height) - 95px)),
+          linear-gradient(90deg,rgba(9,45,50,.42) 0%,rgba(9,45,50,.27) 46%,rgba(9,45,50,.13) 100%),
+          radial-gradient(ellipse 55% 28% at 82% 22%,rgba(233,196,138,.12),transparent);
       }
       #home .hero-inner { min-height:690px; padding-block:24px 48px; }
       #home .hero-copy { grid-template-columns:minmax(0,34%) minmax(0,1fr); gap:12px 18px; }
       #home h1 { font-size:clamp(1.15rem,6.92vw,1.6875rem); line-height:1.23; margin-bottom:3px; }
       #home .awakening-title-accent { font-size:1em; }
-      #home .outreach-title { align-self:end; }
+      #home .outreach-title { align-self:end; position:relative; isolation:isolate; }
+      /* Feather a local scrim behind the lettering, not the whole landscape.
+         It follows the title's actual reflow without changing its geometry. */
+      #home .outreach-title::before {
+        content:""; position:absolute; z-index:-1; pointer-events:none; inset:0;
+        background:rgba(9,45,50,.46);
+        /* Shadows extend only the painted area, not the scrollable layout. */
+        box-shadow:0 0 12px 7px rgba(9,45,50,.42);
+      }
       #home .outreach-author { font-size:.875rem; }
       #home .hero-cover { margin:0; align-self:center; width:100%; }
       #home .outreach-formats { font-size:.75rem; line-height:1.45; }

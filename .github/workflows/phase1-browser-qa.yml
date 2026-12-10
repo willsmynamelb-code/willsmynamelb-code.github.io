@@ -17,6 +17,7 @@ on:
       - reader-voice-editorial
       - fix/reader-turnstile-fit
       - fix/reader-rating-polish
+      - fix/mobile-illuminated-hero
     paths:
       - index.html
       - phase1-illuminated.css
@@ -55,7 +56,7 @@ permissions:
 
 jobs:
   browser-qa:
-    if: ${{ github.event_name != 'pull_request' || github.head_ref == 'refinement/reader-first-hardcover-contact' || github.head_ref == 'institutional-outreach-reader-first' || github.head_ref == 'editorial-cohesion-consolidation' || github.head_ref == 'golden-awakening-refinement' || github.head_ref == 'editorial-elegance-credibility' || github.head_ref == 'authentic-reader-reviews' || github.head_ref == 'reader-voice-editorial' || github.head_ref == 'fix/reader-turnstile-fit' || github.head_ref == 'fix/reader-rating-polish' }}
+    if: ${{ github.event_name != 'pull_request' || github.head_ref == 'refinement/reader-first-hardcover-contact' || github.head_ref == 'institutional-outreach-reader-first' || github.head_ref == 'editorial-cohesion-consolidation' || github.head_ref == 'golden-awakening-refinement' || github.head_ref == 'editorial-elegance-credibility' || github.head_ref == 'authentic-reader-reviews' || github.head_ref == 'reader-voice-editorial' || github.head_ref == 'fix/reader-turnstile-fit' || github.head_ref == 'fix/reader-rating-polish' || github.head_ref == 'fix/mobile-illuminated-hero' }}
     name: Playwright responsive, reader, privacy and accessibility QA
     runs-on: ubuntu-latest
     timeout-minutes: 20

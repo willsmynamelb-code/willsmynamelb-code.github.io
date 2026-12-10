@@ -161,6 +161,37 @@ try {
     checks(width+'px Elegance responsive founder and resource reading order',elegance.founderColumns===(width<1024?1:2)&&elegance.resourceColumns.every(n=>n===(width<1024?1:2))&&elegance.count===7&&elegance.bodySizes.every(n=>n>=16),JSON.stringify(elegance));
     checks(width+'px Elegance lower-page control targets',elegance.touch.every(t=>t.w>=44&&t.h>=44),JSON.stringify(elegance.touch));
     checks(width+'px Elegance consolidated actions, legacy anchors and notices',elegance.facebook===2&&elegance.contactActions===1&&!elegance.oldStrip&&elegance.anchors&&elegance.notice&&JSON.stringify(elegance.founderLinks)===JSON.stringify(['https://www.linkedin.com/in/william-meyers-tyme/','https://www.amazon.com/author/williammeyerstyme']),JSON.stringify(elegance));
+    // Compare the unchanged baseline crop against the candidate using the real site assets.
+    if([320,360,390,768,1440].includes(width)){
+      const hero=page.locator('#home');
+      const geometry=()=>hero.evaluate(el=>({height:el.getBoundingClientRect().height,boxes:[...el.querySelectorAll('.outreach-eyebrow,.outreach-title,.hero-cover,.awakening-introduction,.outreach-formats,.outreach-primary,.outreach-secondary,.outreach-note,.outreach-quick-links')].map(n=>{const r=n.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})}));
+      const props=()=>hero.evaluate(el=>({size:getComputedStyle(el).backgroundSize,position:getComputedStyle(el).backgroundPosition,overlay:getComputedStyle(el,'::before').backgroundImage}));
+      const candidateProps=await props(),candidateGeometry=await geometry();
+      const proposed=await hero.screenshot({path:'qa-results/mobile-hero-proposed-'+width+'.png',animations:'disabled',style:'.nav-wrap,.skip-link{visibility:hidden!important}'});
+      const beforeStyle=await page.addStyleTag({content:"@media(max-width:740px){#home.outreach-hero{background-size:auto 1254px;background-position:-1330px -260px;}#home.outreach-hero::before{background:linear-gradient(180deg,rgba(9,45,50,.48) 0%,rgba(9,45,50,.78) 30%,rgba(9,45,50,.94) 55%,rgba(9,45,50,.98) 100%),radial-gradient(ellipse 58% 36% at 18% 12%,rgba(233,196,138,.35),transparent),linear-gradient(180deg,rgba(49,122,101,.20),rgba(233,196,138,.10));}#home .outreach-title{position:static;isolation:auto}#home .outreach-title::before{display:none}}"});
+      const baselineProps=await props(),baselineGeometry=await geometry();
+      const before=await hero.screenshot({path:'qa-results/mobile-hero-current-'+width+'.png',animations:'disabled',style:'.nav-wrap,.skip-link{visibility:hidden!important}'});
+      await beforeStyle.evaluate(el=>el.remove());
+      checks(width+'px hero content geometry unchanged',JSON.stringify(candidateGeometry)===JSON.stringify(baselineGeometry));
+      checks(width+'px artwork crop isolated to mobile',width<=740?candidateProps.size!==baselineProps.size&&candidateProps.position!==baselineProps.position&&candidateProps.overlay!==baselineProps.overlay&&!proposed.equals(before):JSON.stringify(candidateProps)===JSON.stringify(baselineProps)&&proposed.equals(before),JSON.stringify({candidate:candidateProps,baseline:baselineProps}));
+      if(width<=740){
+        // Conservative sampled contrast over the actual rendered background, not a guessed flat color.
+        const samples=await hero.evaluate(el=>{
+          const h=el.getBoundingClientRect();
+          return [...el.querySelectorAll('.outreach-eyebrow,h1,.awakening-title-accent,.outreach-author,.outreach-formats,.awakening-tagline,.outreach-description,.outreach-note,.outreach-quick-links a,.outreach-secondary')].filter(n=>n.getClientRects().length).flatMap(n=>{
+            const cs=getComputedStyle(n),size=parseFloat(cs.fontSize),bold=parseInt(cs.fontWeight,10)>=700,threshold=size>=24||(bold&&size>=18.67)?3:4.5;
+            return [...n.childNodes].filter(t=>t.nodeType===3&&t.textContent.trim()).flatMap(t=>{const range=document.createRange();range.selectNodeContents(t);return [...range.getClientRects()].map(r=>({name:n.className||n.tagName,color:cs.color,threshold,x:r.left-h.left,y:r.top-h.top,w:r.width,h:r.height}))});
+          });
+        });
+        const backdrop=await hero.screenshot({animations:'disabled',style:'#home .hero-copy *{color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important} .nav-wrap,.skip-link{visibility:hidden!important}'});
+        const contrast=await page.evaluate(async({png,samples})=>{
+          const img=new Image();img.src='data:image/png;base64,'+png;await img.decode();const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;const ctx=cv.getContext('2d');ctx.drawImage(img,0,0);const data=ctx.getImageData(0,0,cv.width,cv.height).data;
+          const lum=rgb=>rgb.map(v=>{const s=v/255;return s<=.04045?s/12.92:((s+.055)/1.055)**2.4}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+          return samples.map(s=>{const fg=lum(s.color.match(/[\d.]+/g).slice(0,3).map(Number));let min=Infinity;for(let y=Math.max(0,Math.ceil(s.y+1));y<Math.min(cv.height,Math.floor(s.y+s.h-1));y+=2)for(let x=Math.max(0,Math.ceil(s.x+1));x<Math.min(cv.width,Math.floor(s.x+s.w-1));x+=2){const i=(y*cv.width+x)*4,bg=lum([data[i],data[i+1],data[i+2]]);min=Math.min(min,(Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05))}return {name:s.name,minimum:Number(min.toFixed(2)),threshold:s.threshold,pass:min>=s.threshold}});
+        },{png:backdrop.toString('base64'),samples});
+        checks(width+'px mobile hero sampled text/background contrast',contrast.length>0&&contrast.every(s=>s.pass),JSON.stringify(contrast));
+      }
+    }
     if(width===390 || width===1440) {
       for(const id of ['mission','connect','resources','contact']) await page.locator('#'+id).screenshot({path:'qa-results/elegance-'+id+'-'+width+'.png',animations:'disabled'});
       await page.locator('footer').screenshot({path:'qa-results/elegance-footer-'+width+'.png',animations:'disabled'});
