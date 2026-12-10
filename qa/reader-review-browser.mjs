@@ -104,7 +104,7 @@ try{
  await verify('No synthetic review fields or token in non-review network requests (blocked external traffic)',async()=>!nonReviewRequests.some(x=>/Synthetic(?:%20|\+| )review(?:%20|\+| )privacy(?:%20|\+| )test|Synthetic(?:%20|\+| )Privacy(?:%20|\+| )Canary(?:%20|\+| )Name|synthetic-(?:reset-)?token|(?:[?&]en=)(?:form_start|form_submit)/i.test(x.url+' '+x.body)));
  await button(page,'nr-close-form').click();
  await verify('Closing review form restores focus to launch control',async()=>!(await button(page,'nr-form-panel').isVisible())&&await button(page,'nr-write').evaluate(el=>document.activeElement===el));
- for(const width of [320,360,390,768,1024,1280,1440]){
+ for(const width of [320,360,390,768,1024,1152,1280,1440]){
    await page.setViewportSize({width,height:900});await load('populated');await waitText(page,'nr-summary','5 reviews');
    const layout=async()=>page.evaluate(()=>{const root=document.getElementById('native-reviews'),visible=[...root.querySelectorAll('button,input,textarea,select,.nr-card,.nr-panel')].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');return{page:document.documentElement.scrollWidth<=innerWidth+2,root:root.scrollWidth<=root.clientWidth+2,fit:visible.every(el=>{const r=el.getBoundingClientRect();return r.left>=-2&&r.right<=innerWidth+2}),targets:visible.filter(el=>el.matches('button:not(:disabled)')).every(el=>el.getBoundingClientRect().height>=44)}});
    const heroLink=page.locator('#home [data-review-entry]');
@@ -119,6 +119,10 @@ try{
      if(mobile)await menu.click();
      const nav=page.locator('#navLinks [data-review-entry]');const visible=await nav.isVisible();
      const target=await nav.evaluate(el=>{const r=el.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth+1});
+     const audit=await new AxeBuilder({page}).include('#navLinks').withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
+     const violations=audit.violations.map(v=>({id:v.id,impact:v.impact,targets:v.nodes.map(n=>n.target)}));
+     record('Visible navigation Axe no serious/critical issues '+width+'px',!violations.some(v=>['serious','critical'].includes(v.impact)),JSON.stringify(violations));
+     if(width===1152)record('Intermediate-width menu preserves all original destinations',await page.locator('#navLinks a[href="#home"]').isVisible()&&await page.locator('#navLinks a[href="#connect"]').isVisible());
      await nav.click();return visible&&target&&await page.evaluate(()=>location.hash==='#reader-voice')&&(!mobile||await menu.getAttribute('aria-expanded')==='false');
    });
    const home=await layout();record('Default review layout fits '+width+'px',Object.values(home).every(Boolean),JSON.stringify(home));
