@@ -154,3 +154,36 @@
  #connect #reader-voice.nr-enabled{padding:16px 10px}
  #connect #reader-voice.nr-enabled>#native-reviews{padding:12px 8px}
 }
+
+/* Reader rating — graphic polish, native radios and JS remain unchanged. */
+#native-reviews #nr-form .nr-rating{gap:6px;margin:12px 0 8px;max-width:344px}
+#native-reviews #nr-form .nr-rating label{width:clamp(44px,calc((100% - 24px)/5),64px);min-height:70px;gap:4px;border:1px solid #947347;border-radius:10px;background:#f7f1e5;color:#80512f}
+#native-reviews #nr-form .nr-rating .nr-glyph{font-size:2rem;line-height:1;display:block}
+#native-reviews #nr-form .nr-rating .nr-num{font-size:.8125rem;line-height:1.3;font-weight:650;font-variant-numeric:tabular-nums}
+#native-reviews #nr-form .nr-rating label[data-lit=true]{background:#e9c48a;border-color:#80512f;color:#123c3e}
+#native-reviews #nr-form .nr-rating label:has(input:checked){box-shadow:inset 0 0 0 1px #80512f}
+#native-reviews #nr-form .nr-rating label:focus-within{outline:3px solid #123c3e;outline-offset:2px;z-index:1}
+/* Decorative vector stars; the original text glyph is retained for forced-colors and no-CSS fallback. */
+@media (forced-colors:none){
+ #native-reviews #nr-form .nr-rating .nr-glyph{font-size:0;width:34px;height:34px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20d='M12%202.7%2014.9%208.6%2021.4%209.5%2016.7%2014.1%2017.8%2020.6%2012%2017.5%206.2%2020.6%207.3%2014.1%202.6%209.5%209.1%208.6Z'%20fill='none'%20stroke='%2380512f'%20stroke-width='1.65'%20stroke-linejoin='round'/%3E%3C/svg%3E")}
+ #native-reviews #nr-form .nr-rating label[data-lit=true] .nr-glyph{background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20d='M12%202.7%2014.9%208.6%2021.4%209.5%2016.7%2014.1%2017.8%2020.6%2012%2017.5%206.2%2020.6%207.3%2014.1%202.6%209.5%209.1%208.6Z'%20fill='%23a36319'%20stroke='%23684219'%20stroke-width='1.65'%20stroke-linejoin='round'/%3E%3C/svg%3E") }
+}
+@media (hover:hover) and (pointer:fine){
+ #native-reviews #nr-form .nr-rating label[data-lit=false]:hover{background:#eee0c8;border-color:#80512f}
+ #native-reviews #nr-form .nr-rating label[data-lit=true]:hover{background:#f3d39e}
+}
+#native-reviews #nr-form legend,#native-reviews #nr-form .nr-label{font-weight:650;line-height:1.45}
+#native-reviews #nr-form #nr-rating-status{font-size:.9375rem;line-height:1.5}
+#native-reviews #nr-form .nr-field{gap:8px}
+#native-reviews #nr-form .nr-consent{font-size:.9375rem;line-height:1.6}
+#native-reviews #nr-close-form{min-height:44px;border-color:#788c83;padding:9px 14px;font-weight:600;background:transparent}
+#native-reviews #nr-close-form:hover:not(:disabled){background:#e4ece5}
+@media(max-width:620px){
+ #native-reviews #nr-form .nr-rating{gap:4px}
+ #native-reviews #nr-form .nr-rating label{width:clamp(44px,calc((100% - 16px)/5),64px);min-height:64px}
+ @media (forced-colors:none){#native-reviews #nr-form .nr-rating .nr-glyph{width:30px;height:30px}}
+}
+@media(max-width:360px){
+ #native-reviews #nr-form .nr-rating{gap:3px}
+ #native-reviews #nr-form .nr-rating label{width:44px}
+}
