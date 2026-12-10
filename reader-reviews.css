@@ -1,0 +1,64 @@
+/* Native Reader's Voice extension. Hidden until an explicitly configured service is available. */
+#native-reviews[hidden],#reader-review-shortcut[hidden],#native-reviews [hidden]{display:none!important}
+#native-reviews{width:100%;min-width:0;color:#fcf8f0;border-top:1px solid #607b76;padding-top:20px;display:grid;gap:16px}
+#native-reviews *,#native-reviews *::before,#native-reviews *::after{box-sizing:border-box}
+#native-reviews h4{font:400 clamp(1.3125rem,2vw,1.5625rem)/1.3 'Libre Baskerville',Georgia,serif;color:#fcf8f0;margin:0;overflow-wrap:anywhere}
+#native-reviews p,#native-reviews label,#native-reviews legend{overflow-wrap:anywhere}
+#native-reviews .nr-summary{font:600 1.125rem/1.5 Inter,sans-serif;color:#fcf8f0}
+#native-reviews .nr-stars{color:#e9c48a;letter-spacing:.04em;white-space:nowrap}
+#native-reviews .nr-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#native-reviews .nr-card{background:#123c3e;border:1px solid #607b76;border-radius:10px;padding:18px;min-width:0;display:grid;gap:9px;align-content:start}
+#native-reviews .nr-card p{white-space:pre-wrap;max-width:100%;overflow-wrap:anywhere}
+#native-reviews .nr-meta{font-size:.8125rem;color:#e8ede2}
+#native-reviews .nr-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#native-reviews button,#native-reviews .nr-button{font:600 .9375rem/1.45 Inter,sans-serif;border:1px solid #e9c48a;color:#fcf8f0;background:transparent;border-radius:999px;min-height:48px;padding:10px 18px;cursor:pointer;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#native-reviews .nr-primary{background:#e9c48a;color:#123c3e}
+#native-reviews button:hover:not(:disabled){background:#245554;color:#fcf8f0}
+#native-reviews .nr-primary:hover:not(:disabled){background:#f3d39e;color:#123c3e}
+#native-reviews button:disabled{opacity:.5;cursor:default}
+#native-reviews :is(button,a,input,textarea,select,summary):focus-visible,#reader-review-shortcut:focus-visible{outline:3px solid #fcf8f0;outline-offset:3px}
+#native-reviews .nr-panel{width:min(100%,800px);align-self:center;justify-self:center;min-width:0;background:#092d32;border:1px solid #e9c48a;border-radius:16px;padding:24px;display:grid;gap:16px}
+#native-reviews .nr-panel .nr-cards{grid-template-columns:minmax(0,1fr)}
+#native-reviews .nr-panel-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+#native-reviews form{display:grid;gap:16px;min-width:0;margin:0}
+#native-reviews fieldset{border:0;padding:0;margin:0;min-width:0}
+#native-reviews legend,#native-reviews .nr-label{font-weight:600;font-size:.9375rem;color:#fcf8f0}
+#native-reviews .nr-rating{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;max-width:100%}
+#native-reviews .nr-rating label{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:44px;width:48px;min-height:52px;gap:1px;border:1px solid #e9c48a;border-radius:6px;color:#e9c48a;cursor:pointer}
+#native-reviews .nr-rating label input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+#native-reviews .nr-rating label:focus-within{outline:3px solid #fcf8f0;outline-offset:2px}
+#native-reviews .nr-rating label[data-lit=true]{background:#e9c48a;color:#123c3e}
+#native-reviews .nr-rating .nr-glyph{font-size:1.25rem;line-height:1.15}
+#native-reviews .nr-rating .nr-num{font-size:.8125rem}
+#native-reviews .nr-field{display:grid;gap:6px;min-width:0}
+#native-reviews :is(input[type=text],textarea,select){display:block;width:100%;min-width:0;min-height:48px;border:1px solid #d8cbb9;border-radius:7px;background:#123c3e;color:#fcf8f0;font:400 1rem/1.5 Inter,sans-serif;padding:10px 12px}
+#native-reviews textarea{min-height:112px;resize:vertical}
+#native-reviews input::placeholder,#native-reviews textarea::placeholder{color:#c8d5ce;opacity:1}
+#native-reviews .nr-consent{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}
+#native-reviews .nr-consent input{flex:0 0 24px;width:24px;height:24px;accent-color:#e9c48a}
+#native-reviews .nr-note{font-size:.875rem;color:#e8ede2}
+#native-reviews .nr-policy{min-width:0;max-width:100%;color:#e8ede2;font-size:.875rem;line-height:1.6;overflow-wrap:anywhere}
+#native-reviews .nr-policy summary{min-height:44px;padding:10px 0;color:#e9c48a;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#native-reviews .nr-policy-body{display:grid;gap:12px;padding:0 0 12px}
+#native-reviews .nr-policy a{color:#e9c48a;text-decoration:underline;overflow-wrap:anywhere}
+#native-reviews .nr-status:empty{display:none}
+#native-reviews .nr-status{font-size:.9375rem;color:#fcf8f0}
+#native-reviews .nr-more{justify-self:start;border:0;border-radius:4px;text-decoration:underline;text-underline-offset:3px;padding:4px 0;color:#e9c48a;min-height:44px}
+#native-reviews .nr-challenge{max-width:100%;overflow-wrap:anywhere;min-width:0}
+#native-reviews .nr-challenge iframe{max-width:100%}
+#reader-review-shortcut{display:inline-flex;align-items:center;min-height:44px;color:#123c3e;text-underline-offset:4px;font-weight:600}
+#connect #reader-voice.nr-enabled .reader-voice-action{background:transparent;color:#fcf8f0}
+#connect #reader-voice.nr-enabled .reader-voice-action:hover{background:#245554}
+@media(max-width:620px){
+ #native-reviews .nr-cards{grid-template-columns:minmax(0,1fr)}
+ #native-reviews .nr-panel{padding:14px}
+ #native-reviews .nr-actions{flex-direction:column;align-items:stretch}
+ #native-reviews .nr-actions button{width:100%}
+ #native-reviews .nr-rating{gap:6px}
+ #native-reviews .nr-rating label{width:44px}
+ #native-reviews .nr-card{padding:14px}
+}
+
+/* Keep focus destinations clear of the site’s sticky navigation. */
+#native-reviews :is(h4,button,input,textarea,select,summary){scroll-margin-top:120px;scroll-margin-bottom:24px}
+#native-reviews h4:focus-visible{outline:3px solid #fcf8f0;outline-offset:3px}

@@ -13,9 +13,13 @@ on:
       - golden-awakening-refinement
       - editorial-elegance-credibility
       - reader-reviews-retail-discovery
+      - authentic-reader-reviews
     paths:
       - index.html
       - phase1-illuminated.css
+      - reader-reviews.css
+      - reader-reviews.js
+      - 'review-service/**'
       - 'fonts/**'
       - 'qa/**'
       - '.github/workflows/phase1-browser-qa.yml'
@@ -26,17 +30,29 @@ on:
     paths:
       - index.html
       - phase1-illuminated.css
+      - reader-reviews.css
+      - reader-reviews.js
+      - 'review-service/**'
       - 'fonts/**'
       - 'qa/**'
       - '.github/workflows/phase1-browser-qa.yml'
   workflow_dispatch:
+    inputs:
+      hosted_review_checks:
+        description: 'Only during separately authorized listing-only URL window; submissions disabled'
+        type: boolean
+        default: false
+      real_google_tag_privacy:
+        description: 'Load real Google tag scripts; intercept every measurement and all review traffic'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   browser-qa:
-    if: ${{ github.event_name != 'pull_request' || github.head_ref == 'refinement/reader-first-hardcover-contact' || github.head_ref == 'institutional-outreach-reader-first' || github.head_ref == 'editorial-cohesion-consolidation' || github.head_ref == 'golden-awakening-refinement' || github.head_ref == 'editorial-elegance-credibility' }}
+    if: ${{ github.event_name != 'pull_request' || github.head_ref == 'refinement/reader-first-hardcover-contact' || github.head_ref == 'institutional-outreach-reader-first' || github.head_ref == 'editorial-cohesion-consolidation' || github.head_ref == 'golden-awakening-refinement' || github.head_ref == 'editorial-elegance-credibility' || github.head_ref == 'authentic-reader-reviews' }}
     name: Playwright responsive, reader, privacy and accessibility QA
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -56,6 +72,23 @@ jobs:
       - name: Verify deployed reflections and current public controls (read-only)
         if: ${{ always() && github.ref_name == 'qa/v38-reader-production-repair' }}
         run: node qa/phase1-production-smoke.mjs
+      - name: Test review service without deployment or real accounts
+        if: ${{ always() && (github.ref_name == 'authentic-reader-reviews' || github.head_ref == 'authentic-reader-reviews') }}
+        run: node --test qa/reader-review-service.test.mjs
+      - name: Test production Workers runtime with local D1 and denied network
+        if: ${{ always() && (github.ref_name == 'authentic-reader-reviews' || github.head_ref == 'authentic-reader-reviews') }}
+        run: |
+          npm install --no-save wrangler@4.171.1 playwright @axe-core/playwright
+          node --test qa/reader-review-runtime.test.mjs
+      - name: Test native review interface using synthetic data
+        if: ${{ always() && (github.ref_name == 'authentic-reader-reviews' || github.head_ref == 'authentic-reader-reviews') }}
+        run: node qa/reader-review-browser.mjs
+      - name: Controlled hosted review endpoint checks (explicit dispatch only)
+        if: ${{ github.event_name == 'workflow_dispatch' && github.ref_name == 'authentic-reader-reviews' && inputs.hosted_review_checks }}
+        run: node qa/reader-review-release.mjs hosted
+      - name: Real Google tag privacy checks (explicit dispatch only)
+        if: ${{ github.event_name == 'workflow_dispatch' && github.ref_name == 'authentic-reader-reviews' && inputs.real_google_tag_privacy }}
+        run: node qa/reader-review-release.mjs privacy
       - name: Save text report and screenshots as CI artifacts
         if: always()
         uses: actions/upload-artifact@v4

@@ -1,0 +1,30 @@
+{
+  "name": "tyme-reader-reviews-local-test",
+  "main": "../qa/reader-review-local.mjs",
+  "compatibility_date": "2026-12-08",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [],
+  "observability": {
+    "enabled": false
+  },
+  "send_metrics": false,
+  "dev": {
+    "ip": "127.0.0.1",
+    "port": 8787
+  },
+  "vars": {
+    "LOCAL_SYNTHETIC_TEST": "true"
+  },
+  "d1_databases": [
+    {
+      "binding": "TEST_DB",
+      "database_name": "tyme-reader-reviews-test",
+      "database_id": "REPLACE_WITH_VERIFIED_DISTINCT_TEST_DATABASE_ID",
+      "remote": true
+    }
+  ],
+  "compatibility_flags": [
+    "fetch_redirect_error"
+  ]
+}

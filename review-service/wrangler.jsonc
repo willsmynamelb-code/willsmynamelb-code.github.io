@@ -1,0 +1,30 @@
+{
+  "name": "tyme-reader-reviews",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-08",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [],
+  "observability": {
+    "enabled": false
+  },
+  "logpush": false,
+  "keep_vars": true,
+  "send_metrics": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tyme-reader-reviews-db",
+      "database_id": "2f27aee4-971c-47e9-8589-7f9abdc5435a"
+    }
+  ],
+  "vars": {
+    "REVIEW_API_ORIGIN": "https://tyme-reader-reviews.willsmynamelb.workers.dev",
+    "REVIEW_MODE": "locked",
+    "REVIEW_SUBMISSIONS_ENABLED": "false",
+    "REVIEW_RETENTION_ENABLED": "false"
+  },
+  "compatibility_flags": [
+    "fetch_redirect_error"
+  ]
+}
