@@ -945,11 +945,19 @@
       #home .awakening-tagline { font-size:1.5rem; }
     }
     @media(max-width:740px) {
-      #home.outreach-hero { background-position:-1330px -260px; }
+      /* Restore the original illuminated path at phone widths, using a bounded
+         right-aligned crop and an artwork-relative fade rather than a fixed offset. */
+      #home.outreach-hero {
+        --home-art-width:clamp(840px,240vw,1300px);
+        --home-art-height:calc(var(--home-art-width) * .5625);
+        background-size:var(--home-art-width) auto;
+        background-position:93% -28px;
+      }
       #home.outreach-hero::before {
-        background:linear-gradient(180deg,rgba(9,45,50,.48) 0%,rgba(9,45,50,.78) 30%,rgba(9,45,50,.94) 55%,rgba(9,45,50,.98) 100%),
-          radial-gradient(ellipse 58% 36% at 18% 12%,rgba(233,196,138,.35),transparent),
-          linear-gradient(180deg,rgba(49,122,101,.20),rgba(233,196,138,.10));
+        background:
+          linear-gradient(180deg,rgba(9,45,50,.64) 0px,rgba(9,45,50,.54) 105px,rgba(9,45,50,.30) 220px,rgba(9,45,50,.38) 300px,rgba(9,45,50,.96) calc(var(--home-art-height) - 34px),#092d32 calc(var(--home-art-height) - 28px)),
+          linear-gradient(90deg,rgba(9,45,50,.42) 0%,rgba(9,45,50,.27) 46%,rgba(9,45,50,.13) 100%),
+          radial-gradient(ellipse 55% 28% at 82% 22%,rgba(233,196,138,.12),transparent);
       }
       #home .hero-inner { min-height:690px; padding-block:24px 48px; }
       #home .hero-copy { grid-template-columns:minmax(0,34%) minmax(0,1fr); gap:12px 18px; }
