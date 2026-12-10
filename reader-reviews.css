@@ -44,8 +44,8 @@
 #native-reviews .nr-status:empty{display:none}
 #native-reviews .nr-status{font-size:.9375rem;color:#fcf8f0}
 #native-reviews .nr-more{justify-self:start;border:0;border-radius:4px;text-decoration:underline;text-underline-offset:3px;padding:4px 0;color:#e9c48a;min-height:44px}
-#native-reviews .nr-challenge{max-width:100%;overflow-wrap:anywhere;min-width:0}
-#native-reviews .nr-challenge iframe{max-width:100%}
+#native-reviews .nr-challenge{width:100%;max-width:100%;min-width:0;display:flex;justify-content:center;align-items:flex-start}
+/* Use the provider's supported size; never clip or scale its interactive controls. */
 #reader-review-shortcut{display:inline-flex;align-items:center;min-height:44px;color:#e9c48a;text-underline-offset:4px;font-weight:600}
 #reader-review-shortcut:hover{color:#fcf8f0}
 #connect #reader-voice.nr-enabled .reader-voice-action{background:transparent;color:#fcf8f0}

@@ -12,7 +12,9 @@
   const q=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
   const summary=$('nr-summary'),cards=$('nr-cards'),browse=$('nr-browser'),formPanel=$('nr-form-panel'),browseCards=$('nr-browser-cards'),sort=$('nr-sort'),pageInfo=$('nr-page'),prev=$('nr-prev'),next=$('nr-next'),form=$('nr-form'),status=$('nr-status'),formStatus=$('nr-form-status'),write=$('nr-write'),all=$('nr-all'),send=$('nr-submit'),ratingStatus=$('nr-rating-status'),closeForm=$('nr-close-form'),closeBrowse=$('nr-close-browser');
   const ratingInputs=[...form.querySelectorAll('input[type=radio]')];
+  const challengeBox=$('nr-challenge');
   let token='',widget=null,challengeLoad=null,currentPage=1,pages=1,listingSequence=0,submitting=false,formOpened=false;
+  let widgetSize='',challengeGeneration=0;
   function stars(rating){const v=Math.max(0,Math.min(5,Math.round(rating)));return '★'.repeat(v)+'☆'.repeat(5-v)}
   function summaryText(d){
     summary.replaceChildren();
@@ -64,9 +66,29 @@
       if(window.turnstile){resolve();return}
       const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.async=true;script.referrerPolicy='no-referrer';script.onload=resolve;script.onerror=()=>{script.remove();reject(Error('challenge load'))};document.head.append(script);
     }).catch(error=>{challengeLoad=null;throw error});
-    return challengeLoad.then(()=>{if(widget!==null)return;widget=window.turnstile.render('#nr-challenge',{sitekey,action:'reader_review',size:'flexible',theme:'dark',callback:value=>{token=value;if(/^(Complete the spam verification|Verification expired|Verification is unavailable|Spam verification is unavailable)/.test(formStatus.textContent))formStatus.textContent=''},'expired-callback':()=>{token='';formStatus.textContent='Verification expired. Please verify again.'},'error-callback':()=>{token='';formStatus.textContent='Verification is unavailable. Close and reopen the form to try again.'}})});
+    return challengeLoad.then(()=>{if(widget!==null||formPanel.hidden)return;renderChallenge()});
   }
-  function resetChallenge(){token='';if(widget!==null)try{window.turnstile.reset(widget)}catch{}}
+  // Flexible Turnstile requires 300 CSS px. Compact requires only 150.
+  // Downgrade on narrowing, but do not replace a valid compact challenge on widening.
+  function renderChallenge(){
+    widgetSize=challengeBox.clientWidth<300?'compact':'flexible';
+    const generation=++challengeGeneration;
+    widget=window.turnstile.render('#nr-challenge',{sitekey,action:'reader_review',size:widgetSize,theme:'dark',
+      callback:value=>{if(generation!==challengeGeneration)return;token=value;if(/^(Complete the spam verification|Verification expired|Verification is unavailable|Spam verification is unavailable)/.test(formStatus.textContent))formStatus.textContent=''},
+      'expired-callback':()=>{if(generation!==challengeGeneration)return;token='';formStatus.textContent='Verification expired. Please verify again.'},
+      'error-callback':()=>{if(generation!==challengeGeneration)return;token='';formStatus.textContent='Verification is unavailable. Close and reopen the form to try again.'}});
+  }
+  function fitChallenge(){
+    if(widget===null||widgetSize!=='flexible'||formPanel.hidden||submitting||!challengeBox.clientWidth||challengeBox.clientWidth>=300)return false;
+    // Never carry the old widget token into a newly rendered challenge.
+    token='';challengeGeneration++;window.turnstile.remove(widget);widget=null;renderChallenge();return true;
+  }
+  function onChallengeResize(){
+    try{fitChallenge()}catch{formStatus.textContent='Verification is unavailable. Close and reopen the form to try again.'}
+  }
+  if(typeof ResizeObserver==='function')new ResizeObserver(onChallengeResize).observe(challengeBox);
+  else window.addEventListener('resize',onChallengeResize);
+  function resetChallenge(){token='';if(widget!==null)try{if(!fitChallenge())window.turnstile.reset(widget)}catch{formStatus.textContent='Verification is unavailable. Close and reopen the form to try again.'}}
   write.addEventListener('click',()=>{if(!formPanel.hidden){hideForm(true);return}hideBrowse();formPanel.hidden=false;syncCards();write.setAttribute('aria-expanded','true');focusPanel('nr-form-title');formStatus.textContent='';if(formOpened)resetChallenge();formOpened=true;challenge().catch(()=>{formStatus.textContent='Spam verification is unavailable. Your review has not been sent.'})});
   closeForm.addEventListener('click',()=>hideForm(true));
   form.addEventListener('submit',async e=>{

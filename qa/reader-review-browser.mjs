@@ -41,7 +41,7 @@ try{
   }
   if(url.href.startsWith('https://challenges.cloudflare.com/turnstile/v0/api.js')){
     challengeLoads++;
-    return route.fulfill({status:200,contentType:'application/javascript',body:"window.turnstile={render(sel,opts){window.fixtureChallenge=opts;const node=document.querySelector(sel);node.textContent='Synthetic verification fixture';opts.callback('synthetic-token');return 'fixture-widget'},reset(){window.fixtureChallenge.callback('synthetic-reset-token')}};"});
+    return route.fulfill({status:200,contentType:'application/javascript',body:"window.fixtureRenderCount=0;window.fixtureRemoveCount=0;\nwindow.turnstile={\n render(sel,opts){\n  window.fixtureChallenge=opts;window.fixtureRenderCount++;\n  const node=document.querySelector(sel),host=document.createElement('div');\n  host.dataset.fixtureWidget=opts.size;host.style.cssText=opts.size==='compact'?'flex:none;width:150px;height:140px':'flex:none;width:100%;min-width:300px;height:65px';\n  const shadow=host.attachShadow({mode:'open'}),frame=document.createElement('iframe');\n  frame.title='Synthetic verification fixture';frame.style.cssText='display:block;border:0;width:100%;height:100%';frame.srcdoc='<body style=\"margin:0;background:#303030;color:white;font:14px sans-serif;display:grid;place-items:center;height:100vh\">Synthetic verification fixture</body>';\n  shadow.append(frame);node.replaceChildren(host);\n  if(!window.fixtureHoldNext)opts.callback('synthetic-token');\n  window.fixtureHoldNext=false;return 'fixture-widget-'+window.fixtureRenderCount;\n },\n reset(){window.fixtureChallenge.callback('synthetic-reset-token')},\n remove(){window.fixtureRemoveCount++;document.getElementById('nr-challenge').replaceChildren()}\n};"});
   }
   if(url.origin===new URL(API).origin&&url.pathname==='/reviews'){
     if(req.method()==='OPTIONS')return route.fulfill({status:204,headers:cors});
@@ -56,6 +56,7 @@ try{
  });
  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>{errors.push('unexpected dialog');d.dismiss()});
  const load=async state=>{mode=state;await page.goto(BASE,{waitUntil:'domcontentloaded'});await page.evaluate(()=>document.fonts.ready)};
+ const widgetFit=()=>page.evaluate(()=>{const box=document.getElementById('nr-challenge'),host=box.querySelector('[data-fixture-widget]'),frame=host?.shadowRoot?.querySelector('iframe'),b=box.getBoundingClientRect(),h=host?.getBoundingClientRect(),f=frame?.getBoundingClientRect();return {available:box.clientWidth,size:host?.dataset.fixtureWidget,hostWidth:h?.width,frameWidth:f?.width,fits:!!h&&!!f&&h.left>=b.left-1&&h.right<=b.right+1&&f.left>=b.left-1&&f.right<=b.right+1&&f.width>0&&f.height>0}});
  await load('disabled');
  await verify('Explicit unconfigured fixture does not activate native review service',async()=>!(await button(page,'native-reviews').isVisible())&&!(await button(page,'reader-review-shortcut').isVisible())&&await page.locator('[data-review-entry]:not([hidden])').count()===0&&challengeLoads===0&&await button(page,'native-reviews').getAttribute('data-endpoint')===''&&await button(page,'native-reviews').getAttribute('data-sitekey')===''&&await button(page,'native-reviews').getAttribute('data-release-endpoint')===API&&!!(await button(page,'native-reviews').getAttribute('data-release-sitekey'))&&!nonReviewRequests.some(x=>x.url.startsWith(API)));
  await verify('Existing Amazon review link preserved with feature gate closed',async()=>await page.locator('#reader-voice a[data-discovery-event="amazon_review_click"]').isVisible());
@@ -130,9 +131,11 @@ try{
    if(width===390||width===1440)await button(page,'reader-voice').screenshot({path:'qa-results/native-review-populated-'+width+'.png',animations:'disabled',style:'.nav-wrap,.skip-link{visibility:hidden!important}'});
    await button(page,'nr-write').click();await page.waitForFunction(()=>!!window.fixtureChallenge);
    const formLayout=await layout();record('Open review form fits '+width+'px',Object.values(formLayout).every(Boolean),JSON.stringify(formLayout));
+   const fit=await widgetFit();record('Turnstile documented dimensions fit form '+width+'px',fit.fits&&fit.size===(fit.available<300?'compact':'flexible'),JSON.stringify(fit));
    await button(page,'nr-policy').locator('summary').click();const policyLayout=await layout();record('Expanded privacy policy fits '+width+'px',policyLayout.page&&policyLayout.root&&policyLayout.fit&&await button(page,'nr-policy').locator('summary').evaluate(el=>el.getBoundingClientRect().height>=44),JSON.stringify(policyLayout));await button(page,'nr-policy').locator('summary').click();
    if(width===390||width===1440)await button(page,'reader-voice').screenshot({path:'qa-results/native-review-form-'+width+'.png',animations:'disabled',style:'.nav-wrap,.skip-link{visibility:hidden!important}'});
-   await page.evaluate(()=>document.documentElement.style.fontSize='32px');const zoom=await layout();record('Review form 200% text reflow '+width+'px',zoom.page&&zoom.root&&zoom.fit,JSON.stringify(zoom));await page.evaluate(()=>document.documentElement.style.fontSize='');
+   await page.evaluate(()=>document.documentElement.style.fontSize='32px');const zoom=await layout();record('Review form 200% text reflow '+width+'px',zoom.page&&zoom.root&&zoom.fit,JSON.stringify(zoom));
+   await page.waitForFunction(()=>{const b=document.getElementById('nr-challenge');return b.clientWidth>=300||b.querySelector('[data-fixture-widget=compact]')});const zoomFit=await widgetFit();record('Turnstile contained at 200% text '+width+'px',zoomFit.fits,JSON.stringify(zoomFit));await page.evaluate(()=>document.documentElement.style.fontSize='');
    if([320,390,1440].includes(width)){
      const audit=await new AxeBuilder({page}).include('#reader-voice').withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();const violations=audit.violations.map(v=>({id:v.id,impact:v.impact,targets:v.nodes.map(n=>n.target)}));record('Open review form Axe no serious/critical issues '+width+'px',!violations.some(v=>['serious','critical'].includes(v.impact)),JSON.stringify(violations));
    }
@@ -142,6 +145,17 @@ try{
    if(width===390||width===1440)await button(page,'reader-voice').screenshot({path:'qa-results/native-review-browser-'+width+'.png',animations:'disabled',style:'.nav-wrap,.skip-link{visibility:hidden!important}'});
    report.viewports.push({width,home,formLayout,zoom,browse});
  }
+ await page.setViewportSize({width:1440,height:900});await load('populated');await button(page,'nr-write').click();await page.waitForFunction(()=>window.fixtureChallenge?.size==='flexible');
+ await button(page,'nr-comment').fill('Synthetic rotation draft');await button(page,'nr-name').fill('Synthetic rotation name');await page.getByRole('radio',{name:'3 stars',exact:true}).check();await button(page,'nr-consent').check();
+ await page.evaluate(()=>{window.fixturePreviousChallenge=window.fixtureChallenge;window.fixtureHoldNext=true});
+ await page.setViewportSize({width:390,height:900});await page.waitForFunction(()=>window.fixtureChallenge?.size==='compact');
+ const resized=await widgetFit();record('Desktop-to-mobile resize replaces flexible challenge exactly once and contains compact widget',resized.fits&&await page.evaluate(()=>window.fixtureRenderCount===2&&window.fixtureRemoveCount===1),JSON.stringify(resized));
+ await verify('Resize preserves draft, rating and consent',async()=>await button(page,'nr-comment').inputValue()==='Synthetic rotation draft'&&await button(page,'nr-name').inputValue()==='Synthetic rotation name'&&await page.getByRole('radio',{name:'3 stars',exact:true}).isChecked()&&await button(page,'nr-consent').isChecked());
+ await page.evaluate(()=>window.fixturePreviousChallenge.callback('synthetic-token'));const beforeResizePost=posts.length;await button(page,'nr-submit').click();await waitText(page,'nr-form-status','Complete the spam verification');
+ record('Removed widget callback cannot authorize a submission',posts.length===beforeResizePost);
+ await page.evaluate(()=>window.fixtureChallenge.callback('synthetic-token'));
+ await page.setViewportSize({width:1440,height:900});await page.waitForFunction(()=>document.getElementById('nr-challenge').clientWidth>=300);
+ const widened=await widgetFit();record('Widening preserves valid compact challenge without replacement',widened.fits&&await page.evaluate(()=>window.fixtureRenderCount===2&&window.fixtureRemoveCount===1),JSON.stringify(widened));
  record('No uncaught browser exceptions or executable review markup',errors.length===0,JSON.stringify(errors));
  report.notes.push('External requests intercepted/blocked: '+external.length+'. Mocked challenge loads: '+challengeLoads+'.');
  await context.close();
