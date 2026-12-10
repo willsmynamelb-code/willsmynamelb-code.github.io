@@ -14,6 +14,7 @@ on:
       - editorial-elegance-credibility
       - reader-reviews-retail-discovery
       - authentic-reader-reviews
+      - reader-voice-editorial
     paths:
       - index.html
       - phase1-illuminated.css
@@ -52,7 +53,7 @@ permissions:
 
 jobs:
   browser-qa:
-    if: ${{ github.event_name != 'pull_request' || github.head_ref == 'refinement/reader-first-hardcover-contact' || github.head_ref == 'institutional-outreach-reader-first' || github.head_ref == 'editorial-cohesion-consolidation' || github.head_ref == 'golden-awakening-refinement' || github.head_ref == 'editorial-elegance-credibility' || github.head_ref == 'authentic-reader-reviews' }}
+    if: ${{ github.event_name != 'pull_request' || github.head_ref == 'refinement/reader-first-hardcover-contact' || github.head_ref == 'institutional-outreach-reader-first' || github.head_ref == 'editorial-cohesion-consolidation' || github.head_ref == 'golden-awakening-refinement' || github.head_ref == 'editorial-elegance-credibility' || github.head_ref == 'authentic-reader-reviews' || github.head_ref == 'reader-voice-editorial' }}
     name: Playwright responsive, reader, privacy and accessibility QA
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -81,7 +82,7 @@ jobs:
           npm install --no-save wrangler@4.171.1 playwright @axe-core/playwright
           node --test qa/reader-review-runtime.test.mjs
       - name: Test native review interface using synthetic data
-        if: ${{ always() && (github.ref_name == 'authentic-reader-reviews' || github.head_ref == 'authentic-reader-reviews') }}
+        if: ${{ always() && (github.ref_name == 'authentic-reader-reviews' || github.head_ref == 'authentic-reader-reviews' || github.ref_name == 'reader-voice-editorial' || github.head_ref == 'reader-voice-editorial') }}
         run: node qa/reader-review-browser.mjs
       - name: Controlled hosted review endpoint checks (explicit dispatch only)
         if: ${{ github.event_name == 'workflow_dispatch' && github.ref_name == 'authentic-reader-reviews' && inputs.hosted_review_checks }}

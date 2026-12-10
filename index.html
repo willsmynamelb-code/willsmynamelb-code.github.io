@@ -1106,6 +1106,7 @@ footer.footer .footer-nav nav{display:grid;grid-template-columns:repeat(2,minmax
       <a href="#vision">The Vision of T.Y.M.E.</a>
       <a href="#book">The Book</a>
       <a href="#development">Reflections</a>
+      <a href="#reader-voice" class="nr-nav-link" data-review-entry hidden>Reader Reviews</a>
       <a href="#connect">Connect</a>
       <a href="#mission">Our Story</a>
       <a href="#resources">Resources</a>
@@ -1126,7 +1127,8 @@ footer.footer .footer-nav nav{display:grid;grid-template-columns:repeat(2,minmax
       <a class="btn outreach-secondary" href="#journey">Explore the Full Book</a>
     </div>
     <p class="outreach-note">No registration. No purchase required.</p>
-    <a class="outreach-institution-link" href="#institutions">For Individuals, Groups &amp; Organizations</a>
+    <div class="outreach-quick-links"><a class="outreach-review-link" href="#reader-voice" data-review-entry hidden>Reader Reviews ↓</a>
+      <a class="outreach-institution-link" href="#institutions">For Individuals, Groups &amp; Organizations</a></div>
   </div></div>
 </section>
 
@@ -1238,7 +1240,7 @@ footer.footer .footer-nav nav{display:grid;grid-template-columns:repeat(2,minmax
         <a class="btn btn-primary" href="https://www.amazon.com/dp/B0HT9XLVWG" target="_blank" rel="noopener noreferrer" aria-label="Hardcover on Amazon (opens in a new tab)">Hardcover ↗</a>
         <a class="btn btn-primary" href="https://www.amazon.com/dp/B0HQV7DYGN" target="_blank" rel="noopener noreferrer" aria-label="Kindle on Amazon (opens in a new tab)">Kindle ↗</a>
       </div>
-      <a id="reader-review-shortcut" href="#reader-voice" hidden>Read Reader Reviews ↓</a>
+      <a id="reader-review-shortcut" href="#reader-voice" data-review-entry hidden>Read Reader Reviews ↓</a>
     </div>
     <section id="retail-discovery" aria-labelledby="retail-discovery-title" hidden>
       <h3 id="retail-discovery-title">Explore other booksellers</h3>
@@ -1343,7 +1345,7 @@ footer.footer .footer-nav nav{display:grid;grid-template-columns:repeat(2,minmax
   <!-- Founder-authorized branch release candidate. Public key and endpoint checked against production dashboard. Live publication requires separate approval; backend gates remain independent. -->
   <div id="native-reviews" data-endpoint="https://tyme-reader-reviews.willsmynamelb.workers.dev/reviews" data-sitekey="0x4AAAAAAGmiqx9GwFx9rkhl" data-release-endpoint="https://tyme-reader-reviews.willsmynamelb.workers.dev/reviews" data-release-sitekey="0x4AAAAAAGmiqx9GwFx9rkhl" hidden>
     <h4>Reader reviews</h4>
-    <div id="nr-summary" class="nr-summary" role="status">Loading reader reviews…</div>
+    <div id="nr-summary" class="nr-summary" data-state="loading" role="status">Loading reader reviews…</div>
     <div id="nr-cards" class="nr-cards"></div>
     <div class="nr-actions">
       <button type="button" id="nr-all" aria-controls="nr-browser" aria-expanded="false" hidden>Read all reviews</button>

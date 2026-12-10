@@ -57,15 +57,15 @@ try{
  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>{errors.push('unexpected dialog');d.dismiss()});
  const load=async state=>{mode=state;await page.goto(BASE,{waitUntil:'domcontentloaded'});await page.evaluate(()=>document.fonts.ready)};
  await load('disabled');
- await verify('Explicit unconfigured fixture does not activate native review service',async()=>!(await button(page,'native-reviews').isVisible())&&!(await button(page,'reader-review-shortcut').isVisible())&&challengeLoads===0&&await button(page,'native-reviews').getAttribute('data-endpoint')===''&&await button(page,'native-reviews').getAttribute('data-sitekey')===''&&await button(page,'native-reviews').getAttribute('data-release-endpoint')===API&&!!(await button(page,'native-reviews').getAttribute('data-release-sitekey'))&&!nonReviewRequests.some(x=>x.url.startsWith(API)));
+ await verify('Explicit unconfigured fixture does not activate native review service',async()=>!(await button(page,'native-reviews').isVisible())&&!(await button(page,'reader-review-shortcut').isVisible())&&await page.locator('[data-review-entry]:not([hidden])').count()===0&&challengeLoads===0&&await button(page,'native-reviews').getAttribute('data-endpoint')===''&&await button(page,'native-reviews').getAttribute('data-sitekey')===''&&await button(page,'native-reviews').getAttribute('data-release-endpoint')===API&&!!(await button(page,'native-reviews').getAttribute('data-release-sitekey'))&&!nonReviewRequests.some(x=>x.url.startsWith(API)));
  await verify('Existing Amazon review link preserved with feature gate closed',async()=>await page.locator('#reader-voice a[data-discovery-event="amazon_review_click"]').isVisible());
  await load('empty');await waitText(page,'nr-summary','No reviews published yet');
  await verify('Actual branch uses exact verified endpoint and public site key, with no challenge before interaction',async()=>await button(page,'native-reviews').getAttribute('data-endpoint')===API&&await button(page,'native-reviews').getAttribute('data-sitekey')===SITE_KEY&&await button(page,'native-reviews').isVisible()&&challengeLoads===0);
- await verify('Empty state contains no synthetic stars, cards or review shortcut',async()=>await page.locator('#nr-cards .nr-card').count()===0&&!(await button(page,'nr-all').isVisible())&&!(await button(page,'reader-review-shortcut').isVisible())&&await button(page,'nr-write').isVisible());
+ await verify('Empty state contains no synthetic stars or cards and retains review discovery',async()=>await page.locator('#nr-cards .nr-card').count()===0&&!(await button(page,'nr-all').isVisible())&&await button(page,'reader-review-shortcut').isVisible()&&await button(page,'nr-write').isVisible()&&await page.locator('#nr-summary .nr-score-icon,#nr-summary .nr-stars').count()===0);
  await load('one');await waitText(page,'nr-summary','1 review');
  await verify('One real review displays one card without unnecessary pagination',async()=>await page.locator('#nr-cards .nr-card').count()===1&&!(await button(page,'nr-all').isVisible())&&await button(page,'reader-review-shortcut').isVisible());
  await load('outage');await waitText(page,'nr-summary','temporarily unavailable');
- await verify('Read outage retains existing Amazon pathway without fake count',async()=>await page.locator('#nr-cards .nr-card').count()===0&&await page.locator('#reader-voice a[data-discovery-event="amazon_review_click"]').isVisible()&&!(await button(page,'reader-review-shortcut').isVisible()));
+ await verify('Read outage retains existing Amazon pathway without fake count',async()=>await page.locator('#nr-cards .nr-card').count()===0&&await page.locator('#reader-voice a[data-discovery-event="amazon_review_click"]').isVisible()&&await button(page,'reader-review-shortcut').isVisible()&&await page.locator('#nr-summary .nr-score-icon,#nr-summary .nr-stars').count()===0);
  await load('populated');await waitText(page,'nr-summary','5 reviews');
  await verify('Exactly two newest cards including critical rating and accurate overall count',async()=>await page.locator('#nr-cards .nr-card').count()===2&&(await button(page,'nr-summary').textContent()).includes('3.0 out of 5')&&(await page.locator('#nr-cards .nr-card').first().textContent()).includes('1 out of 5 stars'));
  await verify('User-generated HTML is rendered as inert text, never markup',async()=>await page.locator('#nr-cards img').count()===0&&(await button(page,'nr-cards').textContent()).includes('<img src=x onerror=alert(1)>'));
@@ -104,9 +104,23 @@ try{
  await verify('No synthetic review fields or token in non-review network requests (blocked external traffic)',async()=>!nonReviewRequests.some(x=>/Synthetic(?:%20|\+| )review(?:%20|\+| )privacy(?:%20|\+| )test|Synthetic(?:%20|\+| )Privacy(?:%20|\+| )Canary(?:%20|\+| )Name|synthetic-(?:reset-)?token|(?:[?&]en=)(?:form_start|form_submit)/i.test(x.url+' '+x.body)));
  await button(page,'nr-close-form').click();
  await verify('Closing review form restores focus to launch control',async()=>!(await button(page,'nr-form-panel').isVisible())&&await button(page,'nr-write').evaluate(el=>document.activeElement===el));
- for(const width of [320,360,390,768,1024,1440]){
+ for(const width of [320,360,390,768,1024,1280,1440]){
    await page.setViewportSize({width,height:900});await load('populated');await waitText(page,'nr-summary','5 reviews');
    const layout=async()=>page.evaluate(()=>{const root=document.getElementById('native-reviews'),visible=[...root.querySelectorAll('button,input,textarea,select,.nr-card,.nr-panel')].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');return{page:document.documentElement.scrollWidth<=innerWidth+2,root:root.scrollWidth<=root.clientWidth+2,fit:visible.every(el=>{const r=el.getBoundingClientRect();return r.left>=-2&&r.right<=innerWidth+2}),targets:visible.filter(el=>el.matches('button:not(:disabled)')).every(el=>el.getBoundingClientRect().height>=44)}});
+   const heroLink=page.locator('#home [data-review-entry]');
+   await verify('Hero review shortcut has visible 44px target and reaches review heading '+width+'px',async()=>{
+     const fits=await heroLink.evaluate(el=>{const r=el.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth+1});
+     await heroLink.click();await page.waitForFunction(()=>location.hash==='#reader-voice');
+     return fits&&await page.locator('#reader-voice-title').evaluate(el=>el.getBoundingClientRect().top>=document.querySelector('.nav-wrap').getBoundingClientRect().bottom-1);
+   });
+   await page.evaluate(()=>window.scrollTo(0,0));
+   await verify('Navigation review link reaches section and preserves menu behavior '+width+'px',async()=>{
+     const menu=button(page,'menuButton');const mobile=await menu.isVisible();
+     if(mobile)await menu.click();
+     const nav=page.locator('#navLinks [data-review-entry]');const visible=await nav.isVisible();
+     const target=await nav.evaluate(el=>{const r=el.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth+1});
+     await nav.click();return visible&&target&&await page.evaluate(()=>location.hash==='#reader-voice')&&(!mobile||await menu.getAttribute('aria-expanded')==='false');
+   });
    const home=await layout();record('Default review layout fits '+width+'px',Object.values(home).every(Boolean),JSON.stringify(home));
    record('Populated actual review shortcut remains visible and has a 44px target at '+width+'px',await button(page,'reader-review-shortcut').evaluate(el=>{const r=el.getBoundingClientRect();return !el.hidden&&el.getAttribute('href')==='#reader-voice'&&r.width>=44&&r.height>=44&&r.left>=-1&&r.right<=innerWidth+1}));
    if(width===390||width===1440)await button(page,'reader-voice').screenshot({path:'qa-results/native-review-populated-'+width+'.png',animations:'disabled',style:'.nav-wrap,.skip-link{visibility:hidden!important}'});
