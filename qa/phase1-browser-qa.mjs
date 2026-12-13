@@ -725,6 +725,68 @@ try {
   checks('Concept B browser has no uncaught JavaScript exceptions',discoveryErrors.length===0,JSON.stringify(discoveryErrors));
   report.notes.push('Concept B actual branch and isolated fixture tests block external requests. Founder navigation confirmation is separate; no completed sales/reviews inferred. All external requests blocked ('+blockedExternal+' attempted).');
   await discoveryContext.close();
+  // E02: approved guide, exact copy, real local navigation and privacy flags.
+  // Dedicated isolated context: deny every nonlocal request, including Google tags.
+  const guideContext=await browser.newContext({viewport:{width:390,height:900},reducedMotion:'reduce'});
+  await guideContext.route('**/*',r=>r.request().url().startsWith(BASE)?r.continue():r.abort());
+  const guide=await guideContext.newPage();
+  const guideErrors=[];
+  guide.on('pageerror',e=>guideErrors.push(String(e.message)));
+  guide.on('dialog',d=>d.dismiss());
+  const guidePath='resources/recovery-group-discussion-questions/';
+  const guideURL=BASE+guidePath;
+  await guide.goto(BASE+'#institutions',{waitUntil:'domcontentloaded'});
+  const guideLink=guide.locator('#institutions .group-guide-link a');
+  checks('E02 one contextual crawlable home link, accessible touch target',await guideLink.count()===1&&await guideLink.getAttribute('href')==='/'+guidePath&&await guideLink.isVisible()&&await guideLink.evaluate(e=>e.getBoundingClientRect().height>=44));
+  await guideLink.click();
+  await guide.waitForURL(guideURL);
+  checks('E02 homepage link opens correct resource',guide.url()===guideURL);
+  const guideFields=await guide.locator('article h1,article h2,article h3,article p,article li').allTextContents();
+  checks('E02 all 34 owner-approved fields match frozen draft',guideFields.length===34&&v38Fingerprint(guideFields.join(' '))==='385dffdd1bf5663c');
+  checks('E02 twelve questions numbered 1 through 12',await guide.locator('article ol').evaluateAll(els=>JSON.stringify(els.map(e=>[e.start,e.children.length]))==='[[1,3],[4,3],[7,3],[10,3]]'));
+  checks('E02 unique title, canonical, description, one H1 and indexable document',await guide.title()==='Recovery Group Discussion Questions | T.Y.M.E.'&&await guide.locator('link[rel=canonical]').getAttribute('href')==='https://tymetobegin.com/'+guidePath&&await guide.locator('meta[name=description]').getAttribute('content')==='Explore original reflection questions and a simple, voluntary group-reading format. Discover seven free readings from A Sober Companion by William Meyers.'&&await guide.locator('h1').count()===1&&await guide.locator('meta[name=robots][content*="noindex"]').count()===0);
+  const mapResponse=await guideContext.request.get(BASE+'sitemap.xml');
+  const mapText=await mapResponse.text();
+  checks('E02 sitemap lists exactly the two public canonical URLs',mapResponse.ok()&&JSON.stringify([...mapText.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]))===JSON.stringify(['https://tymetobegin.com/','https://tymetobegin.com/'+guidePath]));
+  checks('E02 no collection fields or additional event code',await guide.locator('form,input,textarea,select,[contenteditable]').count()===0&&await guide.evaluate(()=>Array.from(document.scripts).every(s=>!s.textContent.includes("gtag('event'"))));
+  for(const width of widths){
+    await guide.setViewportSize({width,height:900});
+    const resp=await guide.goto(guideURL,{waitUntil:'domcontentloaded'});
+    await guide.evaluate(()=>document.fonts.ready);
+    checks('E02 resource HTTP 200 and all questions visible at '+width+'px',resp?.status()===200&&await guide.locator('article ol li:visible').count()===12);
+    checks('E02 reflow at '+width+'px',await guide.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    checks('E02 local fonts loaded at '+width+'px',await guide.evaluate(()=>[...document.fonts].filter(f=>f.family.includes('Libre Baskerville')||f.family.includes('Inter')).every(f=>f.status==='loaded')));
+    await guide.evaluate(()=>document.documentElement.style.fontSize='32px');
+    checks('E02 200% text scaling at '+width+'px',await guide.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    await guide.evaluate(()=>document.documentElement.style.fontSize='');
+    if(width===320||width===390||width===1440){
+      const audit=await new AxeBuilder({page:guide}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
+      const violations=audit.violations.map(v=>({id:v.id,impact:v.impact,targets:v.nodes.map(n=>n.target)}));
+      checks('E02 Axe no serious or critical violations at '+width+'px',!violations.some(v=>v.impact==='serious'||v.impact==='critical'),JSON.stringify(violations));
+    }
+    if(width===390||width===1440)await guide.screenshot({path:'qa-results/e02-guide-'+width+'.png',fullPage:true,animations:'disabled'});
+  }
+  await guide.setViewportSize({width:390,height:844});
+  await guide.goto(guideURL,{waitUntil:'domcontentloaded'});
+  await guide.keyboard.press('Tab');
+  checks('E02 keyboard reaches visible skip link first',await guide.evaluate(()=>document.activeElement?.classList.contains('skip')&&document.activeElement.matches(':focus-visible')&&document.activeElement.getBoundingClientRect().top>=0));
+  await guide.keyboard.press('Enter');
+  checks('E02 skip link reaches main landmark',await guide.evaluate(()=>document.activeElement?.id==='main-content'));
+  checks('E02 correct reader, group and opt-out destinations',await guide.locator('article a[href="/#development"]').count()===1&&await guide.locator('article a[href="/#institutions"]').count()===1&&await guide.locator('footer a[href="/analytics-off.html"]').count()===1);
+  await guide.locator('article a[href="/#development"]').click();
+  await guide.waitForURL(BASE+'#development');
+  checks('E02 reader return opens existing seven reflections',await guide.locator('[data-reader-day]').count()===7);
+  await guide.goto(guideURL,{waitUntil:'domcontentloaded'});
+  await guide.locator('article a[href="/#institutions"]').click();
+  await guide.waitForURL(BASE+'#institutions');
+  checks('E02 group return retains contact and privacy notice',await guide.locator('#institutions a[href^="mailto:tymeprojectorg@gmail.com"]').count()===1&&(await guide.locator('#institutions').textContent()).includes('Please avoid including private medical or recovery details in email.'));
+  await guide.evaluate(()=>localStorage.setItem('tyme_analytics_opt_out_v1','1'));
+  await guide.goto(guideURL,{waitUntil:'domcontentloaded'});
+  checks('E02 existing browser opt-out persists onto guide',await guide.evaluate(()=>window['ga-disable-G-Y46CQ8WRY5']===true));
+  await guide.goto(BASE,{waitUntil:'domcontentloaded'});
+  checks('E02 existing browser opt-out persists back to homepage',await guide.evaluate(()=>window['ga-disable-G-Y46CQ8WRY5']===true));
+  checks('E02 no uncaught browser exceptions',guideErrors.length===0,JSON.stringify(guideErrors));
+  await guideContext.close();
 } catch(error) {
   report.notes.push('Browser QA fatal: '+String(error.stack||error));
   checks('Browser QA execution completes',false,String(error.message||error));
