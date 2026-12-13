@@ -5,10 +5,10 @@ import { createHash } from 'node:crypto';
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 
-// Frozen fingerprints of all seven approved V38 web reflections, checked against manuscript pp. 7–13.
+// Frozen fingerprints of all seven approved V38 web reflections, checked against the Dec 12 revised first-week EPUB.
 // FNV-1a over NFC Unicode code points with whitespace normalized; detects accidental wording drift.
 // Includes date, title, opening, all body paragraphs, and all three labels and prompts.
-const v38Fingerprints = ["2c75a85cd0558bf5","9c3e74dfbde2d0aa","fa5f3d23484ab695","746f284792289f1a","e0193e5d76aeced5","0669fbccf0342844","536bcb3997cc4d40"];
+const v38Fingerprints = ["2c75a85cd0558bf5","0df3d274e8feb3fb","a2a7a29deda3c960","746f284792289f1a","ed4072d7430d87bc","188242d85a3e43b5","3908164a7b12a3e6"];
 const v38Fingerprint = text => {
   let hash = 0xcbf29ce484222325n;
   for (const c of text.normalize('NFC').replace(/\s+/g,' ').trim()) {
