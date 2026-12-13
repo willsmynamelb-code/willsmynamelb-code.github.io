@@ -1,7 +1,8 @@
 // Branch-only, browser-based QA. Never contacts real analytics or makes a deployment.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile, readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
@@ -727,7 +728,7 @@ try {
   await discoveryContext.close();
   // E02: approved guide, exact copy, real local navigation and privacy flags.
   // Dedicated isolated context: deny every nonlocal request, including Google tags.
-  const guideContext=await browser.newContext({viewport:{width:390,height:900},reducedMotion:'reduce'});
+  const guideContext=await browser.newContext({viewport:{width:390,height:900},reducedMotion:'reduce',acceptDownloads:true});
   await guideContext.route('**/*',r=>r.request().url().startsWith(BASE)?r.continue():r.abort());
   const guide=await guideContext.newPage();
   const guideErrors=[];
@@ -742,19 +743,35 @@ try {
   await guide.waitForURL(guideURL);
   checks('E02 homepage link opens correct resource',guide.url()===guideURL);
   const guideFields=await guide.locator('article h1,article h2,article h3,article p,article li').allTextContents();
-  checks('E02 all 34 owner-approved fields match frozen draft',guideFields.length===34&&v38Fingerprint(guideFields.join(' '))==='385dffdd1bf5663c');
-  checks('E02 twelve questions numbered 1 through 12',await guide.locator('article ol').evaluateAll(els=>JSON.stringify(els.map(e=>[e.start,e.children.length]))==='[[1,3],[4,3],[7,3],[10,3]]'));
+  checks('E02 all 39 revised article fields match frozen draft',guideFields.length===39&&v38Fingerprint(guideFields.join(' '))==='cdddf4f6893f69e1');
+  checks('E02 all twelve previously approved questions match exactly',v38Fingerprint((await guide.locator('.question-set ol li').allTextContents()).join(' '))==='e6b51f5f389b28f7');
+  checks('E02 twelve questions numbered 1 through 12',await guide.locator('.question-set ol').evaluateAll(els=>JSON.stringify(els.map(e=>[e.start,e.children.length]))==='[[1,3],[4,3],[7,3],[10,3]]'));
   checks('E02 unique title, canonical, description, one H1 and indexable document',await guide.title()==='Recovery Group Discussion Questions | T.Y.M.E.'&&await guide.locator('link[rel=canonical]').getAttribute('href')==='https://tymetobegin.com/'+guidePath&&await guide.locator('meta[name=description]').getAttribute('content')==='Explore original reflection questions and a simple, voluntary group-reading format. Discover seven free readings from A Sober Companion by William Meyers.'&&await guide.locator('h1').count()===1&&await guide.locator('meta[name=robots][content*="noindex"]').count()===0);
   const mapResponse=await guideContext.request.get(BASE+'sitemap.xml');
   const mapText=await mapResponse.text();
   checks('E02 sitemap lists exactly the two public canonical URLs',mapResponse.ok()&&JSON.stringify([...mapText.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]))===JSON.stringify(['https://tymetobegin.com/','https://tymetobegin.com/'+guidePath]));
   checks('E02 no collection fields or additional event code',await guide.locator('form,input,textarea,select,[contenteditable]').count()===0&&await guide.evaluate(()=>Array.from(document.scripts).every(s=>!s.textContent.includes("gtag('event'"))));
+  // E02 revision: preserve exact approved questions, validate both schedules and the downloadable asset.
+  const actualSchedule=await guide.locator('.session-plan .session-stage').evaluateAll(els=>els.map(e=>[e.querySelector('strong').textContent.trim(),...Array.from(e.querySelectorAll('.session-duration'),s=>Number(s.lastChild.textContent.trim().split(' ')[0]))]));
+  checks('E02 revised 30/60 minute schedule uses exact stages and totals',JSON.stringify(actualSchedule)===JSON.stringify([['Welcome',5,5],['Read a reflection',5,10],['Group discussion',15,35],['Closing reflection',5,10]])&&actualSchedule.reduce((s,r)=>s+r[1],0)===30&&actualSchedule.reduce((s,r)=>s+r[2],0)===60,JSON.stringify(actualSchedule));
+  const pdfFile='TYME_Recovery_Group_Discussion_Guide.pdf';
+  const pdfLink=guide.locator('a.download-button[download]');
+  checks('E02 PDF download is an accessible same-origin relative link',await pdfLink.count()===1&&await pdfLink.getAttribute('href')===pdfFile&&await pdfLink.isVisible()&&await pdfLink.evaluate(e=>e.getBoundingClientRect().height>=44));
+  const pdfResponse=await guideContext.request.get(guideURL+pdfFile);
+  const pdfBytes=await pdfResponse.body();
+  const pdfHash=createHash('sha256').update(pdfBytes).digest('hex');
+  checks('E02 PDF HTTP 200, PDF MIME, signature and exact preflighted bytes',pdfResponse.status()===200&&/application\/pdf/i.test(pdfResponse.headers()['content-type']||'')&&pdfBytes.subarray(0,5).toString()==='%PDF-'&&pdfHash==='3367444439b1a6d68161eeaa0aa4c90a034cf4a21006c871a3527275f8c63e96',pdfHash);
+  const [download]=await Promise.all([guide.waitForEvent('download'),pdfLink.click()]);
+  const downloaded=await readFile(await download.path());
+  checks('E02 browser downloads correct PDF filename and exact bytes',download.suggestedFilename()===pdfFile&&createHash('sha256').update(downloaded).digest('hex')===pdfHash);
+  await download.delete();
   for(const width of widths){
     await guide.setViewportSize({width,height:900});
     const resp=await guide.goto(guideURL,{waitUntil:'domcontentloaded'});
     await guide.evaluate(()=>document.fonts.ready);
-    checks('E02 resource HTTP 200 and all questions visible at '+width+'px',resp?.status()===200&&await guide.locator('article ol li:visible').count()===12);
+    checks('E02 resource HTTP 200 and all questions visible at '+width+'px',resp?.status()===200&&await guide.locator('.question-set ol li:visible').count()===12);
     checks('E02 reflow at '+width+'px',await guide.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    checks('E02 PDF control and both timing columns are usable at '+width+'px',await guide.evaluate(()=>{const b=document.querySelector('.download-button').getBoundingClientRect();return b.height>=44&&b.left>=-1&&b.right<=innerWidth+1&&Array.from(document.querySelectorAll('.session-duration')).every(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=-1&&r.right<=innerWidth+1;});}));
     checks('E02 local fonts loaded at '+width+'px',await guide.evaluate(()=>[...document.fonts].filter(f=>f.family.includes('Libre Baskerville')||f.family.includes('Inter')).every(f=>f.status==='loaded')));
     await guide.evaluate(()=>document.documentElement.style.fontSize='32px');
     checks('E02 200% text scaling at '+width+'px',await guide.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));

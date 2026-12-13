@@ -94,6 +94,30 @@
     footer p:last-child{margin-bottom:0}
     footer a{display:inline-block;min-height:44px;padding-block:.5rem}
     @media print{header,footer,.skip{display:none}body{background:white;color:#111}main{padding:0}.wrap,article{width:100%;max-width:none}h1,h2,h3{break-after:avoid}li{break-inside:avoid}.format{background:transparent}a{color:inherit}}
+
+    /* Resource revision: quiet editorial hierarchy and printable handout. */
+    .intro{padding-bottom:1.6rem;border-bottom:2px solid #cfbea2}
+    .intro h1{max-width:22ch}
+    .download-panel{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1rem;margin-top:1.4rem}
+    .download-button{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;background:var(--forest);color:var(--paper);min-height:48px;padding:.7rem 1.1rem;border:1px solid var(--forest);border-radius:.4rem;font-weight:650;text-decoration:none;text-align:center}
+    .download-button:hover{text-decoration:underline;text-underline-offset:.2em}
+    .download-arrow{color:var(--gold);font-size:1.2em;line-height:1}
+    .download-detail{font-size:.82rem;color:var(--muted)}
+    .question-set{border-left:2px solid #cbb58e;padding:.2rem 0 .2rem 1rem;margin-block:1.2rem}
+    .question-set h3{margin:.1rem 0 .55rem;font-size:1.15rem}
+    .question-set ol{margin-bottom:.1rem}
+    .question-set li::marker{font-weight:650;color:#15575a}
+    .schedule-key,.session-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,4rem) minmax(0,4rem);gap:.65rem;align-items:baseline}
+    .schedule-key{font-weight:650;font-size:.82rem;color:var(--muted);padding:.25rem 0;border-bottom:1px solid #cfbea2}
+    .schedule-key span:not(:first-child),.session-duration{text-align:center}
+    .session-plan{padding:0;list-style:none;margin:0 0 1rem}
+    .session-plan li{padding:.8rem 0 .6rem;border-bottom:1px solid #cfbea2;margin:0}
+    .session-stage strong,.session-duration{font-weight:650}
+    .session-stage+p{margin:.45rem 0 0;font-size:.95rem}
+    .duration-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
+    .continue{padding:1.2rem 0 0;border-top:2px solid #cfbea2}
+    @media(max-width:29rem){.schedule-key{display:none}.session-stage{grid-template-columns:1fr;gap:.25rem}.session-duration{text-align:left;font-size:.86rem}.duration-label{position:static;width:auto;height:auto;overflow:visible;clip:auto;clip-path:none;white-space:normal;font-weight:400}.download-button{width:100%}}
+    @media print{.download-panel{display:none}.question-set,.session-plan li{break-inside:avoid}.question-set{border-left:1px solid #bbb}.schedule-key,.session-stage{grid-template-columns:minmax(0,1fr) 4rem 4rem}}
   </style>
 </head>
 <body>
@@ -111,43 +135,57 @@
         <p class="lead"><em>An original T.Y.M.E. resource for reflection, connection and everyday recovery.</em></p>
         <p>Recovery conversations do not need perfect answers. Sometimes, one thoughtful question is enough to open a conversation that matters.</p>
         <p>These twelve questions are intended for personal reflection, voluntary peer-support conversations and recovery reading groups. Choose the questions that feel appropriate for the moment. There is no requirement to answer every question or share anything personal.</p>
+        <div class="download-panel" aria-label="Printable guide">
+          <a class="download-button" href="TYME_Recovery_Group_Discussion_Guide.pdf" download>Download PDF guide <span class="download-arrow" aria-hidden="true">↓</span></a>
+          <span class="download-detail">2-page printable handout · PDF · 8 KB</span>
+        </div>
       </div>
       <section aria-labelledby="questions-title">
         <h2 id="questions-title">Twelve questions for meaningful reflection</h2>
-        <h3>Beginning where you are</h3>
+        <div class="question-set">
+<h3>Beginning where you are</h3>
         <ol start="1">
           <li>What is one part of your life that deserves a little more attention today?</li>
           <li>What small choice would make today feel more aligned with the person you want to become?</li>
           <li>What can you acknowledge about your present circumstances without judging yourself?</li>
         </ol>
-        <h3>Building awareness and connection</h3>
+        </div>
+        <div class="question-set">
+<h3>Building awareness and connection</h3>
         <ol start="4">
           <li>How do you recognize when you need support rather than more time alone?</li>
           <li>What does listening without trying to fix another person's situation look like to you?</li>
           <li>What is one way you could respect your own needs while remaining considerate of others?</li>
         </ol>
-        <h3>Moving forward with intention</h3>
+        </div>
+        <div class="question-set">
+<h3>Moving forward with intention</h3>
         <ol start="7">
           <li>What everyday action could help rebuild trust in yourself?</li>
           <li>How has your understanding of progress changed over time?</li>
           <li>What is something within your influence that deserves your energy today?</li>
         </ol>
-        <h3>Finding meaning in everyday life</h3>
+        </div>
+        <div class="question-set">
+<h3>Finding meaning in everyday life</h3>
         <ol start="10">
           <li>What ordinary moment has reminded you that life is worth participating in?</li>
           <li>What quality would you like to bring into your next conversation?</li>
           <li>What is one realistic commitment you can make to yourself before the day ends?</li>
         </ol>
+        </div>
       </section>
       <section class="format" aria-labelledby="format-title">
-        <h2 id="format-title">A simple ten-minute group reflection</h2>
-        <ul>
-          <li><strong>One minute:</strong> Introduce the conversation and remind everyone that participation is voluntary.</li>
-          <li><strong>Three minutes:</strong> Read one of the seven free T.Y.M.E. daily reflections together or silently.</li>
-          <li><strong>Five minutes:</strong> Choose one discussion question. Invite participants to share, listen or pass.</li>
-          <li><strong>One minute:</strong> Close by inviting each person to consider one meaningful action they might take today.</li>
-        </ul>
-        <p>Adapt the time and questions to your group's needs.</p>
+        <h2 id="format-title">A flexible 30–60 minute group reflection</h2>
+        <p>Choose a 30-minute or 60-minute session based on the size of your group and the time available for sharing.</p>
+        <div class="schedule-key" aria-hidden="true"><span>Session stage</span><span>30 min</span><span>60 min</span></div>
+        <ol class="session-plan">
+          <li><div class="session-stage"><strong>Welcome</strong><span class="session-duration"><span class="duration-label">30-minute session: </span>5 min</span><span class="session-duration"><span class="duration-label">60-minute session: </span>5 min</span></div><p>Introduce the conversation and remind everyone that participation is voluntary.</p></li>
+          <li><div class="session-stage"><strong>Read a reflection</strong><span class="session-duration"><span class="duration-label">30-minute session: </span>5 min</span><span class="session-duration"><span class="duration-label">60-minute session: </span>10 min</span></div><p>Read one of the seven free T.Y.M.E. daily reflections together or silently.</p></li>
+          <li><div class="session-stage"><strong>Group discussion</strong><span class="session-duration"><span class="duration-label">30-minute session: </span>15 min</span><span class="session-duration"><span class="duration-label">60-minute session: </span>35 min</span></div><p>Choose one or two discussion questions. Invite participants to share, listen or pass.</p></li>
+          <li><div class="session-stage"><strong>Closing reflection</strong><span class="session-duration"><span class="duration-label">30-minute session: </span>5 min</span><span class="session-duration"><span class="duration-label">60-minute session: </span>10 min</span></div><p>Close by inviting each person to consider one meaningful action they might take today.</p></li>
+        </ol>
+        <p>Adapt the time and questions to your group's needs. For larger groups, allow more time for sharing or choose fewer questions. If the conversation needs longer, extend the session when appropriate rather than rushing participants.</p>
       </section>
       <section aria-labelledby="participation-title">
         <h2 id="participation-title">Make room for everyone</h2>
