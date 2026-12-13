@@ -728,7 +728,7 @@ try {
   // E02: approved guide, exact copy, real local navigation and privacy flags.
   // Dedicated isolated context: deny every nonlocal request, including Google tags.
   const guideContext=await browser.newContext({viewport:{width:390,height:900},reducedMotion:'reduce'});
-  await guideContext.route('**/*',r=>r.request().url().startsWith(BASE)?r.continue_():r.abort());
+  await guideContext.route('**/*',r=>r.request().url().startsWith(BASE)?r.continue():r.abort());
   const guide=await guideContext.newPage();
   const guideErrors=[];
   guide.on('pageerror',e=>guideErrors.push(String(e.message)));
