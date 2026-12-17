@@ -102,32 +102,11 @@
       showReadingDay(selectedReadingDay+1,{reposition:true,focusHeading:true});
       trackReaderEvent('tyme_reader_next');
     });
-    const readerExploreBook=document.querySelector('#reader-finish a[href="#journey"]');
+    const readerExploreBook=document.querySelector('#reader-finish a[href="#editions"]');
     if(readerExploreBook){
       readerExploreBook.addEventListener('click',()=>trackReaderEvent('tyme_reader_explore_book'));
     }
 
-    const chapters=[["January","The Courage to Begin"],["February","Trusting What We Cannot Control"],["March","The Choice to Let Go"],["April","Looking Without Looking Away"],["May","The Courage to Be Known"],["June","Making Room for Change"],["July","Strength With Open Hands"],["August","The Lives Our Choices Touch"],["September","Repair, One Choice at a Time"],["October","The Practice of Returning"],["November","Listening Beyond the Noise"],["December","A Life Given Back"]];
-    const chapterSummaries=["Begin with honesty about where you are, and the possibility of a different next step.","Consider what it means to seek support without needing to control every outcome.","Explore how letting go can become an act of courage rather than defeat.","Make room for a clearer look at yourself, with compassion alongside responsibility.","Reflect on the freedom that can come from being known and telling the truth.","Notice what you are ready to change, and what patience might make possible.","Approach growth with humility, asking for help when strength alone is not enough.","Consider how your choices affect others, and how connection can guide repair.","Take responsibility where you can, one meaningful choice at a time.","Practice returning to awareness when life becomes difficult or distracting.","Listen for the quieter wisdom beyond fear, urgency, and familiar noise.","Reflect on what it means to carry recovery into service, connection, and daily life."];
-    const steps=["One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve"];
-    const monthButtons=Array.from(document.querySelectorAll('.month-pick'));
-    let currentMonth=0;
-    function showMonth(index,focusButton=false){
-      currentMonth=(index+12)%12;
-      monthButtons.forEach((button,i)=>{const selected=i===currentMonth;button.classList.toggle('active',selected);button.setAttribute('aria-pressed',String(selected));});
-      document.getElementById('monthHeading').textContent=chapters[currentMonth][0];
-      document.getElementById('monthStep').textContent='Step '+steps[currentMonth]+' of Twelve';
-      document.getElementById('monthDescription').textContent=chapters[currentMonth][1];
-      document.getElementById('monthSummary').textContent=chapterSummaries[currentMonth];
-      const monthIndex=document.getElementById('monthIndex');
-      const currentNumber=String(currentMonth+1).padStart(2,'0');
-      monthIndex.innerHTML=currentNumber+' <span aria-hidden="true">/</span> 12';
-      monthIndex.setAttribute('aria-label','Month '+(currentMonth+1)+' of 12');
-      if(focusButton) monthButtons[currentMonth].focus();
-    }
-    monthButtons.forEach((button,i)=>{button.addEventListener('click',()=>showMonth(i));button.addEventListener('keydown',event=>{if(event.key==='ArrowRight'||event.key==='ArrowDown'){event.preventDefault();showMonth(i+1,true);}else if(event.key==='ArrowLeft'||event.key==='ArrowUp'){event.preventDefault();showMonth(i-1,true);}else if(event.key==='Home'){event.preventDefault();showMonth(0,true);}else if(event.key==='End'){event.preventDefault();showMonth(11,true);}});});
-    document.getElementById('monthPrev').addEventListener('click',()=>showMonth(currentMonth-1));
-    document.getElementById('monthNext').addEventListener('click',()=>showMonth(currentMonth+1));
     const menu=document.getElementById('menuButton'),nav=document.getElementById('navLinks');
     function setMenu(open){
       nav.classList.toggle('open',open);

@@ -129,8 +129,7 @@ try {
   await page.locator('[data-reader-select="4"]').focus();
   await page.keyboard.press('Home');
   check('Live keyboard Home selects first reflection',await page.locator('#reader-page').textContent()==='1 / 7');
-  await page.locator('.month-pick').last().click();
-  check('Live December chapter navigation',await page.locator('#monthHeading').textContent()==='December');
+  check('Live chapter explorer absent; legacy links retained inside editions',await page.locator('.journey-browser,.month-pick,.month-panel').count()===0&&await page.locator('#editions #journey,#editions #book').count()===2);
   const formats=await page.locator('#editions .book-purchase-actions a').evaluateAll(els=>els.map(a=>a.href));
   check('Live three direct Amazon format destinations',JSON.stringify(formats)===JSON.stringify(['https://www.amazon.com/dp/B0HQY8BFKL','https://www.amazon.com/dp/B0HT9XLVWG','https://www.amazon.com/dp/B0HQV7DYGN']));
   const mail=await page.locator('a[href^="mailto:"]').evaluateAll(els=>els.map(a=>a.getAttribute('href')));
@@ -140,8 +139,8 @@ try {
   check('Live exact seven resource URLs',JSON.stringify(await page.locator('#resources .resource a').evaluateAll(els=>els.map(a=>a.getAttribute('href'))))===JSON.stringify(['https://findtreatment.gov/','https://support.smartrecovery.org/find-a-smart-meeting','https://988lifeline.org/','https://dignityandpowernow.org/programs','https://antirecidivism.org/our-programs/supportive-services/','https://rescuealifefoundation.org/jsrap-rental-assistance-program/','https://www.dor.ca.gov/Home/EmploymentServices']));
   check('Live general contact subject and service safeguards',await page.locator('#contact a').getAttribute('href')==='mailto:tymeprojectorg@gmail.com?subject=T.Y.M.E.%20inquiry'&&await page.locator('#contact .elegance-contact-notice').textContent()==='Please do not include private medical or recovery details in email. T.Y.M.E. does not currently offer housing, treatment, clinical or emergency services.');
   check('Live contact links use approved mailbox',mail.length===2&&['inquiry','review%20removal'].every(s=>mail.includes('mailto:tymeprojectorg@gmail.com?subject=T.Y.M.E.%20'+s)));
-  check('Live hero free sample, full book and institutional anchors',await page.locator('#home .outreach-primary').getAttribute('href')==='#development' && await page.locator('#home .outreach-secondary').getAttribute('href')==='#journey' && await page.locator('#navLinks .groups-nav').getAttribute('href')==='/resources/recovery-group-discussion-questions/#institutions');
-  check('Live approved editorial introduction',await page.locator('#book .editorial-book-intro').textContent()==='Explore twelve chapter themes, each inspired by a Step of recovery.');
+  check('Live hero free sample, full book and institutional anchors',await page.locator('#home .outreach-primary').getAttribute('href')==='#development' && await page.locator('#home .outreach-secondary').getAttribute('href')==='#editions' && await page.locator('#navLinks .groups-nav').getAttribute('href')==='/resources/recovery-group-discussion-questions/#institutions');
+  check('Live book edition CTA links directly to the purchase section',await page.locator('#reader-finish a[href="#editions"]').count()===1);
   check('Live opening copy',await page.locator('.inscription .awakening-tagline').textContent()==='Your past does not define your future.'&&await page.locator('#home .outreach-description').textContent()==='Daily reflections for recovery, personal growth and the challenges of everyday life. Wherever you are in your journey, meaningful change can begin today.');
   check('Live purchase labels retain accessible Amazon names',await page.locator('#editions .book-purchase-actions a').evaluateAll(els=>els.length===3&&els.every(a=>a.getAttribute('aria-label')===a.textContent.trim().replace(' ↗','')+' on Amazon (opens in a new tab)')));
   check('Live duplicate book section absent; legacy anchor retained',await page.locator('.mission-first-book').count()===0&&await page.locator('#book').count()===1);

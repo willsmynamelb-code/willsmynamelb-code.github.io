@@ -85,7 +85,7 @@ try {
       ['.mast [data-review-entry]:visible','#reader-voice','#reader-voice-title'],
       ['.choices .read','#development','#reader-title'],
       ['.mast .buy','#editions','#ed-title'],
-      ['#navLinks a[href="#journey"]','#journey','#book-title'],
+      ['.choices .explore','#editions','#ed-title'],
       ['#navLinks a[href="#vision"]','#vision','#vision-title'],
       ['#navLinks a[href="#mission"]','#mission','#about'],
       ['#navLinks a[href="#reader-voice"]','#reader-voice','#reader-voice-title']
@@ -143,22 +143,12 @@ try {
   await page.keyboard.press('Home');
   await verify('Keyboard Home selects Jan 1',async()=>await page.locator('#reader-page').textContent()==='1 / 7');
 
-  await verify('Twelve original month controls retained',async()=>await page.locator('.month-pick').count()===12);
-  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
-  for(let i=0;i<12;i++) {
-    await page.locator('.month-pick').nth(i).click();
-    await verify(months[i]+' selection updates correct month panel',async()=>{
-      return await page.locator('#monthHeading').textContent()===months[i]
-        && await page.locator('.month-pick').nth(i).getAttribute('aria-pressed')==='true';
-    });
+  await verify('Chapter explorer is absent and older book links lead to editions',async()=>await page.locator('.journey-browser,.month-pick,.month-panel').count()===0 && await page.locator('#editions #book,#editions #journey').count()===2);
+  for(const hash of ['#book','#journey','#book-title']){
+    await page.goto(BASE+hash,{waitUntil:'domcontentloaded'});
+    checks('Legacy book bookmark '+hash,await page.locator('#ed-title').evaluate(e=>e.getBoundingClientRect().top>=0&&e.getBoundingClientRect().top<innerHeight));
   }
-  await page.locator('#monthNext').click();
-  await verify('December Next wraps to January',async()=>await page.locator('#monthHeading').textContent()==='January');
-  await page.locator('#monthPrev').click();
-  await verify('January Previous wraps to December',async()=>await page.locator('#monthHeading').textContent()==='December');
-  await page.locator('.month-pick').nth(5).focus();
-  await page.keyboard.press('Home');
-  await verify('Keyboard Home returns to January month',async()=>await page.locator('#monthHeading').textContent()==='January');
+  await page.goto(BASE,{waitUntil:'domcontentloaded'});
 
   const anchors=await page.locator('a[href^="#"]').evaluateAll(els=>els.map(el=>({href:el.getAttribute('href'),exists:!!document.getElementById(el.getAttribute('href').slice(1))})));
   checks('Every internal anchor points to an existing element',anchors.every(x=>x.exists),JSON.stringify(anchors.filter(x=>!x.exists)));
@@ -233,19 +223,18 @@ try {
   await page.locator('[data-reader-select="4"]').click();
   await page.locator('#readerDay4').scrollIntoViewIfNeeded();
   await page.screenshot({path:'qa-results/interactive-day4-390.png',animations:'disabled'});
-  await page.locator('.month-pick[data-month="8"]').click();
-  await page.locator('#monthPanel').scrollIntoViewIfNeeded();
-  await page.screenshot({path:'qa-results/interactive-month9-390.png',animations:'disabled'});
+  await page.locator('#editions').scrollIntoViewIfNeeded();
+  await page.screenshot({path:'qa-results/interactive-editions-390.png',animations:'disabled'});
   for(const width of [320,390,768,1440]){
     await page.setViewportSize({width,height:900});
     await page.goto(BASE,{waitUntil:'domcontentloaded'});
 
     await page.evaluate(async()=>{document.documentElement.style.fontSize='32px';await document.fonts.ready});
-    const overflow=await page.evaluate(()=>[...document.querySelectorAll('h1,h2,h3,.reader-entry:not([hidden]) p,.month-nav,.month-pick,.book-purchase-actions a,.vision-copy,.elegance-founder-grid,.resource,.lede,.reader-arrow,.outreach-org-actions a')].filter(x=>x.offsetWidth>0&&(x.getBoundingClientRect().left< -1||x.getBoundingClientRect().right>innerWidth+1||x.scrollWidth>x.clientWidth+2)).map(x=>x.id||x.className||x.tagName));
+    const overflow=await page.evaluate(()=>[...document.querySelectorAll('h1,h2,h3,.reader-entry:not([hidden]) p,.book-purchase-actions a,.vision-copy,.elegance-founder-grid,.resource,.lede,.reader-arrow,.outreach-org-actions a')].filter(x=>x.offsetWidth>0&&(x.getBoundingClientRect().left< -1||x.getBoundingClientRect().right>innerWidth+1||x.scrollWidth>x.clientWidth+2)).map(x=>x.id||x.className||x.tagName));
     checks('200% text, headings, literary copy and controls fit '+width,!overflow.length&&await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),JSON.stringify(overflow));
-    const monthButtonsFit=await page.locator('.month-actions .month-nav').evaluateAll(els=>
+    const editionButtonsFit=await page.locator('.book-purchase-actions a').evaluateAll(els=>
       els.every(el=>el.scrollWidth<=el.clientWidth+2));
-    checks('Month navigation labels fit buttons at 200% text size, '+width+'px',monthButtonsFit);
+    checks('Book edition labels fit buttons at 200% text size, '+width+'px',editionButtonsFit);
     if(width===320 || width===390) await page.screenshot({path:'qa-results/text-scale-200-percent-'+width+'.png',
       fullPage:false,animations:'disabled'});
   }
@@ -376,7 +365,7 @@ try {
       const retail=document.getElementById('retail-discovery'),voice=document.getElementById('reader-voice');
       const a=[...document.querySelectorAll('a[data-discovery-event]')],rect=x=>x.getBoundingClientRect();
       const fit=x=>x.clientWidth>0&&x.scrollWidth<=x.clientWidth+3;
-      const purchase=document.querySelector('.book-purchase-row'),portal=document.querySelector('.journey-browser'),actions=document.querySelector('#connect .elegance-community-actions');
+      const purchase=document.querySelector('.book-purchase-row'),portal=document.querySelector('#development'),actions=document.querySelector('#connect .elegance-community-actions');
       return {width:innerWidth,count:a.length,reflow:document.documentElement.scrollWidth<=innerWidth+1,targets:a.every(x=>rect(x).width>=44&&rect(x).height>=44&&rect(x).left>=-1&&rect(x).right<=innerWidth+1),fit:[...a,...retail.querySelectorAll('h3,p'),...voice.querySelectorAll(':scope > h3,:scope > p')].every(fit),order:rect(purchase.querySelector(".book-purchase-actions")).bottom<=rect(retail).top+1&&rect(portal).bottom<=rect(purchase).top+1&&rect(actions).bottom<=rect(voice).top,twoRetailersSameRow:Math.abs(rect(a[0]).top-rect(a[1]).top)<=1,reviewActionCount:voice.querySelectorAll('[data-discovery-actions] a').length};
     });
     checks('Concept B actual three-link visual hierarchy, targets and reflow at '+width+'px',visual.count===3&&visual.reflow&&visual.targets&&visual.fit&&visual.order&&visual.twoRetailersSameRow&&visual.reviewActionCount===1,JSON.stringify(visual));
@@ -384,7 +373,7 @@ try {
       // Section crops exclude fixed navigation overlays only; real full-page capture is also retained.
       await discoveryPage.screenshot({path:'qa-results/discovery-actual-full-'+width+'.png',fullPage:true,animations:'disabled'});
       const style='.mast,.skip-link{visibility:hidden!important}';
-      await discoveryPage.locator('#editions').screenshot({path:'qa-results/discovery-actual-journey-'+width+'.png',animations:'disabled',style});
+      await discoveryPage.locator('#editions').screenshot({path:'qa-results/discovery-actual-editions-'+width+'.png',animations:'disabled',style});
       await discoveryPage.locator('#connect').screenshot({path:'qa-results/discovery-actual-community-'+width+'.png',animations:'disabled',style});
     }
   }
@@ -441,7 +430,7 @@ try {
         touch:links.every(within),fit:links.every(fits)&&[...document.querySelectorAll('#reader-voice > h3,#reader-voice > p,#retail-discovery h3,#retail-discovery p')].every(fits),
         reflow:document.documentElement.scrollWidth<=innerWidth+1,
         order:(()=>{
-          const purchase=document.querySelector('.book-purchase-row'),retail=document.getElementById('retail-discovery'),portal=document.querySelector('.journey-browser'),community=document.querySelector('#connect .elegance-community-actions'),voice=document.getElementById('reader-voice');
+          const purchase=document.querySelector('.book-purchase-row'),retail=document.getElementById('retail-discovery'),portal=document.querySelector('#development'),community=document.querySelector('#connect .elegance-community-actions'),voice=document.getElementById('reader-voice');
           return purchase.contains(retail)&&follows(portal,purchase)&&follows(community,voice)
             &&purchase.querySelector('.book-purchase-actions').getBoundingClientRect().bottom<=retail.getBoundingClientRect().top+1
             &&portal.getBoundingClientRect().bottom<=purchase.getBoundingClientRect().top+1
@@ -453,7 +442,7 @@ try {
     checks('Concept B all five fixture links are separated, safe and in approved order at '+width+'px',metrics.count===5&&metrics.safe&&metrics.order&&metrics.reviewLinks===2&&metrics.retailLinks===3&&metrics.footer,JSON.stringify(metrics));
     checks('Concept B fixture layout reflow, text containment and >=44px targets at '+width+'px',metrics.touch&&metrics.fit&&metrics.reflow,JSON.stringify(metrics));
     if(width===390||width===1440){
-      await discoveryPage.locator('#editions').screenshot({path:'qa-results/discovery-fixture-journey-'+width+'.png',animations:'disabled'});
+      await discoveryPage.locator('#editions').screenshot({path:'qa-results/discovery-fixture-editions-'+width+'.png',animations:'disabled'});
       await discoveryPage.locator('#connect').screenshot({path:'qa-results/discovery-fixture-community-'+width+'.png',animations:'disabled'});
     }
     const focus=await discoveryPage.evaluate(()=>{
