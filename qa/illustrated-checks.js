@@ -15,6 +15,12 @@ function illustratedChecks(d){
  test.brand=$('.inscription p').textContent==='Your past does not define your future.'&&$('.outreach-description').textContent==='Daily reflections for recovery, personal growth and the challenges of everyday life. Wherever you are in your journey, meaningful change can begin today.';
  test.vision=$('.vision-copy').textContent.includes('passing a flashlight')&&$('.vision-copy').scrollHeight<=$('.vision-copy').clientHeight+1&&style($('.vision-copy')).color!==style(d.body).backgroundColor&&fit($('.vision-copy'));
  test.targets=show('.mast .buy,.reader-arrow,.month-pick,.month-nav,.book-purchase-actions a,#reader-review-shortcut,.outreach-org-actions a,.group-guide-link a,.resource a,.elegance-founder-actions a,.reading-return a').every(target);
+ const topReviews=show('.mast [data-review-entry]');
+ test.reviewAccess=topReviews.length===1&&target(topReviews[0])&&topReviews[0].hash==='#reader-voice';
+ test.mobilePreview=width>740||(
+   show('.more-copy').length===4&&show('.more-copy').every(target)&&
+   show('.reader-entry .epigraph').length===1&&!show('.reader-entry .body,.vision-flashlight,.resource-grid--reentry').length&&
+   show('.resource-grid:not(.resource-grid--reentry) .resource a').length===3);
  test.days=all('[data-reader-select]').length===7&&all('[data-reader-select]').every(x=>r(x).height>=44&&r(x).width>=32&&fit(x))&&all('.reader-entry:not([hidden])').length===1;
  test.months=all('.month-pick').length===12&&all('.month-pick.active').length===1&&fit($('.journey-browser'));
  test.purchase=order('#book','.journey-browser','#editions','.book-purchase-actions','#retail-discovery')&&all('#editions .book-purchase-actions a').length===3&&$('.mast .buy').hash==='#editions';

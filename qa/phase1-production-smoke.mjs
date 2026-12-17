@@ -104,6 +104,13 @@ try {
   check('Live mobile navigation',await page.locator('#menuButton').getAttribute('aria-expanded')==='true');
   await page.keyboard.press('Escape');
   check('Live mobile Escape closes menu',await page.locator('#menuButton').getAttribute('aria-expanded')==='false');
+  await page.locator('.mast-reviews').click();
+  check('Live one-tap reviews below header',await page.evaluate(()=>{
+    const top=document.querySelector('#reader-voice-title').getBoundingClientRect().top;
+    return location.hash==='#reader-voice'&&top>=document.querySelector('.mast').getBoundingClientRect().bottom-1&&top<innerHeight;
+  }));
+  await page.locator('.choices .read').click();
+  check('Live Read link opens the full first reflection',await page.locator('#readerDay1 .body').isVisible());
   for(let day=1;day<=7;day++){
     await page.locator('[data-reader-select="'+day+'"]').click();
     check('Live Jan '+day+' complete V38 wording',await reflectionFingerprint(page,day)===v38Fingerprints[day-1]);

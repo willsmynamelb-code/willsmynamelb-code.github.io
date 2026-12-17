@@ -49,6 +49,7 @@
       readerViewObserver.observe(readerToolbar);
     }
     function showReadingDay(day, options={}) {
+      openReading();
       selectedReadingDay=Math.max(1,Math.min(7,day));
       readingEntries.forEach(entry=>{entry.hidden=Number(entry.dataset.readerDay)!==selectedReadingDay;});
       readingButtons.forEach(button=>{
@@ -154,6 +155,64 @@
     enlarge.addEventListener('click',()=>{
       enlarge.setAttribute('aria-pressed',String(readerArticle.classList.toggle('large-print')));
     });
+    // A short browsing path on phones. All writing remains in the HTML.
+    // The reading links, day controls and direct section URLs bypass previews.
+    const phone=matchMedia('screen and (max-width: 740px)');
+    function disclosure(selector,anchor,label,closeLabel,links){
+      const panel=document.querySelector(selector);
+      const button=document.createElement('button');
+      button.type='button';
+      button.className='more-copy';
+      if(!panel.id)panel.id='more-'+anchor;
+      button.setAttribute('aria-controls',panel.id);
+      const after=Boolean(closeLabel);
+      if(after)panel.after(button);
+      else panel.before(button);
+      let expanded=false;
+      function render(){
+        const folded=phone.matches&&!expanded;
+        panel.classList.toggle('preview-only',folded);
+        button.hidden=!phone.matches;
+        button.setAttribute('aria-expanded',String(!folded));
+        button.textContent=expanded&&after?closeLabel:label;
+      }
+      function open(){
+        expanded=true;
+        render();
+      }
+      function follow(){
+        if(links.includes(location.hash))open();
+      }
+      button.addEventListener('click',()=>{
+        expanded=!expanded;
+        render();
+        if(!after)return;
+        // The button moves with the end of the passage. Keep the reader in place.
+        const next=expanded?panel.querySelector('.reader-entry:not([hidden]) .body, :scope > p:nth-child(2)'):button;
+        next.tabIndex=expanded?-1:0;
+        next.focus({preventScroll:true});
+        next.scrollIntoView({block:expanded?'start':'center'});
+      });
+      phone.addEventListener?.('change',()=>{
+        if(panel.contains(document.activeElement))expanded=true;
+        render();
+      });
+      window.addEventListener('hashchange',follow);
+      document.addEventListener('click',e=>{
+        const link=e.target.closest('a[href^="#"]');
+        if(link&&links.includes(link.hash))open();
+      });
+      render();
+      follow();
+      return open;
+    }
+    const openReading=disclosure('#reader-article','reading','Read the full reflection','Close reflection',
+      ['#development','#reading-days','#reader-article',...readingEntries.map(entry=>'#'+entry.id)]);
+    enlarge.addEventListener('click',openReading);
+    disclosure('.vision-copy','vision-story','Read the full Vision','Show less of the Vision',['#vision','#vision-intro','#more-vision-story']);
+    disclosure('.elegance-purpose','purpose','The purpose behind T.Y.M.E.',null,['#more-purpose']);
+    disclosure('.resource-grid--reentry','reentry','Explore reentry, housing & employment',null,['#resources','#more-reentry']);
+
     const chapterObserver='IntersectionObserver' in window && new IntersectionObserver(changes=>{
       for(const change of changes)if(change.isIntersecting){
         for(const link of nav.querySelectorAll('a')){
