@@ -72,7 +72,17 @@ try {
       return document.querySelectorAll('title').length===1&&document.querySelector('[name="google-site-verification"]')?.content==='Q0JXhoE1F8M22vj-tkuUU8DXQn4P7_MRL0kgPdAnFzM'&&data.some(n=>n['@type']==='Book'&&n.workExample?.length===3)&&document.querySelector('link[rel=canonical]').href==='https://tymetobegin.com/';
     }));
     if([320,390,768,1440].includes(width))await page.screenshot({path:'qa-results/illustrated-'+width+'.png',fullPage:true,animations:'disabled'});
+    if(width<=740){
+      for(const [id,content] of [['reader-article','#readerDay1 .body'],['more-vision-story','.vision-flashlight'],['more-purpose','.elegance-purpose'],['more-reentry','.resource-grid--reentry a:first-of-type']]){
+        const toggle=page.locator('.more-copy[aria-controls="'+id+'"]'),copy=page.locator(content).first();
+        await toggle.click();
+        checks(width+'px opens '+id,await copy.isVisible()&&await toggle.getAttribute('aria-expanded')==='true');
+        await toggle.click();
+        checks(width+'px closes '+id,!await copy.isVisible()&&await toggle.getAttribute('aria-expanded')==='false');
+      }
+    }
     for(const [link,destination,heading] of [
+      ['.mast [data-review-entry]:visible','#reader-voice','#reader-voice-title'],
       ['.choices .read','#development','#reader-title'],
       ['.mast .buy','#editions','#ed-title'],
       ['#navLinks a[href="#journey"]','#journey','#book-title'],
@@ -89,6 +99,8 @@ try {
         const box=x.getBoundingClientRect();
         return box.top>=document.querySelector('.mast').getBoundingClientRect().bottom-1&&box.top<innerHeight&&box.height>0
       }));
+      if(destination==='#development')checks('Direct reading opens text '+width,await page.locator('#readerDay1 .body').isVisible());
+      if(destination==='#vision')checks('Direct Vision opens text '+width,await page.locator('.vision-flashlight').isVisible());
       if(destination==='#editions')checks('All formats in view '+width,await page.locator('.book-purchase-actions a').evaluateAll(links=>links.length===3&&links.every(x=>x.getBoundingClientRect().bottom<=innerHeight)));
     }
     if(width<=900){
