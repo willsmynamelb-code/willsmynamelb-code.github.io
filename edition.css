@@ -475,8 +475,7 @@ body{container:page / inline-size}
 #titles{display:none}
 .reading-return{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:1rem auto 0;max-width:42rem;gap:.3rem 1rem;padding-top:.4rem;border-top:1px solid var(--hair)}
 .reading-return a,.short-format a{display:inline-flex;align-items:center;min-height:44px;font:500 .94rem/1.4 var(--sans);color:var(--russet)}
-.reader-tools,.reader-toolbar-title,#reader-count,.group-guide-link span{font-size:.91rem}
-.group-guide-link span{display:block;font-weight:400;line-height:1.55}
+.reader-tools,.reader-toolbar-title,#reader-count{font-size:.91rem}
 .reader-entry h3,.reader-entry .epigraph,.reader-intro p,.vision-copy p,.guide p{text-wrap:pretty}
 .reader-entry h3{line-height:1.08}
 #reader-review-shortcut{display:inline-flex;align-items:center;min-height:44px}
@@ -609,28 +608,31 @@ body{container:page / inline-size}
 /* Allow room for the Garamond descenders at the end of the closing quotation. */
 .vision-statement{padding-bottom:.15em;margin-bottom:calc(2rem - .15em)}
 
-/* Keep the two primary destinations within reach when the menu is closed. */
-.mast-reviews{display:none;color:var(--russet);font-weight:600;align-items:center;justify-content:center;min-height:44px;min-width:44px}
+/* Keep the primary destinations within reach when the menu is closed. */
+.mast-groups,.mast-reviews{display:none;color:var(--russet);font-weight:600;align-items:center;justify-content:center;min-height:44px;min-width:44px}
 .mast .buy{gap:0}
 .mast .buy span{white-space:pre}
 @container page (max-width:68rem){
- .mast-reviews{display:flex;margin-left:auto;padding-inline:.45rem;font-size:.94rem}
- .mast-reviews:not([hidden])~.buy{margin-left:0}
+ .mast-groups,.mast-reviews{display:flex;padding-inline:.45rem;font-size:.94rem}
+ .mast-groups{margin-left:auto;color:var(--navy)}
+ .mast .buy{margin-left:0}
 }
 @container page (max-width:32rem){
  .mast nav{gap:1.5vw}
  .mast .logo .lockup small{display:none}
  .mast .logo .lockup>span{font-size:min(1.65rem,7.4cqw)}
  .mast .logo .seal{width:min(2.1rem,8cqw)}
- .mast-reviews{font-size:min(.9rem,4.5cqw);padding-inline:1cqw}
+ .mast-reviews,.mast-groups{font-size:min(.9rem,4.4cqw);padding-inline:.5cqw}
  .mast .buy{font-size:min(.86rem,4.35cqw);padding-inline:3cqw;min-width:44px}
  .mast .logo{min-height:44px;align-items:center}
 }
-@container page (max-width:27rem){
+@container page (max-width:32rem){
  .mast .buy span{display:none}
 }
-@container page (max-width:22rem){
+@container page (max-width:26rem){
  .mast .logo .seal{display:none}
+ .mast nav{gap:1.8vw}
+ .mast .buy{padding-inline:2.4cqw}
 }
 @media screen and (max-width:740px){
  .more-copy{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;min-height:50px;padding:.8rem 0;border-block:1px solid var(--hair);color:var(--russet);font:600 1rem/1.4 var(--sans);text-align:left}
@@ -665,4 +667,65 @@ body{container:page / inline-size}
  .resource h3{margin-bottom:.35rem}
  .resource p,.follow p,.outreach-institutions p,.elegance-contact p,.disclaimer,.footer p{line-height:1.5}
  .footer p{margin-top:.7rem}
+}
+
+/* Groups can enter the guide directly from the compact masthead. */
+.group-detail{white-space:pre}
+@container page (min-width:68.01rem) and (max-width:85rem){
+ .groups-nav .group-detail{display:none}
+}
+@container page (min-width:68.01rem){
+ #navLinks{gap:clamp(1rem,1.65vw,1.85rem)}
+}
+@container page (max-width:23rem){
+ .mast .logo .lockup>span{font-size:min(1.5rem,6.85cqw)}
+ .mast .buy{padding-inline:1.5cqw}
+}
+@container page (max-width:19rem){
+ .mast nav{gap:1vw}
+ .mast .logo .lockup>span{font-size:6.5cqw}
+}
+.footer-nav #institutions:target{color:var(--gold);text-decoration:underline}
+.guide header nav{gap:clamp(.9rem,2.5vw,2rem)}
+.guide header nav a{min-width:44px;justify-content:center}
+.guide:has(#institutions:target) header a[href="#institutions"],
+.guide header a:focus-visible{color:var(--russet);text-decoration:underline}
+.guide #institutions{padding:clamp(1.5rem,4vw,3.25rem) clamp(1rem,4vw,3.5rem);background:var(--vellum);border-block:1px solid var(--hair)}
+.group-copy .eyebrow{letter-spacing:.12em;text-wrap:balance}
+.group-copy h2{margin-bottom:.9rem}
+.group-copy h2 span{color:#87421e;font-style:italic}
+.group-guide-link,.workshop-plans{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.25rem 1.25rem;font:550 .95rem/1.5 var(--sans)}
+.group-guide-link a{gap:.35rem}
+.group-copy .editorial-institution-intro{line-height:1.55;max-width:56ch}
+.group-copy .group-use-example{max-width:34ch;text-wrap:balance;margin:1.25rem auto;font-size:clamp(1.4rem,2.35vw,1.8rem)}
+.workshop-plans{border-block:1px solid #c6bba7;padding-block:.35rem}
+.workshop-plans span{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--russet)}
+.workshop-plans a{display:inline-flex;align-items:center;min-height:44px}
+.group-copy .outreach-org-actions{gap:.7rem;margin:1.35rem 0 1rem}
+.group-copy .btn{max-width:100%;padding:.8rem 1rem;font-size:.92rem}
+.group-copy .outreach-secondary:hover{background:var(--navy);color:var(--ivory)}
+.group-copy .outreach-disclaimer{line-height:1.5}
+@media(max-width:740px){
+ .guide #institutions{margin-inline:-4vw;padding-inline:4vw}
+ .group-copy .eyebrow{font-size:.76rem;letter-spacing:.085em}
+ .group-copy h2{font-size:clamp(1.85rem,8.2vw,2.5rem)}
+ .group-guide-link{gap:0 .95rem;font-size:.9rem}
+ .workshop-plans{gap:0 1.25rem;padding:.85rem 0 .2rem}
+ .workshop-plans span{width:100%}
+ .group-copy .btn{padding:.65rem .85rem}
+}
+@container page (max-width:26rem){
+ .guide header nav{gap:3cqw}
+ .guide header nav a{font-size:min(.9rem,4.5cqw)}
+}
+@media print{.guide #institutions{display:none}}
+.guide .wordmark,.mast .logo{min-height:44px;align-items:center}
+@container page (min-width:22rem) and (max-width:32rem){
+ .mast nav{gap:2.85vw}
+}
+@container page (max-width:22rem){
+ .mast nav{gap:1.8vw}
+}
+@container page (max-width:20rem){
+ .mast nav{gap:1.45vw}
 }

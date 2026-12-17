@@ -7,14 +7,14 @@ function illustratedChecks(d){
  const show=s=>all(s).filter(a=>a.offsetWidth&&a.offsetHeight);
  const test={};
  test.reflow=d.documentElement.scrollWidth<=width+1&&all('h1,h2,.lede,.vision-copy,.reader-entry:not([hidden]) h3').filter(x=>x.offsetHeight).every(fit);
- test.order=order('#home','#development','#journey','#editions','#institutions','#vision-intro','#vision','#mission','#connect','#resources','#contact');
+ test.order=order('#home','#development','#journey','#editions','#vision-intro','#vision','#mission','#connect','#resources','#contact');
  test.cover=all('#home .hero-cover').length===1&&$('.hero-cover').naturalWidth>0&&$('.scenery img').naturalWidth>0&&fit($('.hero-cover'))&&$('.hero-cover').getAttribute('src')==='tyme-sober-companion-cover.webp';
  test.art=!!$('.scenery source[type="image/avif"]')&&$('.scenery img').alt===''&&$('#vision img').alt.length>15;
  test.type=['EB','Inter'].every(f=>[...d.fonts].some(a=>a.family===f&&a.status==='loaded'));
  test.hero=target($('.choices .read'))&&r($('.choices .read')).top+w.scrollY<Math.max(600,w.innerHeight)&&r($('.hero-cover')).top+w.scrollY>=r($('.mast')).height-1&&$('.choices .read').hash==='#development'&&$('.choices .explore').hash==='#journey';
  test.brand=$('.inscription p').textContent==='Your past does not define your future.'&&$('.outreach-description').textContent==='Daily reflections for recovery, personal growth and the challenges of everyday life. Wherever you are in your journey, meaningful change can begin today.';
  test.vision=$('.vision-copy').textContent.includes('passing a flashlight')&&$('.vision-copy').scrollHeight<=$('.vision-copy').clientHeight+1&&style($('.vision-copy')).color!==style(d.body).backgroundColor&&fit($('.vision-copy'));
- test.targets=show('.mast .buy,.reader-arrow,.month-pick,.month-nav,.book-purchase-actions a,#reader-review-shortcut,.outreach-org-actions a,.group-guide-link a,.resource a,.elegance-founder-actions a,.reading-return a').every(target);
+ test.targets=show('.mast .buy,.reader-arrow,.month-pick,.month-nav,.book-purchase-actions a,#reader-review-shortcut,.mast-groups,.groups-nav,.resource a,.elegance-founder-actions a,.reading-return a').every(target);
  const topReviews=show('.mast [data-review-entry]');
  test.reviewAccess=topReviews.length===1&&target(topReviews[0])&&topReviews[0].hash==='#reader-voice';
  test.mobilePreview=width>740||(
@@ -26,9 +26,12 @@ function illustratedChecks(d){
  test.purchase=order('#book','.journey-browser','#editions','.book-purchase-actions','#retail-discovery')&&all('#editions .book-purchase-actions a').length===3&&$('.mast .buy').hash==='#editions';
  test.links=all('a[href^="#"]').every(a=>d.getElementById(a.hash.slice(1)))&&all('a[target="_blank"]').every(a=>a.relList.contains('noopener')&&a.relList.contains('noreferrer'));
  test.mission=all('#resources .resource a').length===7&&all('#contact a').length===1&&all('#mission .elegance-founder-actions a').length===2&&$('#support').textContent.includes('Financial contributions are not being collected');
- test.groups=$('#institutions .eyebrow').textContent==='For Individuals, Groups & Organizations'&&$('.groups-nav').hash==='#institutions'&&$('#institutions .outreach-primary').hash==='#development'&&$('#institutions .outreach-secondary').textContent==='Contact Us About Group & Institutional Use'&&$('.reader-tools a').getAttribute('href')==='/resources/recovery-group-discussion-questions/';
- test.notices=all('#institutions .outreach-disclaimer').length===2&&$('#contact .elegance-contact-notice').textContent.includes('private medical or recovery details');
- test.mail=JSON.stringify(all('a[href^="mailto:"]').map(a=>a.getAttribute('href')).sort())===JSON.stringify(['inquiry','institutional%20inquiry','review%20removal'].map(s=>'mailto:tymeprojectorg@gmail.com?subject=T.Y.M.E.%20'+s));
+ const groupLink=show('.mast-groups,.groups-nav');
+ test.groups=groupLink.length===1&&target(groupLink[0])&&all('.mast-groups,.groups-nav,.footer-nav #institutions').every(a=>a.getAttribute('href')==='/resources/recovery-group-discussion-questions/#institutions')&&!$('main .outreach-institutions')&&$('.reader-tools a').getAttribute('href')==='/resources/recovery-group-discussion-questions/';
+ const mast=show('.mast a,.mast button').map(r).sort((a,b)=>a.left-b.left);
+ test.headerSpacing=mast.every((box,i)=>box.left>=-1&&box.right<=width+1&&(!i||mast[i-1].right<=box.left+1));
+ test.notices=$('#contact .elegance-contact-notice').textContent.includes('private medical or recovery details');
+ test.mail=JSON.stringify(all('a[href^="mailto:"]').map(a=>a.getAttribute('href')).sort())===JSON.stringify(['inquiry','review%20removal'].map(s=>'mailto:tymeprojectorg@gmail.com?subject=T.Y.M.E.%20'+s));
  const luminance=v=>v.match(/[0-9.]+/g).slice(0,3).reduce((sum,n,i)=>{const f=Number(n)/255;return sum+(f<=.04045?f/12.92:Math.pow((f+.055)/1.055,2.4))*[.2126,.7152,.0722][i]},0);
  test.contrast=show('.mast .buy,.choices .read,.reader-day-btn.active,.elegance-gold-action,.book-purchase-actions a').every(x=>{
   const l=luminance(style(x).color),b=luminance(style(x).backgroundColor);
