@@ -108,11 +108,11 @@ try{
  for(const width of [320,360,390,768,1024,1152,1280,1440]){
    await page.setViewportSize({width,height:900});await load('populated');await waitText(page,'nr-summary','5 reviews');
    const layout=async()=>page.evaluate(()=>{const root=document.getElementById('native-reviews'),visible=[...root.querySelectorAll('button,input,textarea,select,.nr-card,.nr-panel')].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');return{page:document.documentElement.scrollWidth<=innerWidth+2,root:root.scrollWidth<=root.clientWidth+2,fit:visible.every(el=>{const r=el.getBoundingClientRect();return r.left>=-2&&r.right<=innerWidth+2}),targets:visible.filter(el=>el.matches('button:not(:disabled)')).every(el=>el.getBoundingClientRect().height>=44)}});
-   const heroLink=page.locator('#home [data-review-entry]');
-   await verify('Hero review shortcut has visible 44px target and reaches review heading '+width+'px',async()=>{
+   const heroLink=page.locator('#editions [data-review-entry]');
+   await verify('Edition review shortcut has visible 44px target and reaches review heading '+width+'px',async()=>{
      const fits=await heroLink.evaluate(el=>{const r=el.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth+1});
      await heroLink.click();await page.waitForFunction(()=>location.hash==='#reader-voice');
-     return fits&&await page.locator('#reader-voice-title').evaluate(el=>el.getBoundingClientRect().top>=document.querySelector('.nav-wrap').getBoundingClientRect().bottom-1);
+     return fits&&await page.locator('#reader-voice-title').evaluate(el=>el.getBoundingClientRect().top>=document.querySelector('.mast').getBoundingClientRect().bottom-1);
    });
    await page.evaluate(()=>window.scrollTo(0,0));
    await verify('Navigation review link reaches section and preserves menu behavior '+width+'px',async()=>{
@@ -123,12 +123,12 @@ try{
      const audit=await new AxeBuilder({page}).include('#navLinks').withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
      const violations=audit.violations.map(v=>({id:v.id,impact:v.impact,targets:v.nodes.map(n=>n.target)}));
      record('Visible navigation Axe no serious/critical issues '+width+'px',!violations.some(v=>['serious','critical'].includes(v.impact)),JSON.stringify(violations));
-     if(width===1152)record('Intermediate-width menu preserves all original destinations',await page.locator('#navLinks a[href="#home"]').isVisible()&&await page.locator('#navLinks a[href="#connect"]').isVisible());
+     if(width===1152)record('Intermediate-width menu exposes homepage and group paths',await page.locator('.mast a[href="#home"]').isVisible()&&await page.locator('#navLinks a[href="#institutions"]').isVisible());
      await nav.click();return visible&&target&&await page.evaluate(()=>location.hash==='#reader-voice')&&(!mobile||await menu.getAttribute('aria-expanded')==='false');
    });
    const home=await layout();record('Default review layout fits '+width+'px',Object.values(home).every(Boolean),JSON.stringify(home));
    record('Populated actual review shortcut remains visible and has a 44px target at '+width+'px',await button(page,'reader-review-shortcut').evaluate(el=>{const r=el.getBoundingClientRect();return !el.hidden&&el.getAttribute('href')==='#reader-voice'&&r.width>=44&&r.height>=44&&r.left>=-1&&r.right<=innerWidth+1}));
-   if(width===390||width===1440)await button(page,'reader-voice').screenshot({path:'qa-results/native-review-populated-'+width+'.png',animations:'disabled',style:'.nav-wrap,.skip-link{visibility:hidden!important}'});
+   if(width===390||width===1440)await button(page,'reader-voice').screenshot({path:'qa-results/native-review-populated-'+width+'.png',animations:'disabled',style:'.mast,.skip-link{visibility:hidden!important}'});
    await button(page,'nr-write').click();await page.waitForFunction(()=>!!window.fixtureChallenge);
    const formLayout=await layout();record('Open review form fits '+width+'px',Object.values(formLayout).every(Boolean),JSON.stringify(formLayout));
    const starVisual=()=>page.evaluate(()=>{const labels=[...document.querySelectorAll('#nr-form .nr-rating label')],glyphs=labels.map(l=>l.querySelector('.nr-glyph')),boxes=labels.map(l=>l.getBoundingClientRect()),icons=glyphs.map(g=>g.getBoundingClientRect()),row=document.querySelector('#nr-form .nr-rating').getBoundingClientRect();return {count:labels.length,lit:labels.filter(l=>l.dataset.lit==='true').length,checked:labels.filter(l=>l.querySelector('input').checked).length,targets:boxes.every(b=>b.width>=44&&b.height>=44&&b.left>=row.left-1&&b.right<=row.right+1),graphic:icons.every((b,i)=>b.width>=30&&b.height>=30&&b.left>=boxes[i].left&&b.right<=boxes[i].right)&&glyphs.every(g=>getComputedStyle(g).backgroundImage.includes('data:image/svg+xml')),oneRow:boxes.every(b=>Math.abs(b.top-boxes[0].top)<1),different:getComputedStyle(glyphs[0]).backgroundImage!==getComputedStyle(glyphs[4]).backgroundImage,close:document.getElementById('nr-close-form').getBoundingClientRect().height>=44}});
@@ -139,7 +139,7 @@ try{
    if(width===390||width===1440)await page.locator('#nr-form .nr-rating').screenshot({path:'qa-results/rating-selected-'+width+'.png',animations:'disabled'});
    const fit=await widgetFit();record('Turnstile documented dimensions fit form '+width+'px',fit.fits&&fit.size===(fit.available<300?'compact':'flexible'),JSON.stringify(fit));
    await button(page,'nr-policy').locator('summary').click();const policyLayout=await layout();record('Expanded privacy policy fits '+width+'px',policyLayout.page&&policyLayout.root&&policyLayout.fit&&await button(page,'nr-policy').locator('summary').evaluate(el=>el.getBoundingClientRect().height>=44),JSON.stringify(policyLayout));await button(page,'nr-policy').locator('summary').click();
-   if(width===390||width===1440)await button(page,'reader-voice').screenshot({path:'qa-results/native-review-form-'+width+'.png',animations:'disabled',style:'.nav-wrap,.skip-link{visibility:hidden!important}'});
+   if(width===390||width===1440)await button(page,'reader-voice').screenshot({path:'qa-results/native-review-form-'+width+'.png',animations:'disabled',style:'.mast,.skip-link{visibility:hidden!important}'});
    await page.evaluate(()=>document.documentElement.style.fontSize='32px');const zoom=await layout();record('Review form 200% text reflow '+width+'px',zoom.page&&zoom.root&&zoom.fit,JSON.stringify(zoom));
    await page.waitForFunction(()=>{const b=document.getElementById('nr-challenge');return b.clientWidth>=300||b.querySelector('[data-fixture-widget=compact]')});const zoomFit=await widgetFit();record('Turnstile contained at 200% text '+width+'px',zoomFit.fits,JSON.stringify(zoomFit));const zoomStars=await starVisual();record('Graphic rating targets remain contained at 200% text '+width+'px',zoomStars.targets&&zoomStars.graphic&&zoomStars.lit===3&&zoomStars.checked===1,JSON.stringify(zoomStars));await page.evaluate(()=>document.documentElement.style.fontSize='');
    if(width===390){await page.emulateMedia({forcedColors:'active'});const fallback=await page.locator('#nr-form .nr-rating .nr-glyph').evaluateAll(g=>g.every(el=>parseFloat(getComputedStyle(el).fontSize)>0&&['★','☆'].includes(el.textContent)));record('Forced-colors retains real star glyphs',fallback);await page.emulateMedia({forcedColors:'none'});}
@@ -149,7 +149,7 @@ try{
    await button(page,'nr-close-form').click();
    await button(page,'nr-all').click();await waitText(page,'nr-page','Page 1 of 3');
    const browse=await layout();record('Review browser fits '+width+'px',Object.values(browse).every(Boolean)&&!(await button(page,'nr-cards').isVisible())&&await page.locator('#native-reviews .nr-card:visible').count()===2,JSON.stringify(browse));
-   if(width===390||width===1440)await button(page,'reader-voice').screenshot({path:'qa-results/native-review-browser-'+width+'.png',animations:'disabled',style:'.nav-wrap,.skip-link{visibility:hidden!important}'});
+   if(width===390||width===1440)await button(page,'reader-voice').screenshot({path:'qa-results/native-review-browser-'+width+'.png',animations:'disabled',style:'.mast,.skip-link{visibility:hidden!important}'});
    report.viewports.push({width,home,formLayout,zoom,browse});
  }
  await page.setViewportSize({width:1440,height:900});await load('populated');await button(page,'nr-write').click();await page.waitForFunction(()=>window.fixtureChallenge?.size==='flexible');

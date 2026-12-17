@@ -24,6 +24,16 @@ const reflectionFingerprint = async (page, day) => {
 
 const BASE = 'https://tymetobegin.com/';
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+// Never request a live listing or a third-party tag during an automated check.
+async function isolateRemote(ctx) {
+  await ctx.route('**/*',route=>{
+    const u=new URL(route.request().url());
+    if(u.origin===new URL(BASE).origin)return route.continue();
+    if(u.origin==='https://tyme-reader-reviews.willsmynamelb.workers.dev'&&u.pathname==='/reviews'&&route.request().method()==='GET')
+      return route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({total:0,average:null,page:1,pageSize:2,pages:1,reviews:[]})});
+    return route.abort();
+  });
+}
 const report = { scope:'Actual GitHub Pages domain, separate from repository and local lab', base:BASE, checks:[], visual:[], axe:[], failures:[] };
 function check(name, passed, details='') {
   const obj={name,passed:!!passed,details};
@@ -31,7 +41,7 @@ function check(name, passed, details='') {
   console.log((passed?'PASS ':'FAIL ')+name+(details?' :: '+details:''));
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const files = ['index.html','phase1-illuminated.css','illuminated-path-hero.svg','tyme-sober-companion-cover.webp','fonts/libre-baskerville-regular.woff2','fonts/inter-latin-variable.woff2','analytics-off.html'];
+const files = ["index.html", "edition.css", "reader.js", "reader-reviews.css", "reader-reviews.js", "tyme-sober-companion-cover.webp", "fonts/inter-latin-variable.woff2", "analytics-off.html", "robots.txt", "sitemap.xml", "resources/recovery-group-discussion-questions/index.html", "resources/recovery-group-discussion-questions/TYME_Recovery_Group_Discussion_Guide.pdf", "plates/cover-small.webp", "plates/dawn-small.avif", "plates/dawn-small.webp", "plates/dawn.avif", "plates/dawn.webp", "plates/evening.avif", "plates/evening.webp", "plates/garamond-italic.woff2", "plates/garamond-normal.woff2", "plates/mark.svg"];
 await mkdir('qa-results/postrelease',{recursive:true});
 let browser;
 try {
@@ -54,42 +64,37 @@ try {
   check('Public homepage matches merged repository HTML byte for byte',published,last);
   try {
     const alt=await context.request.get('https://www.tymetobegin.com/',{timeout:13000,headers:{'cache-control':'no-cache'}});
-    check('WWW address resolves to current homepage',alt.ok() && sha(await alt.body())===sha(await readFile('index.html')), 'HTTP '+alt.status()+' final URL '+alt.url());
+    check('WWW address resolves to current homepage',alt.ok() && alt.url()===BASE && sha(await alt.body())===sha(await readFile('index.html')), 'HTTP '+alt.status()+' final URL '+alt.url());
   }catch(e){check('WWW address resolves to current homepage',false,String(e).slice(0,240));}
   // Continue with diagnostics if bytes differ, but do not make success claims.
   for(const file of files.slice(1)){
     try{
-      const r=await context.request.get(BASE+file,{timeout:13000});
+      const r=await context.request.get(BASE+file.replace(/index[.]html$/,''),{timeout:13000});
       const actual=await r.body();
       const local=await readFile(file);
       check('Deployed asset matches source: '+file,r.ok() && sha(actual)===sha(local),
         'HTTP '+r.status()+' local '+sha(local).slice(0,12)+' live '+sha(actual).slice(0,12));
     }catch(e){check('Deployed asset matches source: '+file,false,String(e).slice(0,240));}
   }
+  await isolateRemote(context);
+  const visual=await readFile('qa/illustrated-checks.js','utf8');
   const page=await context.newPage();
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   for(const width of [320,390,768,1440]){
     await page.setViewportSize({width,height:900});
     const res=await page.goto(BASE,{waitUntil:'domcontentloaded',timeout:25000});
-    await page.evaluate(()=>document.fonts.ready);
+    await page.evaluate(async()=>{await document.fonts.ready;await document.querySelector('.scenery img')?.decode()});
     for(const selector of ['.outreach-hero .hero-cover']){
       const image=page.locator(selector);
       await image.scrollIntoViewIfNeeded({timeout:5000});
       await image.evaluate(img=>img.decode().catch(()=>{}),undefined,{timeout:5000});
     }
     await page.evaluate(()=>window.scrollTo(0,0));
-    const result=await page.evaluate(()=>({
-      width:innerWidth,scroll:document.documentElement.scrollWidth,
-      css:!![...document.styleSheets].find(s=>s.href?.includes('phase1-illuminated.css')),
-      svg:[document.querySelector('#home'),document.querySelector('#home .mission-title')].some(el=>el&&getComputedStyle(el).backgroundImage.includes('illuminated-path-hero.svg')),
-      cover:document.querySelector('.outreach-hero .hero-cover')?.naturalWidth>0&&document.querySelectorAll('img[src="tyme-sober-companion-cover.webp"]').length===1,
-      missionOrder:['home','development','journey','institutions','vision-intro','vision'].every((id,i,ids)=>i===0||Boolean(document.getElementById(ids[i-1])?.compareDocumentPosition(document.getElementById(id)) & Node.DOCUMENT_POSITION_FOLLOWING)),
-      days:document.querySelectorAll('[data-reader-day]').length,
-      months:document.querySelectorAll('.month-pick').length
-    }));
-    report.visual.push(result);
-    check('Live responsive '+width+'px',res.ok() && result.scroll<=width+1 && result.css && result.svg && result.cover && result.missionOrder && result.days===7 && result.months===12,JSON.stringify(result));
+    await page.addScriptTag({content:visual});
+    const result=await page.evaluate(()=>illustratedChecks(document));
+    report.visual.push({width,...result});
+    check('Live responsive '+width+'px',res.ok()&&Object.values(result).every(Boolean),JSON.stringify(result));
     if(width===390||width===1440)
       await page.screenshot({path:'qa-results/postrelease/live-'+width+'.png',fullPage:true,animations:'disabled'});
   }
@@ -119,7 +124,7 @@ try {
   check('Live keyboard Home selects first reflection',await page.locator('#reader-page').textContent()==='1 / 7');
   await page.locator('.month-pick').last().click();
   check('Live December chapter navigation',await page.locator('#monthHeading').textContent()==='December');
-  const formats=await page.locator('#journey .book-purchase-actions a').evaluateAll(els=>els.map(a=>a.href));
+  const formats=await page.locator('#editions .book-purchase-actions a').evaluateAll(els=>els.map(a=>a.href));
   check('Live three direct Amazon format destinations',JSON.stringify(formats)===JSON.stringify(['https://www.amazon.com/dp/B0HQY8BFKL','https://www.amazon.com/dp/B0HT9XLVWG','https://www.amazon.com/dp/B0HQV7DYGN']));
   const mail=await page.locator('a[href^="mailto:"]').evaluateAll(els=>els.map(a=>a.getAttribute('href')));
   check('Live approved founder destinations',await page.locator('#mission .elegance-founder-actions a').evaluateAll(els=>JSON.stringify(els.map(a=>a.getAttribute('href')))===JSON.stringify(['https://www.linkedin.com/in/william-meyers-tyme/','https://www.amazon.com/author/williammeyerstyme'])));
@@ -127,18 +132,19 @@ try {
   check('Live protected reader completion Facebook action retained',await page.locator('.reader-finish-actions a[href="https://www.facebook.com/tyme.today.you.mean.everything"]').count()===1);
   check('Live exact seven resource URLs',JSON.stringify(await page.locator('#resources .resource a').evaluateAll(els=>els.map(a=>a.getAttribute('href'))))===JSON.stringify(['https://findtreatment.gov/','https://support.smartrecovery.org/find-a-smart-meeting','https://988lifeline.org/','https://dignityandpowernow.org/programs','https://antirecidivism.org/our-programs/supportive-services/','https://rescuealifefoundation.org/jsrap-rental-assistance-program/','https://www.dor.ca.gov/Home/EmploymentServices']));
   check('Live general contact subject and service safeguards',await page.locator('#contact a').getAttribute('href')==='mailto:tymeprojectorg@gmail.com?subject=T.Y.M.E.%20inquiry'&&await page.locator('#contact .elegance-contact-notice').textContent()==='Please do not include private medical or recovery details in email. T.Y.M.E. does not currently offer housing, treatment, clinical or emergency services.');
-  check('Live contact links use approved mailbox',mail.length===2&&mail.every(x=>x.split('?')[0]==='mailto:tymeprojectorg@gmail.com'));
-  check('Live hero free sample, full book and institutional anchors',await page.locator('#home .outreach-primary').getAttribute('href')==='#development' && await page.locator('#home .outreach-secondary').getAttribute('href')==='#journey' && await page.locator('#home .outreach-institution-link').getAttribute('href')==='#institutions');
+  check('Live contact links use approved mailbox',mail.length===3&&['inquiry','institutional%20inquiry','review%20removal'].every(s=>mail.includes('mailto:tymeprojectorg@gmail.com?subject=T.Y.M.E.%20'+s)));
+  check('Live hero free sample, full book and institutional anchors',await page.locator('#home .outreach-primary').getAttribute('href')==='#development' && await page.locator('#home .outreach-secondary').getAttribute('href')==='#journey' && await page.locator('#navLinks .groups-nav').getAttribute('href')==='#institutions');
   check('Live institutional contact and privacy notice',await page.locator('#institutions a[href^="mailto:"]').getAttribute('href')==='mailto:tymeprojectorg@gmail.com?subject=T.Y.M.E.%20institutional%20inquiry' && (await page.locator('#institutions').textContent()).includes('Please avoid including private medical or recovery details in email.'));
   check('Live approved editorial introduction and institutional headline',await page.locator('#book .editorial-book-intro').textContent()==='Explore twelve chapter themes, each inspired by a Step of recovery.'&&await page.locator('#institutions-title').textContent()==='Reflection for yourself. Connection with others.');
   check('Live institutional approved copy and unchanged disclaimers',await page.locator('#institutions .editorial-institution-intro').textContent()==='Whether you are navigating your own recovery, pursuing personal growth or supporting others through a recovery program, T.Y.M.E. offers a meaningful resource for daily reflection and conversation.'&&JSON.stringify(await page.locator('#institutions .outreach-disclaimer').allTextContents())===JSON.stringify(['Designed to complement existing recovery support, not replace professional treatment.','Please avoid including private medical or recovery details in email.']));
-  check('Live approved Golden Awakening hero and inclusive audience wording',await page.locator('#home .awakening-tagline').textContent()==='Your past does not define your future.'&&await page.locator('#home .outreach-description').textContent()==='Daily reflections for recovery, personal growth and the challenges of everyday life. Wherever you are in your journey, meaningful change can begin today.'&&await page.locator('#home .outreach-institution-link').textContent()==='For Individuals, Groups & Organizations'&&await page.locator('#institutions .eyebrow').textContent()==='For Individuals, Groups & Organizations');
+  check('Live opening copy and inclusive audience wording',await page.locator('.inscription .awakening-tagline').textContent()==='Your past does not define your future.'&&await page.locator('#home .outreach-description').textContent()==='Daily reflections for recovery, personal growth and the challenges of everyday life. Wherever you are in your journey, meaningful change can begin today.'&&await page.locator('#navLinks .groups-nav').textContent()==='For groups'&&await page.locator('#institutions .eyebrow').textContent()==='For Individuals, Groups & Organizations');
   check('Live individual-first audience actions and institutional contact preserved',await page.locator('#institutions .outreach-primary').getAttribute('href')==='#development'&&await page.locator('#institutions .outreach-secondary').getAttribute('href')==='mailto:tymeprojectorg@gmail.com?subject=T.Y.M.E.%20institutional%20inquiry'&&await page.locator('#institutions .outreach-secondary').textContent()==='Contact Us About Group & Institutional Use');
-  check('Live purchase labels retain accessible Amazon names',await page.locator('#journey .book-purchase-actions a').evaluateAll(els=>els.length===3&&els.every(a=>a.getAttribute('aria-label')===a.textContent.trim().replace(' ↗','')+' on Amazon (opens in a new tab)')));
+  check('Live purchase labels retain accessible Amazon names',await page.locator('#editions .book-purchase-actions a').evaluateAll(els=>els.length===3&&els.every(a=>a.getAttribute('aria-label')===a.textContent.trim().replace(' ↗','')+' on Amazon (opens in a new tab)')));
   check('Live duplicate book section absent; legacy anchor retained',await page.locator('.mission-first-book').count()===0&&await page.locator('#book').count()===1);
   // A clean browser context tests opt-out without writing data to the user's browser.
   const privacy=await browser.newContext({viewport:{width:390,height:844}});
   await privacy.route(/google-analytics\.com|googletagmanager\.com/,r=>r.abort());
+  await isolateRemote(privacy);
   const privatePage=await privacy.newPage();
   privatePage.on('dialog',d=>d.dismiss());
   await privatePage.goto(BASE+'#tyme-analytics-off',{waitUntil:'domcontentloaded'});
@@ -148,6 +154,10 @@ try {
   }));
   check('Live analytics browser opt-out',opt.flag===true&&opt.storage==='1',JSON.stringify(opt));
   await privacy.close();
+  const guideURL=BASE+'resources/recovery-group-discussion-questions/';
+  const guideResponse=await page.goto(guideURL,{waitUntil:'load'});
+  const fields=await page.locator('article h1,article h2,article h3,article p,article li').allTextContents();
+  check('Guide and PDF link',guideResponse.ok()&&fields.length===39&&v38Fingerprint(fields.join(' '))==='cdddf4f6893f69e1'&&await page.locator('a.download-button[download]').count()===1&&await page.locator('#ten-minutes li').count()===4&&await page.locator('link[rel=canonical]').getAttribute('href')===guideURL);
   check('No uncaught live-page JavaScript exceptions',errors.length===0,JSON.stringify(errors));
   for(const width of [390,1440]){
     await page.setViewportSize({width,height:900});
