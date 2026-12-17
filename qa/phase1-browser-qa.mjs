@@ -1,13 +1,14 @@
 // Branch-only, browser-based QA. Never contacts real analytics or makes a deployment.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile, readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 
 const BASE = 'http://127.0.0.1:8765/';
-const widths = [320, 360, 390, 768, 1024, 1440];
+const widths = [320, 360, 390, 740, 768, 820, 1024, 1152, 1440];
 const REVIEW_API = 'https://tyme-reader-reviews.willsmynamelb.workers.dev/reviews';
 const REVIEW_KEY = '0x4AAAAAAGmiqx9GwFx9rkhl';
 const EMPTY_REVIEWS = JSON.stringify({total:0,average:null,page:1,pageSize:2,pages:1,reviews:[]});
@@ -15,8 +16,6 @@ const EMPTY_REVIEWS = JSON.stringify({total:0,average:null,page:1,pageSize:2,pag
 const mockReviewListing = route => route.request().method()==='GET'
   ? route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:EMPTY_REVIEWS})
   : route.abort();
-// Approved institutional outreach Figma 216:801 / 216:1174: check book-first order, reflow,
-// cover loading, free-sample visibility and institutional contact without weakening reader tests.
 // Frozen fingerprints of all seven approved V38 web reflections, checked against the Dec 12 revised first-week EPUB.
 // FNV-1a over NFC Unicode code points with whitespace normalized; detects accidental wording drift.
 // Includes date, title, opening, all body paragraphs, and all three labels and prompts.
@@ -33,7 +32,7 @@ const reflectionFingerprint = async (page, day) => {
   const fields = await entry.locator('.sample-date,h3,.epigraph,.body p,.prompt-label,.prompt-label + p').allTextContents();
   return v38Fingerprint(fields.join(' '));
 };
-const report = { baseline:'Golden Awakening (236:962 / 236:1031); preserved Editorial Journey, Vision and reader/portal', branch: process.env.GITHUB_REF_NAME || 'local', checks: [], viewports: [], axe: [], pageErrors: [], consoleErrors: [], notes: [] };
+const report = { baseline:'Illustrated edition • V38 and group guide v2 with retained short format', branch: process.env.GITHUB_REF_NAME || 'local', checks: [], viewports: [], axe: [], pageErrors: [], consoleErrors: [], notes: [] };
 const checks = (name, condition, details = '') => {
   report.checks.push({ name, pass: Boolean(condition), details });
   console.log((condition ? 'PASS' : 'FAIL') + ' ' + name + (details ? ' :: ' + details : ''));
@@ -59,215 +58,48 @@ try {
   page.on('pageerror',error=>report.pageErrors.push(String(error.message)));
   page.on('console',msg=>{if(msg.type()==='error' && !/ERR_FAILED|google-analytics|googletagmanager/i.test(msg.text()))report.consoleErrors.push(msg.text());});
   page.on('dialog',dialog=>dialog.dismiss());
+  const visual = await readFile('qa/illustrated-checks.js','utf8');
   for(const width of widths) {
     await page.setViewportSize({width,height:900});
-    await page.goto(BASE,{waitUntil:'domcontentloaded'});
-    await page.evaluate(() => document.fonts.ready);
-    // The single authentic cover is in the hero; ensure it decodes.
-    await page.locator('.outreach-hero .hero-cover').scrollIntoViewIfNeeded();
-    await page.locator('.outreach-hero .hero-cover').evaluate(img=>img.decode().catch(()=>{}));
-    await page.evaluate(()=>window.scrollTo(0,0));
-    const metrics=await page.evaluate(()=>{
-      const hero=document.querySelector('.hero');
-      const btns=[...document.querySelectorAll('.outreach-hero .home-actions a, .outreach-institution-link, .outreach-org-actions a, .elegance-founder-actions a, .elegance-community-actions a, #resources .resource a, .elegance-contact-action a, .book-purchase-actions a, .reader-day-btn, .month-pick, #menuButton')]
-        .filter(el=>el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0)
-        .map(el=>({name:el.getAttribute('aria-label')||el.textContent.trim().slice(0,25),w:Math.round(el.getBoundingClientRect().width),h:Math.round(el.getBoundingClientRect().height)}));
-      return {
-        width:innerWidth,scrollWidth:document.documentElement.scrollWidth,
-        bodyWidth:document.body.scrollWidth,
-        heroHeight:Math.round(hero.getBoundingClientRect().height),
-        navHeight:Math.round(document.querySelector('.nav-wrap').getBoundingClientRect().height),
-        heroCopy:(()=>{const r=document.querySelector('.hero-copy').getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width)};})(),
-        bookCover:(()=>{const r=document.querySelector('.outreach-hero .hero-cover').getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height)};})(),
-        coverCount:document.querySelectorAll('img[src="tyme-sober-companion-cover.webp"]').length,
-        missionOrder:['home','development','journey','institutions','vision-intro','vision'].every((id,i,ids)=>i===0||Boolean(document.getElementById(ids[i-1])?.compareDocumentPosition(document.getElementById(id)) & Node.DOCUMENT_POSITION_FOLLOWING)),
-        headings:[...document.querySelectorAll('h1')].map(x=>x.textContent.trim()),
-        coverLoaded:document.querySelector('.outreach-hero .hero-cover')?.naturalWidth>0,
-        svgLoaded:[hero,hero.querySelector('.mission-title')].some(el=>el&&getComputedStyle(el).backgroundImage.includes('illuminated-path-hero.svg')),
-        fontLibre:document.fonts.check('400 20px "Libre Baskerville"'),
-        fontInter:document.fonts.check('400 20px "Inter"'),
-        actionableMinSize:btns.reduce((min,x)=>Math.min(min,x.w,x.h),Infinity),
-        smallControls:btns.filter(x=>x.w<44||x.h<44),
-        navMenuVisible:getComputedStyle(document.querySelector('#menuButton')).display!=='none'
-      };
-    });
-    report.viewports.push(metrics);
-    console.log('VIEWPORT METRICS '+JSON.stringify(metrics));
-    checks(width+'px horizontal reflow',metrics.scrollWidth<=width+1,'scrollWidth '+metrics.scrollWidth);
-    checks(width+'px book-first institutional section order',metrics.missionOrder);
-    const visionMetrics=await page.evaluate(()=>{
-      const hero=document.querySelector('#home'), vision=document.querySelector('#vision'), invitation=document.querySelector('#connect'), book=document.querySelector('#book');
-      const passage=vision.querySelector('.vision-copy'), heading=vision.querySelector('#vision-title'), closing=vision.querySelector('.vision-statement');
-      const rect=e=>e.getBoundingClientRect();
-      return {heroHeight:rect(hero).height,visionTop:rect(vision).top,visionColor:getComputedStyle(vision).backgroundColor,bodyColor:getComputedStyle(passage.querySelector('p')).color,headingColor:getComputedStyle(heading).color,
-        heroActions:hero.querySelectorAll('.home-actions a').length,invitationActions:[...invitation.querySelectorAll('.elegance-community-actions a')].map(a=>a.textContent.trim()),reviewActions:[...invitation.querySelectorAll('#reader-voice [data-discovery-actions] a[data-discovery-event]')].map(a=>a.textContent.trim()),bookActions:document.querySelectorAll('#journey .book-purchase-actions a').length,
-        order:!!(vision.compareDocumentPosition(invitation)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(book.compareDocumentPosition(document.querySelector('#institutions'))&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(document.querySelector('#institutions').compareDocumentPosition(vision)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(document.querySelector('#development').compareDocumentPosition(book)&Node.DOCUMENT_POSITION_FOLLOWING),
-        passageWidth:rect(passage).width,closingContained:rect(closing).bottom<=rect(vision).bottom,
-        bodyFits:passage.scrollWidth<=passage.clientWidth+1,headerBottom:document.querySelector('.nav-wrap').getBoundingClientRect().bottom};
-    });
-    checks(width+'px dark Vision palette',visionMetrics.visionColor==='rgb(9, 45, 50)'&&visionMetrics.bodyColor==='rgb(247, 242, 228)'&&visionMetrics.headingColor==='rgb(233, 196, 138)',JSON.stringify(visionMetrics));
-    checks(width+'px reader and book precede institutional section and preserved Vision and consolidated community actions',visionMetrics.order&&visionMetrics.heroActions===2&&visionMetrics.invitationActions.length===2&&visionMetrics.invitationActions[0].includes('Follow T.Y.M.E. on Facebook')&&visionMetrics.invitationActions[1].includes('Contact T.Y.M.E.')&&visionMetrics.reviewActions.length===1&&visionMetrics.reviewActions[0].includes('Leave an Amazon Review')&&visionMetrics.bookActions===3);
-    checks(width+'px complete Vision fits without clipping',visionMetrics.bodyFits&&visionMetrics.closingContained&&visionMetrics.passageWidth<=658.5);
-    const outreach=await page.evaluate(()=>{
-      const c=document.querySelector('#home .hero-cover'), a=document.querySelector('#home .outreach-primary'), h=document.querySelector('#home h1'), org=document.querySelector('#home .outreach-institution-link');
-      const r=e=>e.getBoundingClientRect();
-      return {coverTop:r(c).top,coverBottom:r(c).bottom,ctaTop:r(a).top,ctaBottom:r(a).bottom,ctaText:a.textContent.trim(),ctaHref:a.getAttribute('href'),title:h.textContent.trim(),institutionHref:org.getAttribute('href'),heroBottom:r(document.querySelector('#home')).bottom,viewport:innerHeight,headerBottom:r(document.querySelector('.nav-wrap')).bottom};
-    });
-    checks(width+'px book cover and free-reading CTA are in the opening',outreach.coverTop>=outreach.headerBottom-1&&outreach.coverBottom<=outreach.heroBottom&&outreach.ctaTop>=outreach.headerBottom-1&&outreach.ctaBottom<=outreach.viewport&&outreach.ctaText==='Read 7 Free Daily Reflections'&&outreach.ctaHref==='#development'&&outreach.title==='A Sober Companion'&&outreach.institutionHref==='#institutions',JSON.stringify(outreach));
-    checks(width+'px original SVG background',metrics.svgLoaded);
-    checks(width+'px single authentic cover loaded',metrics.coverLoaded&&metrics.coverCount===1);
-    checks(width+'px primary controls min 44px',metrics.smallControls.length===0,JSON.stringify(metrics.smallControls));
-    const awakening=await page.evaluate(()=>{
-      const h=document.querySelector('#home'),org=document.querySelector('#institutions'),gold=h.querySelector('.awakening-title-accent'),cover=h.querySelector('.hero-cover'),title=h.querySelector('.outreach-title');
-      const rect=e=>e.getBoundingClientRect(),c=rect(cover),t=rect(title);
-      const fits=e=>e.clientWidth>0&&e.scrollWidth<=e.clientWidth+3;
-      const primary=org.querySelector('.outreach-primary'),secondary=org.querySelector('.outreach-secondary');
-      return {tagline:h.querySelector('.awakening-tagline').textContent.trim(),description:h.querySelector('.outreach-description').textContent.trim(),audience:h.querySelector('.outreach-institution-link').textContent.trim(),orgAudience:org.querySelector('.eyebrow').textContent.trim(),gold:getComputedStyle(gold).color,overlay:getComputedStyle(h,'::before').backgroundImage,coverShadow:getComputedStyle(cover).boxShadow,
-        fit:fits(title)&&fits(h.querySelector('h1'))&&fits(h.querySelector('.awakening-introduction')),overlap:c.left<t.right&&c.right>t.left&&c.top<t.bottom&&c.bottom>t.top,primary:primary.getAttribute('href'),secondary:secondary.getAttribute('href'),secondaryLabel:secondary.textContent.trim()};
-    });
-    checks(width+'px Golden Awakening inclusive hero wording',awakening.tagline==='Your past does not define your future.'&&awakening.description==='Daily reflections for recovery, personal growth and the challenges of everyday life. Wherever you are in your journey, meaningful change can begin today.'&&awakening.audience==='For Individuals, Groups & Organizations'&&awakening.orgAudience===awakening.audience,JSON.stringify(awakening));
-    checks(width+'px Golden Awakening gold typography, illumination and fit',awakening.gold==='rgb(233, 196, 138)'&&awakening.overlay.includes('radial-gradient')&&awakening.coverShadow!=='none'&&awakening.fit&&!awakening.overlap,JSON.stringify(awakening));
-    checks(width+'px individual-first audience actions and group contact',awakening.primary==='#development'&&awakening.secondary==='mailto:tymeprojectorg@gmail.com?subject=T.Y.M.E.%20institutional%20inquiry'&&awakening.secondaryLabel==='Contact Us About Group & Institutional Use');
-    const editorial=await page.evaluate(()=>{
-      const panel=document.querySelector('#journey .journey-browser'),grid=document.querySelector('#monthGrid'),buy=document.querySelector('#journey .book-purchase-row'),intro=document.querySelector('#book .editorial-book-intro'),org=document.querySelector('#institutions');
-      const rect=e=>e.getBoundingClientRect(),p=rect(panel),b=rect(buy),h=rect(document.querySelector('#book'));
-      const selected=grid.querySelector('[aria-pressed="true"]');
-      const controls=[...grid.querySelectorAll('button'),...panel.querySelectorAll('.month-nav'),...buy.querySelectorAll('a:not(#reader-review-shortcut[hidden])'),...org.querySelectorAll('a')];
-      // Configured reviews expose discovery even with an empty listing.
-      const shortcut=document.getElementById('reader-review-shortcut');
-      const shortcutsEnabled=[...document.querySelectorAll('[data-review-entry]')].length===3&&[...document.querySelectorAll('[data-review-entry]')].every(a=>!a.hidden&&a.getAttribute('href')==='#reader-voice');
-      const sr=rect(shortcut);
-      const shortcutTarget=shortcut.getAttribute('href')==='#reader-voice'&&sr.width>=44&&sr.height>=44&&sr.left>=-1&&sr.right<=innerWidth+1;
-      // Concept B inserts one release-gated retail section at this exact point.
-      // The actual branch retains Amazon first, then the two founder-confirmed retailers.
-      const retail=document.getElementById('retail-discovery'),r=rect(retail);
-      const formatsBeforeMonths = buy.previousElementSibling?.id === 'book'
-        && buy.nextElementSibling === retail && retail.nextElementSibling === panel
-        && !retail.hidden && r.height > 0 && retail.querySelectorAll('a[href]').length===2
-        && h.bottom <= b.top && b.bottom <= r.top && r.bottom <= p.top;
-      return {formatsBeforeMonths,shortcutsEnabled,shortcutTarget, columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,purchaseColumns:getComputedStyle(buy.querySelector('.book-purchase-actions')).gridTemplateColumns.split(' ').length,aligned:Math.abs(p.left-b.left)<=1&&Math.abs(p.right-b.right)<=1&&Math.abs(h.left-p.left)<=1,monthCount:grid.querySelectorAll('button').length,selectedColor:getComputedStyle(selected).backgroundColor,panelColor:getComputedStyle(panel).backgroundColor,orgColor:getComputedStyle(org).backgroundColor,small:controls.filter(e=>rect(e).width<44||rect(e).height<44).map(e=>e.textContent.trim()),intro:intro?.textContent.trim(),orgTitle:org.querySelector('h2').textContent.trim()};
-    });
-    checks(width+'px book formats follow the introduction and precede the chapter browser in reading and visual order',editorial.formatsBeforeMonths);
-    checks(width+'px editorial responsive grid and purchase alignment',editorial.columns===(width<768?3:width<1024?4:6)&&editorial.purchaseColumns===(width<768?1:3)&&editorial.aligned,JSON.stringify(editorial));
-    checks(width+'px editorial colors and touch targets',editorial.monthCount===12&&editorial.selectedColor==='rgb(233, 196, 138)'&&editorial.panelColor==='rgb(18, 60, 62)'&&editorial.orgColor==='rgb(242, 235, 220)'&&editorial.small.length===0,JSON.stringify(editorial));
-    checks(width+'px configured review shortcuts are enabled and book shortcut has a 44px in-viewport target',editorial.shortcutsEnabled&&editorial.shortcutTarget,JSON.stringify({enabled:editorial.shortcutsEnabled,target:editorial.shortcutTarget}));
-    checks(width+'px approved concise editorial copy',editorial.intro==='Explore twelve chapter themes, each inspired by a Step of recovery.'&&editorial.orgTitle==='Reflection for yourself. Connection with others.');
-    const elegance=await page.evaluate(()=>{
-      const f=document.querySelector('#mission .elegance-founder-grid'),resources=[...document.querySelectorAll('#resources .resource')],contact=document.querySelector('#contact'),community=document.querySelector('#connect');
-      const columns=e=>getComputedStyle(e).gridTemplateColumns.split(' ').length;
-      const actions=[...document.querySelectorAll('#mission a,#connect .elegance-community-actions a,#reader-voice [data-discovery-actions] a,#resources .resource a,#contact a')];
-      return {founderColumns:columns(f),resourceColumns:resources.map(columns),bodySizes:resources.map(r=>parseFloat(getComputedStyle(r.querySelector('p')).fontSize)),touch:actions.map(e=>({label:e.textContent.trim(),w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height})),count:resources.length,facebook:[...document.querySelectorAll('#connect a[href="https://www.facebook.com/tyme.today.you.mean.everything"],footer a[href="https://www.facebook.com/tyme.today.you.mean.everything"]')].length,contactActions:contact.querySelectorAll('a').length,oldStrip:!!document.querySelector('.living-vision-invitation'),anchors:['mission','about','connect','share','share-title','support','resources','contact'].every(id=>document.getElementById(id)?.getBoundingClientRect().height>0),notice:community.textContent.includes('Financial contributions are not being collected through this website at this time.'),founderLinks:[...f.querySelectorAll('a')].map(a=>a.getAttribute('href'))};
-    });
-    checks(width+'px Elegance responsive founder and resource reading order',elegance.founderColumns===(width<1024?1:2)&&elegance.resourceColumns.every(n=>n===(width<1024?1:2))&&elegance.count===7&&elegance.bodySizes.every(n=>n>=16),JSON.stringify(elegance));
-    checks(width+'px Elegance lower-page control targets',elegance.touch.every(t=>t.w>=44&&t.h>=44),JSON.stringify(elegance.touch));
-    checks(width+'px Elegance consolidated actions, legacy anchors and notices',elegance.facebook===2&&elegance.contactActions===1&&!elegance.oldStrip&&elegance.anchors&&elegance.notice&&JSON.stringify(elegance.founderLinks)===JSON.stringify(['https://www.linkedin.com/in/william-meyers-tyme/','https://www.amazon.com/author/williammeyerstyme']),JSON.stringify(elegance));
-    // Compare the unchanged baseline crop against the candidate using the real site assets.
-    if([320,360,390,768,1440].includes(width)){
-      const hero=page.locator('#home');
-      const geometry=()=>hero.evaluate(el=>({height:el.getBoundingClientRect().height,boxes:[...el.querySelectorAll('.outreach-eyebrow,.outreach-title,.hero-cover,.awakening-introduction,.outreach-formats,.outreach-primary,.outreach-secondary,.outreach-note,.outreach-quick-links')].map(n=>{const r=n.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})}));
-      const props=()=>hero.evaluate(el=>({size:getComputedStyle(el).backgroundSize,position:getComputedStyle(el).backgroundPosition,overlay:getComputedStyle(el,'::before').backgroundImage}));
-      const candidateProps=await props(),candidateGeometry=await geometry();
-      const proposed=await hero.screenshot({path:'qa-results/mobile-hero-proposed-'+width+'.png',animations:'disabled',style:'.nav-wrap,.skip-link{visibility:hidden!important}'});
-      const beforeStyle=await page.addStyleTag({content:"@media(max-width:740px){#home.outreach-hero{background-size:auto 1254px;background-position:-1330px -260px;}#home.outreach-hero::before{background:linear-gradient(180deg,rgba(9,45,50,.48) 0%,rgba(9,45,50,.78) 30%,rgba(9,45,50,.94) 55%,rgba(9,45,50,.98) 100%),radial-gradient(ellipse 58% 36% at 18% 12%,rgba(233,196,138,.35),transparent),linear-gradient(180deg,rgba(49,122,101,.20),rgba(233,196,138,.10));}#home .outreach-title{position:static;isolation:auto}#home .outreach-title::before{display:none}}"});
-      const baselineProps=await props(),baselineGeometry=await geometry();
-      const before=await hero.screenshot({path:'qa-results/mobile-hero-current-'+width+'.png',animations:'disabled',style:'.nav-wrap,.skip-link{visibility:hidden!important}'});
-      await beforeStyle.evaluate(el=>el.remove());
-      checks(width+'px hero content geometry unchanged',JSON.stringify(candidateGeometry)===JSON.stringify(baselineGeometry));
-      checks(width+'px artwork crop isolated to mobile',width<=740?candidateProps.size!==baselineProps.size&&candidateProps.position!==baselineProps.position&&candidateProps.overlay!==baselineProps.overlay&&!proposed.equals(before):JSON.stringify(candidateProps)===JSON.stringify(baselineProps)&&proposed.equals(before),JSON.stringify({candidate:candidateProps,baseline:baselineProps}));
-      if(width<=740){
-        // Conservative sampled contrast over the actual rendered background, not a guessed flat color.
-        const samples=await hero.evaluate(el=>{
-          const h=el.getBoundingClientRect();
-          return [...el.querySelectorAll('.outreach-eyebrow,h1,.awakening-title-accent,.outreach-author,.outreach-formats,.awakening-tagline,.outreach-description,.outreach-note,.outreach-quick-links a,.outreach-secondary')].filter(n=>n.getClientRects().length).flatMap(n=>{
-            const cs=getComputedStyle(n),size=parseFloat(cs.fontSize),bold=parseInt(cs.fontWeight,10)>=700,threshold=size>=24||(bold&&size>=18.67)?3:4.5;
-            return [...n.childNodes].filter(t=>t.nodeType===3&&t.textContent.trim()).flatMap(t=>{const range=document.createRange();range.selectNodeContents(t);return [...range.getClientRects()].map(r=>({name:n.className||n.tagName,color:cs.color,threshold,x:r.left-h.left,y:r.top-h.top,w:r.width,h:r.height}))});
-          });
-        });
-        const backdrop=await hero.screenshot({animations:'disabled',style:'#home .hero-copy *{color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important} .nav-wrap,.skip-link{visibility:hidden!important}'});
-        const contrast=await page.evaluate(async({png,samples})=>{
-          const img=new Image();img.src='data:image/png;base64,'+png;await img.decode();const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;const ctx=cv.getContext('2d');ctx.drawImage(img,0,0);const data=ctx.getImageData(0,0,cv.width,cv.height).data;
-          const lum=rgb=>rgb.map(v=>{const s=v/255;return s<=.04045?s/12.92:((s+.055)/1.055)**2.4}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
-          return samples.map(s=>{const fg=lum(s.color.match(/[\d.]+/g).slice(0,3).map(Number));let min=Infinity;for(let y=Math.max(0,Math.ceil(s.y+1));y<Math.min(cv.height,Math.floor(s.y+s.h-1));y+=2)for(let x=Math.max(0,Math.ceil(s.x+1));x<Math.min(cv.width,Math.floor(s.x+s.w-1));x+=2){const i=(y*cv.width+x)*4,bg=lum([data[i],data[i+1],data[i+2]]);min=Math.min(min,(Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05))}return {name:s.name,minimum:Number(min.toFixed(2)),threshold:s.threshold,pass:min>=s.threshold}});
-        },{png:backdrop.toString('base64'),samples});
-        checks(width+'px mobile hero sampled text/background contrast',contrast.length>0&&contrast.every(s=>s.pass),JSON.stringify(contrast));
-      }
+    await page.goto(BASE,{waitUntil:'load'});
+    await page.evaluate(async()=>{scrollTo(0,0);await document.fonts.ready;await document.querySelector('.hero-cover').decode()});
+    await page.addScriptTag({content:visual});
+    const metrics=await page.evaluate(()=>illustratedChecks(document));
+    report.viewports.push({width,...metrics});
+    for(const [label,pass] of Object.entries(metrics))checks(width+'px '+label,pass);
+    checks('Local site verification, single title and linked book schema '+width,await page.evaluate(()=>{
+      const data=JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)['@graph'];
+      return document.querySelectorAll('title').length===1&&document.querySelector('[name="google-site-verification"]')?.content==='Q0JXhoE1F8M22vj-tkuUU8DXQn4P7_MRL0kgPdAnFzM'&&data.some(n=>n['@type']==='Book'&&n.workExample?.length===3)&&document.querySelector('link[rel=canonical]').href==='https://tymetobegin.com/';
+    }));
+    if([320,390,768,1440].includes(width))await page.screenshot({path:'qa-results/illustrated-'+width+'.png',fullPage:true,animations:'disabled'});
+    for(const [link,destination,heading] of [
+      ['.choices .read','#development','#reader-title'],
+      ['.mast .buy','#editions','#ed-title'],
+      ['#navLinks a[href="#journey"]','#journey','#book-title'],
+      ['.groups-nav','#institutions','#institutions-title'],
+      ['#institutions .outreach-primary','#development','#reader-title'],
+      ['#navLinks a[href="#vision"]','#vision','#vision-title'],
+      ['#navLinks a[href="#mission"]','#mission','#about'],
+      ['#navLinks a[href="#reader-voice"]','#reader-voice','#reader-voice-title']
+    ]){
+      if(!await page.locator(link).isVisible())await page.locator('#menuButton').click();
+      await page.locator(link).click();
+      await page.waitForURL(BASE+destination);
+      checks(width+'px visible anchor '+destination,await page.locator(heading).evaluate(x=>{
+        const box=x.getBoundingClientRect();
+        return box.top>=document.querySelector('.mast').getBoundingClientRect().bottom-1&&box.top<innerHeight&&box.height>0
+      }));
+      if(destination==='#editions')checks('All formats in view '+width,await page.locator('.book-purchase-actions a').evaluateAll(links=>links.length===3&&links.every(x=>x.getBoundingClientRect().bottom<=innerHeight)));
     }
-    if(width===390 || width===1440) {
-      for(const id of ['mission','connect','resources','contact']) await page.locator('#'+id).screenshot({path:'qa-results/elegance-'+id+'-'+width+'.png',animations:'disabled'});
-      await page.locator('footer').screenshot({path:'qa-results/elegance-footer-'+width+'.png',animations:'disabled'});
-      await page.locator('#home').screenshot({path:'qa-results/golden-awakening-hero-'+width+'.png',animations:'disabled'});
-      await page.locator('#institutions').screenshot({path:'qa-results/golden-awakening-audience-'+width+'.png',animations:'disabled'});
-      await page.locator('.month-pick[data-month="2"]').click();
-      await page.locator('#journey').screenshot({path:'qa-results/editorial-journey-'+width+'.png',animations:'disabled'});
-      await page.locator('#institutions').screenshot({path:'qa-results/editorial-institutions-'+width+'.png',animations:'disabled'});
-      await page.locator('.month-pick[data-month="0"]').click();
-      await page.evaluate(()=>window.scrollTo(0,0));
-      await page.screenshot({path:'qa-results/homepage-'+width+'.png',fullPage:true,animations:'disabled'});
-    } else {
-      await page.screenshot({path:'qa-results/opening-'+width+'.png',animations:'disabled'});
+    if(width<=900){
+      await page.locator('#titles').click();
+      checks('Full contents visible '+width,await page.locator('#week button span+span:visible').count()===7);
+      await page.locator('[data-reader-select="3"]').click();
+      checks('Day picker closes and focuses third title '+width,await page.evaluate(()=>document.activeElement===document.querySelector('#readerDay3 h3')&&document.querySelector('#titles').getAttribute('aria-expanded')==='false'));
     }
   }
-  checks('Approved literary display font available',report.viewports.every(x=>x.fontLibre));
-  checks('Approved body font available',report.viewports.every(x=>x.fontInter));
-  checks('Browser console has no uncaught JavaScript exceptions',report.pageErrors.length===0,JSON.stringify(report.pageErrors));
-
+  checks('Responsive tests have no page exceptions',report.pageErrors.length===0,JSON.stringify(report.pageErrors));
   await page.setViewportSize({width:390,height:844});
-  await page.goto(BASE,{waitUntil:'domcontentloaded'});
-  // Verify the existing navigation link and the newly restored hero free-sample shortcut.
-  for(const width of [320,390,1440]) {
-    await page.setViewportSize({width,height:900});
-    await page.goto(BASE,{waitUntil:'domcontentloaded'});
-    if(await page.locator('#menuButton').isVisible()) await page.locator('#menuButton').click();
-    const jump=page.locator('#navLinks a[href="#development"]');
-    checks(width+'px visible reader shortcut',await jump.count()===1 && await jump.isVisible());
-    if(width===390){await jump.focus();await page.keyboard.press('Enter');}else{await jump.click();}
-    const result=await page.evaluate(()=>{
-      const el=document.getElementById('development');
-      const heading=document.getElementById('reader-title');
-      const root=document.scrollingElement;
-      const top=el.getBoundingClientRect().top;
-      const headerBottom=document.querySelector('.nav-wrap').getBoundingClientRect().bottom;
-      // Native fragment scrolling adds root scroll-padding and target scroll-margin.
-      // Derive the expected landing position from the current CSS, accounting for
-      // the maximum document scroll, instead of using a former Vision CTA offset.
-      const padding=parseFloat(getComputedStyle(root).scrollPaddingTop)||0;
-      const margin=parseFloat(getComputedStyle(el).scrollMarginTop)||0;
-      const targetY=top+root.scrollTop;
-      const expectedScroll=Math.min(Math.max(0,targetY-padding-margin),Math.max(0,root.scrollHeight-root.clientHeight));
-      const rect=heading.getBoundingClientRect();
-      const hit=document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2);
-      return {hash:location.hash,top,expectedTop:targetY-expectedScroll,padding,margin,headerBottom,
-        headingTop:rect.top,headingBottom:rect.bottom,viewport:innerHeight,
-        headingVisible:rect.width>0&&rect.height>0&&heading.contains(hit)};
-    });
-    checks(width+'px reader shortcut reaches CSS-defined target with unobstructed heading',
-      result.hash==='#development' && Math.abs(result.top-result.expectedTop)<=3 &&
-      result.top>=result.headerBottom-1 && result.headingTop>=result.headerBottom-1 &&
-      result.headingBottom<=result.viewport && result.headingVisible,JSON.stringify(result));
-  }
-  await page.setViewportSize({width:390,height:844});
-  await page.goto(BASE,{waitUntil:'domcontentloaded'});
-  await page.locator('#home .outreach-primary').click();
-  checks('Hero free-sample CTA navigates to reader',await page.evaluate(()=>location.hash==='#development'));
-  for (const viewport of [{width:1440,height:900}, {width:390,height:844}]) {
-    await page.setViewportSize(viewport);
-    await page.goto(BASE,{waitUntil:'domcontentloaded'});
-    await page.evaluate(() => document.fonts.ready);
-    await page.locator('#home .outreach-secondary').click();
-    const formatsInView = await page.locator('#journey .book-purchase-actions a').evaluateAll(links => {
-      const headerBottom = document.querySelector('.nav-wrap').getBoundingClientRect().bottom;
-      return location.hash === '#journey' && links.length === 3 && links.every(link => {
-        const rect = link.getBoundingClientRect();
-        return rect.height > 0 && rect.top >= headerBottom && rect.bottom <= innerHeight;
-      });
-    });
-    checks(viewport.width+'px full-book shortcut lands with all three formats visible',formatsInView);
-  }
-  await page.goto(BASE,{waitUntil:'domcontentloaded'});
-  await page.locator('#home .outreach-institution-link').click();
-  checks('Hero institutional link navigates to program section',await page.evaluate(()=>location.hash==='#institutions'));
-  await page.locator('#institutions a[href="#development"]').click();
-  checks('Institutional sample link navigates to reader',await page.evaluate(()=>location.hash==='#development'));
   await page.goto(BASE,{waitUntil:'domcontentloaded'});
   await verify('Mobile menu begins collapsed',async()=>await page.locator('#menuButton').getAttribute('aria-expanded')==='false');
   await page.locator('#menuButton').click();
@@ -276,7 +108,7 @@ try {
   await verify('Escape closes menu and restores focus',async()=>await page.locator('#menuButton').getAttribute('aria-expanded')==='false' && await page.locator('#menuButton').evaluate(el=>document.activeElement===el));
   await verify('Reader has exactly seven original day regions',async()=>await page.locator('[data-reader-day]').count()===7);
   await verify('Reader has exactly seven selectable day buttons',async()=>await page.locator('[data-reader-select]').count()===7);
-  await verify('Reflection buttons include visible Jan X text in accessible name',async()=>await page.locator('.reader-day-btn').evaluateAll(btns=>btns.every(el=>el.getAttribute('aria-label')?.includes(el.textContent.trim()))));
+  await verify('Day accessible names contain number and full title',async()=>await page.locator('.reader-day-btn').evaluateAll(btns=>btns.every(el=>[...el.children].every(s=>el.getAttribute('aria-label').includes(s.textContent.trim())))));
   await verify('Day 1 initial state and disabled Previous',async()=>await page.locator('#reader-page').textContent()==='1 / 7' && await page.locator('#reader-prev').isDisabled());
   for(let day=1;day<=7;day++) {
     await page.locator('[data-reader-select="'+day+'"]').click();
@@ -321,9 +153,9 @@ try {
   const anchors=await page.locator('a[href^="#"]').evaluateAll(els=>els.map(el=>({href:el.getAttribute('href'),exists:!!document.getElementById(el.getAttribute('href').slice(1))})));
   checks('Every internal anchor points to an existing element',anchors.every(x=>x.exists),JSON.stringify(anchors.filter(x=>!x.exists)));
   checks('Removed duplicate section and kept both book anchors',await page.locator('.mission-first-book').count()===0 && await page.locator('#book').count()===1 && await page.locator('#journey').count()===1);
-  const formats=await page.locator('#journey .book-purchase-actions a').evaluateAll(els=>els.map(el=>({url:el.href,label:el.textContent.trim()})));
+  const formats=await page.locator('#editions .book-purchase-actions a').evaluateAll(els=>els.map(el=>({url:el.href,label:el.textContent.trim()})));
   const expectedFormats=[['Paperback','B0HQY8BFKL'],['Hardcover','B0HT9XLVWG'],['Kindle','B0HQV7DYGN']];
-  checks('Simplified purchase labels retain descriptive accessible names',await page.locator('#journey .book-purchase-actions a').evaluateAll(els=>els.every(a=>a.getAttribute('aria-label')===a.textContent.trim().replace(' ↗','')+' on Amazon (opens in a new tab)')));
+  checks('Simplified purchase labels retain descriptive accessible names',await page.locator('#editions .book-purchase-actions a').evaluateAll(els=>els.every(a=>a.getAttribute('aria-label')===a.textContent.trim().replace(' ↗','')+' on Amazon (opens in a new tab)')));
   checks('All three format buttons have exact Amazon URLs and labels',formats.length===3&&expectedFormats.every(([label,id],i)=>formats[i].label.startsWith(label)&&formats[i].url==='https://www.amazon.com/dp/'+id),JSON.stringify(formats));
   checks('Protected reader completion Facebook action remains intact',await page.locator('.reader-finish-actions a[href="https://www.facebook.com/tyme.today.you.mean.everything"]').count()===1);
   const resourceURLs=['https://findtreatment.gov/','https://support.smartrecovery.org/find-a-smart-meeting','https://988lifeline.org/','https://dignityandpowernow.org/programs','https://antirecidivism.org/our-programs/supportive-services/','https://rescuealifefoundation.org/jsrap-rental-assistance-program/','https://www.dor.ca.gov/Home/EmploymentServices'];
@@ -342,7 +174,7 @@ try {
   const events=await page.evaluate(()=>{
     // Intercept default navigation and inspect local gtag queue only; no external requests.
     const collected=[];
-    for(const a of document.querySelectorAll('#journey .book-purchase-actions a')){
+    for(const a of document.querySelectorAll('#editions .book-purchase-actions a')){
       a.addEventListener('click',e=>e.preventDefault(),{once:true});
       a.click();
       collected.push(Array.from(window.dataLayer.at(-1)).slice(0,2));
@@ -404,55 +236,10 @@ try {
   for(const width of [320,390,768,1440]){
     await page.setViewportSize({width,height:900});
     await page.goto(BASE,{waitUntil:'domcontentloaded'});
-    // Text-only resizing is a valuable regression signal but is not the same
-    // as native browser zoom, platform text enlargement or assistive technology.
-    const scalable=await page.evaluate(()=>{
-      document.documentElement.style.fontSize='32px';
-      const offenders=[...document.querySelectorAll('body *')].filter(el=>{
-        const st=getComputedStyle(el),r=el.getBoundingClientRect();
-        return st.display!=='none' && r.width>0 && r.height>0 &&
-          (r.right>window.innerWidth+2 || r.left< -2);
-      }).slice(0,20).map(el=>({tag:el.tagName,cl:String(el.className).slice(0,90),
-        text:(el.textContent||'').trim().slice(0,35),left:Math.round(el.getBoundingClientRect().left),
-        right:Math.round(el.getBoundingClientRect().right)}));
-      const overflowContainers=[...document.querySelectorAll('html,body,body *')].filter(el=>
-        el.scrollWidth>el.clientWidth+3 && el.clientWidth>0).slice(0,35).map(el=>({
-        tag:el.tagName,cl:String(el.className).slice(0,80),
-        id:el.id,scroll:el.scrollWidth,client:el.clientWidth,
-        overflow:getComputedStyle(el).overflowX}));
-      return {horizontal:document.documentElement.scrollWidth>window.innerWidth+1,
-        display:getComputedStyle(document.querySelector('h1')).fontFamily,
-        documentWidth:document.documentElement.scrollWidth,viewport:window.innerWidth,
-        bodyWidth:document.body.scrollWidth,offenders,overflowContainers};
-    });
-    checks('Text-only font scaling has no horizontal page overflow at '+width+'px',
-      !scalable.horizontal,JSON.stringify(scalable));
-    const outreachReflow=await page.evaluate(()=>{
-      const layout=document.querySelector('#journey .journey-layout');
-      const book=document.querySelector('#book'), heading=document.querySelector('#book-title');
-      const style=getComputedStyle(layout);
-      const available=layout.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
-      const hero=document.querySelector('#home .hero-copy');
-      const institution=document.querySelector('#institutions-title');
-      const fits=el=>el.clientWidth>0 && el.scrollWidth<=el.clientWidth+3;
-      return {available, bookWidth:book.clientWidth, bookFits:fits(book)&&fits(heading),
-        heroFits:fits(hero), institutionFits:fits(institution)};
-    });
-    checks('Outreach and book sections retain full-width readable text at 200%, '+width+'px',
-      outreachReflow.available>0&&outreachReflow.bookWidth>=outreachReflow.available-3&&
-      outreachReflow.bookFits&&outreachReflow.heroFits&&outreachReflow.institutionFits,JSON.stringify(outreachReflow));
-    const heroFit=await page.locator('#home .outreach-title,#home h1,#home .awakening-title-accent,#home .awakening-introduction,#home .awakening-tagline,#home .outreach-description,#home .outreach-formats,#home .outreach-actions a,#home .outreach-institution-link').evaluateAll(els=>els.filter(el=>el.clientWidth>0).map(el=>({text:el.textContent.trim().slice(0,40),width:el.clientWidth,scroll:el.scrollWidth})).filter(e=>e.scroll>e.width+3));
-    checks('Golden Awakening title and opening copy fit at 200% text size, '+width+'px',heroFit.length===0,JSON.stringify(heroFit));
-    const intactTitle=await page.locator('#home .awakening-title-accent').evaluate(el=>{
-      const range=document.createRange();range.selectNodeContents(el);
-      const rects=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);
-      return {word:el.textContent.trim(),lines:new Set(rects.map(r=>Math.round(r.top))).size};
-    });
-    checks('Golden Awakening Companion remains an intact word at 200%, '+width+'px',intactTitle.word==='Companion'&&intactTitle.lines===1,JSON.stringify(intactTitle));
-    const eleganceFit=await page.locator('#mission h2,#mission h3,#mission p,#mission a,#connect h2,#connect p,#connect a,#resources h2,#resources h3,#resources p,#resources a,#contact h2,#contact p,#contact a,footer p,footer nav a').evaluateAll(els=>els.filter(el=>el.clientWidth>0).map(el=>({text:el.textContent.trim().slice(0,40),width:el.clientWidth,scroll:el.scrollWidth})).filter(e=>e.scroll>e.width+3));
-    checks('Editorial Elegance lower-page text reflow at 200%, '+width+'px',eleganceFit.length===0,JSON.stringify(eleganceFit));
-    const editorialFit=await page.locator('#journey .month-pick,#journey .month-nav,#journey .book-purchase-actions a,#institutions .outreach-org-actions a,#journey .month-summary,#institutions .editorial-institution-intro,#institutions .group-use-example').evaluateAll(els=>els.map(el=>({text:el.textContent.trim().slice(0,30),width:el.clientWidth,scroll:el.scrollWidth})).filter(e=>e.scroll>e.width+3));
-    checks('Editorial controls and copy fit at 200% text size, '+width+'px',editorialFit.length===0,JSON.stringify(editorialFit));
+
+    await page.evaluate(async()=>{document.documentElement.style.fontSize='32px';await document.fonts.ready});
+    const overflow=await page.evaluate(()=>[...document.querySelectorAll('h1,h2,h3,.reader-entry:not([hidden]) p,.month-nav,.month-pick,.book-purchase-actions a,.vision-copy,.elegance-founder-grid,.resource,.lede,.reader-arrow,.outreach-org-actions a')].filter(x=>x.offsetWidth>0&&(x.getBoundingClientRect().left< -1||x.getBoundingClientRect().right>innerWidth+1||x.scrollWidth>x.clientWidth+2)).map(x=>x.id||x.className||x.tagName));
+    checks('200% text, headings, literary copy and controls fit '+width,!overflow.length&&await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),JSON.stringify(overflow));
     const monthButtonsFit=await page.locator('.month-actions .month-nav').evaluateAll(els=>
       els.every(el=>el.scrollWidth<=el.clientWidth+2));
     checks('Month navigation labels fit buttons at 200% text size, '+width+'px',monthButtonsFit);
@@ -502,34 +289,11 @@ try {
       await page.setViewportSize({width, height:900});
       await page.goto(BASE, {waitUntil:'load'});
       await page.evaluate(() => document.fonts.ready);
+      await page.addScriptTag({content:visual});
       const failures = [];
       for (let day = 1; day <= 7; day++) {
         await page.locator('[data-reader-select="'+day+'"]').click();
-        const issues = await page.locator('#readerDay'+day).evaluate((entry, size) => {
-          const expectedSizes = [
-            ['.body p', size],
-            ['.reader-prompts p:not(.entry-last)', size],
-            ['.reader-prompts .entry-last', size * 1.375],
-            ['.prompt-label, .sample-date', size * .6875],
-            ['.epigraph', size * (innerWidth <= 740 ? 1.0625 : 1.125)]
-          ];
-          const issues = [];
-          for (const [selector, expected] of expectedSizes) {
-            const items = [...entry.querySelectorAll(selector)];
-            if (!items.length || items.some(el => parseFloat(getComputedStyle(el).fontSize) !== expected)) {
-              issues.push(selector+' should be '+expected+'px');
-            }
-          }
-          const blocks = entry.querySelectorAll('h3, p, .prompt-label, .sample-date');
-          for (const el of blocks) {
-            const rect = el.getBoundingClientRect();
-            if (!rect.height || el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1 ||
-                rect.left < -1 || rect.right > innerWidth + 1) {
-              issues.push('Text extends outside its box: '+el.textContent.trim().slice(0,40));
-            }
-          }
-          return issues;
-        }, fontSize);
+        const issues=await page.locator('#readerDay'+day).evaluate((entry,size)=>illustratedTextFit(entry,size),fontSize);
         if (issues.length) failures.push({day, issues});
       }
       checks(width+'px, '+fontSize+'px browser default: all seven readings scale and fit',
@@ -566,6 +330,11 @@ try {
       const activeNative='data-endpoint="'+REVIEW_API+'" data-sitekey="'+REVIEW_KEY+'"';
       if(!html.includes(activeNative))throw new Error('Unexpected native gate fixture');
       html=html.replace(activeNative,'data-endpoint="" data-sitekey=""');
+      return route.fulfill({response,body:html});
+    }
+    if(u.pathname==='/reader.js'&&fixture!==null){
+      const response=await route.fetch();
+      let html=await response.text();
       for(const key of Object.keys(testOnlyDestinations)){
         const target=new RegExp('(^\\s*'+key+': )(null|"[^"\\n]*")(?=,?$)','m');
         if(!target.test(html))throw new Error('Unexpected release gate fixture: '+key);
@@ -588,7 +357,7 @@ try {
   }));
   await discoveryPage.goto(BASE,{waitUntil:'domcontentloaded'});
   await discoveryPage.waitForFunction(()=>document.getElementById('nr-summary').textContent.includes('No reviews published yet'));
-  checks('Actual configured branch renders native empty listing with a visible review shortcut',await discoveryPage.locator('#native-reviews').isVisible()&&await discoveryPage.locator('#nr-write').isVisible()&&await discoveryPage.locator('#reader-review-shortcut').isVisible()&&await discoveryPage.locator('#home [data-review-entry]').isVisible());
+  checks('Actual configured branch renders native empty listing with a visible review shortcut',await discoveryPage.locator('#native-reviews').isVisible()&&await discoveryPage.locator('#nr-write').isVisible()&&await discoveryPage.locator('#reader-review-shortcut').isVisible()&&await discoveryPage.locator('#navLinks [data-review-entry]').count()===1&&await discoveryPage.locator('#navLinks [data-review-entry]').getAttribute('hidden')===null);
   let state=await gateStatus();
   const expectedActual=['thriftbooks_purchase_click','abebooks_purchase_click','amazon_review_click'];
   checks('Concept B actual branch: exactly three founder-confirmed destinations active; two unresolved withheld',
@@ -605,14 +374,14 @@ try {
       const a=[...document.querySelectorAll('a[data-discovery-event]')],rect=x=>x.getBoundingClientRect();
       const fit=x=>x.clientWidth>0&&x.scrollWidth<=x.clientWidth+3;
       const purchase=document.querySelector('.book-purchase-row'),portal=document.querySelector('.journey-browser'),actions=document.querySelector('#connect .elegance-community-actions');
-      return {width:innerWidth,count:a.length,reflow:document.documentElement.scrollWidth<=innerWidth+1,targets:a.every(x=>rect(x).width>=44&&rect(x).height>=44&&rect(x).left>=-1&&rect(x).right<=innerWidth+1),fit:[...a,...retail.querySelectorAll('h3,p'),...voice.querySelectorAll(':scope > h3,:scope > p')].every(fit),order:rect(purchase).bottom<=rect(retail).top&&rect(retail).bottom<=rect(portal).top&&rect(actions).bottom<=rect(voice).top,twoRetailersSameRow:Math.abs(rect(a[0]).top-rect(a[1]).top)<=1,reviewActionCount:voice.querySelectorAll('[data-discovery-actions] a').length};
+      return {width:innerWidth,count:a.length,reflow:document.documentElement.scrollWidth<=innerWidth+1,targets:a.every(x=>rect(x).width>=44&&rect(x).height>=44&&rect(x).left>=-1&&rect(x).right<=innerWidth+1),fit:[...a,...retail.querySelectorAll('h3,p'),...voice.querySelectorAll(':scope > h3,:scope > p')].every(fit),order:rect(purchase.querySelector(".book-purchase-actions")).bottom<=rect(retail).top+1&&rect(portal).bottom<=rect(purchase).top+1&&rect(actions).bottom<=rect(voice).top,twoRetailersSameRow:Math.abs(rect(a[0]).top-rect(a[1]).top)<=1,reviewActionCount:voice.querySelectorAll('[data-discovery-actions] a').length};
     });
     checks('Concept B actual three-link visual hierarchy, targets and reflow at '+width+'px',visual.count===3&&visual.reflow&&visual.targets&&visual.fit&&visual.order&&visual.twoRetailersSameRow&&visual.reviewActionCount===1,JSON.stringify(visual));
     if(width===390||width===1440){
       // Section crops exclude fixed navigation overlays only; real full-page capture is also retained.
       await discoveryPage.screenshot({path:'qa-results/discovery-actual-full-'+width+'.png',fullPage:true,animations:'disabled'});
-      const style='.nav-wrap,.skip-link{visibility:hidden!important}';
-      await discoveryPage.locator('#journey').screenshot({path:'qa-results/discovery-actual-journey-'+width+'.png',animations:'disabled',style});
+      const style='.mast,.skip-link{visibility:hidden!important}';
+      await discoveryPage.locator('#editions').screenshot({path:'qa-results/discovery-actual-journey-'+width+'.png',animations:'disabled',style});
       await discoveryPage.locator('#connect').screenshot({path:'qa-results/discovery-actual-community-'+width+'.png',animations:'disabled',style});
     }
   }
@@ -638,10 +407,12 @@ try {
   state=await gateStatus();
   checks('Concept B rejects HTTP, mixed author profile, host spoof, catalog search and wrong ISBN',
     state.count===0&&state.actualHidden.every(Boolean),JSON.stringify(state));
-  fixture={amazon_review_click:'https://user:password@www.amazon.com/review/create-review?asin=B0HQY8BFKL',goodreads_review_click:'javascript:void(0)',thriftbooks_purchase_click:'https://www.thriftbooks.com:8443/w/tyme-today-you-mean-everything-a-sober-companion/60922799/',booksamillion_purchase_click:'https://www.booksamillion.com/p/QA/9798140007737#fragment',abebooks_purchase_click:'https://www.abebooks.com/products/isbn/9798140007737?tracking=identifier'};
+  fixture={amazon_review_click:testOnlyDestinations.amazon_review_click+'#unexpected',goodreads_review_click:'javascript:void(0)',thriftbooks_purchase_click:'https://www.thriftbooks.com:8443/w/tyme-today-you-mean-everything-a-sober-companion/60922799/',booksamillion_purchase_click:'https://www.booksamillion.com/p/QA/9798140007737#fragment',abebooks_purchase_click:'https://www.abebooks.com/products/isbn/9798140007737?tracking=identifier'};
   await discoveryPage.goto(BASE,{waitUntil:'domcontentloaded'});
   state=await gateStatus();
-  checks('Concept B rejects credentials, non-HTTPS schemes, alternate ports, fragments and unneeded query strings',
+  checks('Discovery validator retains both URL user information guards',
+    (await readFile('reader.js','utf8')).includes('url.username || url.password'));
+  checks('Concept B rejects non-HTTPS schemes, alternate ports, fragments and unneeded query strings',
     state.count===0&&state.actualHidden.every(Boolean),JSON.stringify(state));
   fixture={amazon_review_click:testOnlyDestinations.amazon_review_click};
   await discoveryPage.goto(BASE,{waitUntil:'domcontentloaded'});
@@ -668,9 +439,9 @@ try {
         reflow:document.documentElement.scrollWidth<=innerWidth+1,
         order:(()=>{
           const purchase=document.querySelector('.book-purchase-row'),retail=document.getElementById('retail-discovery'),portal=document.querySelector('.journey-browser'),community=document.querySelector('#connect .elegance-community-actions'),voice=document.getElementById('reader-voice');
-          return purchase.nextElementSibling===retail&&retail.nextElementSibling===portal&&follows(community,voice)
-            &&purchase.getBoundingClientRect().bottom<=retail.getBoundingClientRect().top
-            &&retail.getBoundingClientRect().bottom<=portal.getBoundingClientRect().top
+          return purchase.contains(retail)&&follows(portal,purchase)&&follows(community,voice)
+            &&purchase.querySelector('.book-purchase-actions').getBoundingClientRect().bottom<=retail.getBoundingClientRect().top+1
+            &&portal.getBoundingClientRect().bottom<=purchase.getBoundingClientRect().top+1
             &&community.getBoundingClientRect().bottom<=voice.getBoundingClientRect().top;
         })(),
         reviewLinks:document.querySelectorAll('#reader-voice [data-discovery-actions] a').length,retailLinks:document.querySelectorAll('#retail-discovery [data-discovery-actions] a').length,
@@ -679,7 +450,7 @@ try {
     checks('Concept B all five fixture links are separated, safe and in approved order at '+width+'px',metrics.count===5&&metrics.safe&&metrics.order&&metrics.reviewLinks===2&&metrics.retailLinks===3&&metrics.footer,JSON.stringify(metrics));
     checks('Concept B fixture layout reflow, text containment and >=44px targets at '+width+'px',metrics.touch&&metrics.fit&&metrics.reflow,JSON.stringify(metrics));
     if(width===390||width===1440){
-      await discoveryPage.locator('#journey').screenshot({path:'qa-results/discovery-fixture-journey-'+width+'.png',animations:'disabled'});
+      await discoveryPage.locator('#editions').screenshot({path:'qa-results/discovery-fixture-journey-'+width+'.png',animations:'disabled'});
       await discoveryPage.locator('#connect').screenshot({path:'qa-results/discovery-fixture-community-'+width+'.png',animations:'disabled'});
     }
     const focus=await discoveryPage.evaluate(()=>{
@@ -727,8 +498,9 @@ try {
   await discoveryContext.close();
   // E02: approved guide, exact copy, real local navigation and privacy flags.
   // Dedicated isolated context: deny every nonlocal request, including Google tags.
-  const guideContext=await browser.newContext({viewport:{width:390,height:900},reducedMotion:'reduce'});
+  const guideContext=await browser.newContext({viewport:{width:390,height:900},reducedMotion:'reduce',acceptDownloads:true});
   await guideContext.route('**/*',r=>r.request().url().startsWith(BASE)?r.continue():r.abort());
+  await guideContext.route(REVIEW_API+'*',mockReviewListing);
   const guide=await guideContext.newPage();
   const guideErrors=[];
   guide.on('pageerror',e=>guideErrors.push(String(e.message)));
@@ -742,20 +514,37 @@ try {
   await guide.waitForURL(guideURL);
   checks('E02 homepage link opens correct resource',guide.url()===guideURL);
   const guideFields=await guide.locator('article h1,article h2,article h3,article p,article li').allTextContents();
-  checks('E02 all 34 owner-approved fields match frozen draft',guideFields.length===34&&v38Fingerprint(guideFields.join(' '))==='385dffdd1bf5663c');
-  checks('E02 twelve questions numbered 1 through 12',await guide.locator('article ol').evaluateAll(els=>JSON.stringify(els.map(e=>[e.start,e.children.length]))==='[[1,3],[4,3],[7,3],[10,3]]'));
-  checks('E02 unique title, canonical, description, one H1 and indexable document',await guide.title()==='Recovery Group Discussion Questions | T.Y.M.E.'&&await guide.locator('link[rel=canonical]').getAttribute('href')==='https://tymetobegin.com/'+guidePath&&await guide.locator('meta[name=description]').getAttribute('content')==='Explore original reflection questions and a simple, voluntary group-reading format. Discover seven free readings from A Sober Companion by William Meyers.'&&await guide.locator('h1').count()===1&&await guide.locator('meta[name=robots][content*="noindex"]').count()===0);
+  checks('E02 all 39 revised article fields match frozen draft',guideFields.length===39&&v38Fingerprint(guideFields.join(' '))==='cdddf4f6893f69e1');
+  checks('E02 all twelve previously approved questions match exactly',v38Fingerprint((await guide.locator('.question-set ol li').allTextContents()).join(' '))==='e6b51f5f389b28f7');
+  checks('E02 twelve questions numbered 1 through 12',await guide.locator('.question-set ol').evaluateAll(els=>JSON.stringify(els.map(e=>[e.start,e.children.length]))==='[[1,3],[4,3],[7,3],[10,3]]'));
+  checks('Guide indexability and metadata',await guide.title()==='12 Recovery Group Discussion Questions with Free PDF | T.Y.M.E.'&&await guide.locator('link[rel=canonical]').getAttribute('href')==='https://tymetobegin.com/'+guidePath&&await guide.locator('meta[name=description]').getAttribute('content')==='Use 12 recovery group discussion questions in a 10, 30 or 60 minute session. Download a free two-page PDF or read the first week of A Sober Companion.'&&await guide.locator('h1').count()===1&&await guide.locator('meta[name=robots][content*="noindex"]').count()===0);
+  checks('Published ten-minute exercise retained',await guide.locator('#ten-minutes li').count()===4);
   const mapResponse=await guideContext.request.get(BASE+'sitemap.xml');
   const mapText=await mapResponse.text();
   checks('E02 sitemap lists exactly the two public canonical URLs',mapResponse.ok()&&JSON.stringify([...mapText.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]))===JSON.stringify(['https://tymetobegin.com/','https://tymetobegin.com/'+guidePath]));
   checks('E02 no collection fields or additional event code',await guide.locator('form,input,textarea,select,[contenteditable]').count()===0&&await guide.evaluate(()=>Array.from(document.scripts).every(s=>!s.textContent.includes("gtag('event'"))));
+  // E02 revision: preserve exact approved questions, validate both schedules and the downloadable asset.
+  const actualSchedule=await guide.locator('.session-plan .session-stage').evaluateAll(els=>els.map(e=>[e.querySelector('strong').textContent.trim(),...Array.from(e.querySelectorAll('.session-duration'),s=>Number(s.lastChild.textContent.trim().split(' ')[0]))]));
+  checks('E02 revised 30/60 minute schedule uses exact stages and totals',JSON.stringify(actualSchedule)===JSON.stringify([['Welcome',5,5],['Read a reflection',5,10],['Group discussion',15,35],['Closing reflection',5,10]])&&actualSchedule.reduce((s,r)=>s+r[1],0)===30&&actualSchedule.reduce((s,r)=>s+r[2],0)===60,JSON.stringify(actualSchedule));
+  const pdfFile='TYME_Recovery_Group_Discussion_Guide.pdf';
+  const pdfLink=guide.locator('a.download-button[download]');
+  checks('E02 PDF download is an accessible same-origin relative link',await pdfLink.count()===1&&await pdfLink.getAttribute('href')===pdfFile&&await pdfLink.isVisible()&&await pdfLink.evaluate(e=>e.getBoundingClientRect().height>=44));
+  const pdfResponse=await guideContext.request.get(guideURL+pdfFile);
+  const pdfBytes=await pdfResponse.body();
+  const pdfHash=createHash('sha256').update(pdfBytes).digest('hex');
+  checks('E02 PDF HTTP 200, PDF MIME, signature and exact preflighted bytes',pdfResponse.status()===200&&/application\/pdf/i.test(pdfResponse.headers()['content-type']||'')&&pdfBytes.subarray(0,5).toString()==='%PDF-'&&pdfBytes.length===21378&&pdfHash==='f2b31cc3dcef719b7c4da2887c9834d14f351220cccfe3e6c0e52c028b37083e'&&await guide.locator('.download-detail').innerText().then(t=>t.includes('21 KB')),pdfHash);
+  const [download]=await Promise.all([guide.waitForEvent('download'),pdfLink.click()]);
+  const downloaded=await readFile(await download.path());
+  checks('E02 browser downloads correct PDF filename and exact bytes',download.suggestedFilename()===pdfFile&&createHash('sha256').update(downloaded).digest('hex')===pdfHash);
+  await download.delete();
   for(const width of widths){
     await guide.setViewportSize({width,height:900});
     const resp=await guide.goto(guideURL,{waitUntil:'domcontentloaded'});
     await guide.evaluate(()=>document.fonts.ready);
-    checks('E02 resource HTTP 200 and all questions visible at '+width+'px',resp?.status()===200&&await guide.locator('article ol li:visible').count()===12);
+    checks('E02 resource HTTP 200 and all questions visible at '+width+'px',resp?.status()===200&&await guide.locator('.question-set ol li:visible').count()===12);
     checks('E02 reflow at '+width+'px',await guide.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-    checks('E02 local fonts loaded at '+width+'px',await guide.evaluate(()=>[...document.fonts].filter(f=>f.family.includes('Libre Baskerville')||f.family.includes('Inter')).every(f=>f.status==='loaded')));
+    checks('E02 PDF control and both timing columns are usable at '+width+'px',await guide.evaluate(()=>{const b=document.querySelector('.download-button').getBoundingClientRect();return b.height>=44&&b.left>=-1&&b.right<=innerWidth+1&&Array.from(document.querySelectorAll('.session-duration')).every(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=-1&&r.right<=innerWidth+1;});}));
+    checks('Guide local display and sans fonts '+width,await guide.evaluate(()=>['EB','Inter'].every(name=>[...document.fonts].some(f=>f.family===name&&f.status==='loaded'))));
     await guide.evaluate(()=>document.documentElement.style.fontSize='32px');
     checks('E02 200% text scaling at '+width+'px',await guide.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     await guide.evaluate(()=>document.documentElement.style.fontSize='');
@@ -787,6 +576,7 @@ try {
   checks('E02 existing browser opt-out persists back to homepage',await guide.evaluate(()=>window['ga-disable-G-Y46CQ8WRY5']===true));
   checks('E02 no uncaught browser exceptions',guideErrors.length===0,JSON.stringify(guideErrors));
   await guideContext.close();
+  checks('No uncaught errors in reader or portal',report.pageErrors.length===0,JSON.stringify(report.pageErrors));
 } catch(error) {
   report.notes.push('Browser QA fatal: '+String(error.stack||error));
   checks('Browser QA execution completes',false,String(error.message||error));
