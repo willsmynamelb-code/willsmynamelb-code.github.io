@@ -155,7 +155,12 @@ try{
  await page.setViewportSize({width:1440,height:900});await load('populated');await button(page,'nr-write').click();await page.waitForFunction(()=>window.fixtureChallenge?.size==='flexible');
  await button(page,'nr-comment').fill('Synthetic rotation draft');await button(page,'nr-name').fill('Synthetic rotation name');await page.getByRole('radio',{name:'3 stars',exact:true}).check();await button(page,'nr-consent').check();
  await page.evaluate(()=>{window.fixturePreviousChallenge=window.fixtureChallenge;window.fixtureHoldNext=true});
- await page.setViewportSize({width:390,height:900});await page.waitForFunction(()=>window.fixtureChallenge?.size==='compact');
+ // Check the 300 px field threshold on both sides with the new page margins.
+ await page.setViewportSize({width:390,height:900});
+ const phone=await widgetFit();
+ record('390px phone retains the flexible challenge when at least 300px is available',phone.available>=300&&phone.size==='flexible'&&phone.fits&&await page.evaluate(()=>window.fixtureRenderCount===1),JSON.stringify(phone));
+ await page.setViewportSize({width:320,height:900});
+ await page.waitForFunction(()=>{const w=document.getElementById('nr-challenge').clientWidth;return w>0&&w<300&&window.fixtureChallenge?.size==='compact'});
  const resized=await widgetFit();record('Desktop-to-mobile resize replaces flexible challenge exactly once and contains compact widget',resized.fits&&await page.evaluate(()=>window.fixtureRenderCount===2&&window.fixtureRemoveCount===1),JSON.stringify(resized));
  await verify('Resize preserves draft, rating and consent',async()=>await button(page,'nr-comment').inputValue()==='Synthetic rotation draft'&&await button(page,'nr-name').inputValue()==='Synthetic rotation name'&&await page.getByRole('radio',{name:'3 stars',exact:true}).isChecked()&&await button(page,'nr-consent').isChecked());
  await page.evaluate(()=>window.fixturePreviousChallenge.callback('synthetic-token'));const beforeResizePost=posts.length;await button(page,'nr-submit').click();await waitText(page,'nr-form-status','Complete the spam verification');
