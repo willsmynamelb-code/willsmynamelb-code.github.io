@@ -1,5 +1,15 @@
 (()=>{
 'use strict';
+    // Keep older bookmarks and printed links to the former home section useful.
+    // Without scripts the fragment still lands on the group link in the footer.
+    function followOldGroupLink(){
+      if(location.hash==='#institutions'||location.hash==='#institutions-title'){
+        location.replace('/resources/recovery-group-discussion-questions/#institutions');
+      }
+    }
+    window.addEventListener('hashchange',followOldGroupLink);
+    followOldGroupLink();
+
     /* First-week reader: one complete reflection at a time, including keyboard navigation. */
     const readingButtons=Array.from(document.querySelectorAll('[data-reader-select]'));
     const readingEntries=Array.from(document.querySelectorAll('[data-reader-day]'));

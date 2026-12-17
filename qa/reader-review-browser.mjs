@@ -123,7 +123,7 @@ try{
      const audit=await new AxeBuilder({page}).include('#navLinks').withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
      const violations=audit.violations.map(v=>({id:v.id,impact:v.impact,targets:v.nodes.map(n=>n.target)}));
      record('Visible navigation Axe no serious/critical issues '+width+'px',!violations.some(v=>['serious','critical'].includes(v.impact)),JSON.stringify(violations));
-     if(width===1152)record('Intermediate-width menu exposes homepage and group paths',await page.locator('.mast a[href="#home"]').isVisible()&&await page.locator('#navLinks a[href="#institutions"]').isVisible());
+     if(width===1152)record('Intermediate-width menu exposes homepage and group paths',await page.locator('.mast a[href="#home"]').isVisible()&&await page.locator('#navLinks a[href="/resources/recovery-group-discussion-questions/#institutions"]').isVisible());
      await nav.click();return visible&&target&&await page.evaluate(()=>location.hash==='#reader-voice')&&(!mobile||await menu.getAttribute('aria-expanded')==='false');
    });
    const home=await layout();record('Default review layout fits '+width+'px',Object.values(home).every(Boolean),JSON.stringify(home));
