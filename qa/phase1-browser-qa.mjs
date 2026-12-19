@@ -85,7 +85,7 @@ try {
       ['.mast [data-review-entry]:visible','#reader-voice','#reader-voice-title'],
       ['.choices .read','#development','#reader-title'],
       ['.mast .buy','#editions','#ed-title'],
-      ['.choices .explore','#editions','#ed-title'],
+      [width<=740?'.volume':'.choices .explore','#editions','#ed-title'],
       ['#navLinks a[href="#vision"]','#vision','#vision-title'],
       ['#navLinks a[href="#mission"]','#mission','#about'],
       ['#navLinks a[href="#reader-voice"]','#reader-voice','#reader-voice-title']
@@ -530,7 +530,7 @@ try {
   await guide.goto(BASE,{waitUntil:'load'});
   checks('Separate edition, workshop and reader actions without parameters',await guide.evaluate(()=>{
     const names=['tyme_editions_open','tyme_workshop_open','tyme_reader_open'];
-    for(const css of ['.choices .explore','.reader-tools a','.choices .read']){
+    for(const css of ['.volume','.reader-tools a','.choices .read']){
       const link=document.querySelector(css);
       link.addEventListener('click',e=>e.preventDefault(),{once:true});
       link.click();
