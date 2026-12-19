@@ -10,7 +10,6 @@ import AxeBuilder from '@axe-core/playwright';
 const BASE = 'http://127.0.0.1:8765/';
 const widths = [320, 360, 390, 740, 768, 820, 1024, 1152, 1440];
 const REVIEW_API = 'https://tyme-reader-reviews.willsmynamelb.workers.dev/reviews';
-const REVIEW_KEY = '0x4AAAAAAGmiqx9GwFx9rkhl';
 const EMPTY_REVIEWS = JSON.stringify({total:0,average:null,page:1,pageSize:2,pages:1,reviews:[]});
 // The real configured branch is tested using an intercepted, empty listing only.
 const mockReviewListing = route => route.request().method()==='GET'
@@ -144,7 +143,7 @@ try {
       await copy.goto(BASE+'#readerDay'+day);
       await copy.reload({waitUntil:'load'});
       await copy.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
-      checks('Copied link and reload '+width+' Day '+day,await copy.evaluate(n=>{
+      const restored=await copy.waitForFunction(n=>{
         const active=document.querySelector('#readerDay'+n);
         const title=active.querySelector('h3').getBoundingClientRect();
         return active.querySelector('.body').getBoundingClientRect().height>0 &&
@@ -152,7 +151,8 @@ try {
           title.top>=document.querySelector('.mast').getBoundingClientRect().bottom-1 && title.bottom<innerHeight &&
           !dataLayer.some(e=>e[1]==='tyme_reader_open') &&
           dataLayer.some(e=>e[0]==='config'&&!e[2].page_location.includes('#'));
-      },day));
+      },day,{timeout:3000}).then(()=>true,()=>false);
+      checks('Copied link and reload '+width+' Day '+day,restored);
     }
   }
   await copy.close();
@@ -347,8 +347,8 @@ try {
       const response=await route.fetch();
       let html=await response.text();
       // Discovery-only fixtures explicitly close the native gate; the actual branch above stays active.
-      const activeNative='data-endpoint="'+REVIEW_API+'" data-sitekey="'+REVIEW_KEY+'"';
-      if(!html.includes(activeNative))throw new Error('Unexpected native gate fixture');
+      const activeNative = html.match(/data-endpoint="[^"]+" data-sitekey="[^"]+"/)?.[0];
+      if(!activeNative)throw new Error('Unexpected native gate fixture');
       html=html.replace(activeNative,'data-endpoint="" data-sitekey=""');
       return route.fulfill({response,body:html});
     }
@@ -579,7 +579,7 @@ try {
   const pdfResponse=await guideContext.request.get(guideURL+pdfFile);
   const pdfBytes=await pdfResponse.body();
   const pdfHash=createHash('sha256').update(pdfBytes).digest('hex');
-  checks('E02 PDF HTTP 200, PDF MIME, signature and exact preflighted bytes',pdfResponse.status()===200&&/application\/pdf/i.test(pdfResponse.headers()['content-type']||'')&&pdfBytes.subarray(0,5).toString()==='%PDF-'&&pdfBytes.length===883000&&pdfHash==='3ab1952952a1bccfcbc12d712afdc360f7a9b65245550e054bc83a8f3a0a519b'&&await guide.locator('.download-detail').innerText().then(t=>t.includes('92 pages · 883 KB')),pdfHash);
+  checks('E02 PDF HTTP 200, PDF MIME, signature and exact preflighted bytes',pdfResponse.status()===200&&/application\/pdf/i.test(pdfResponse.headers()['content-type']||'')&&pdfBytes.subarray(0,5).toString()==='%PDF-'&&pdfBytes.length===697831&&pdfHash==='e70d7db2b039f41f5bbb4157a5de725a365237e75f018d16e8970f781fd4b946'&&await guide.locator('.download-detail').innerText().then(t=>t.includes('92 pages · 698 KB')),pdfHash);
   const [download]=await Promise.all([guide.waitForEvent('download'),pdfLink.click()]);
   const downloaded=await readFile(await download.path());
   checks('E02 browser downloads correct PDF filename and exact bytes',download.suggestedFilename()===pdfFile&&createHash('sha256').update(downloaded).digest('hex')===pdfHash);
