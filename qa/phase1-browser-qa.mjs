@@ -122,6 +122,7 @@ try {
   await verify('Day 1 initial state and disabled Previous',async()=>await page.locator('#reader-page').textContent()==='1 / 7' && await page.locator('#reader-prev').isDisabled());
   for(let day=1;day<=7;day++) {
     await page.locator('[data-reader-select="'+day+'"]').click();
+    checks('Day '+day+' updates bookmark',new URL(page.url()).hash==='#readerDay'+day);
     await verify('Jan '+day+' complete V38 wording',async()=>await reflectionFingerprint(page,day)===v38Fingerprints[day-1]);
     await verify('Day '+day+' selects only its own full reflection',async()=>{
       return await page.locator('#reader-page').textContent()===day+' / 7'
@@ -135,6 +136,31 @@ try {
     const finish=await page.locator('#reader-finish').textContent();
     return await page.locator('#reader-next').isDisabled() && /January 7 selected/.test(finish) && !/week is complete/i.test(finish);
   });
+  checks('One Day 7 editions invitation',await page.locator('.reading-return a[href="#editions"]:visible,#reader-finish a[href="#editions"]:visible').count()===1);
+  const copy=await context.newPage();
+  for(const width of [390,1440]){
+    await copy.setViewportSize({width,height:844});
+    for(let day=1;day<=7;day++){
+      await copy.goto(BASE+'#readerDay'+day);
+      await copy.reload({waitUntil:'load'});
+      await copy.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
+      checks('Copied link and reload '+width+' Day '+day,await copy.evaluate(n=>{
+        const active=document.querySelector('#readerDay'+n);
+        const title=active.querySelector('h3').getBoundingClientRect();
+        return active.querySelector('.body').getBoundingClientRect().height>0 &&
+          document.querySelector('[data-reader-select="'+n+'"]').getAttribute('aria-pressed')==='true' &&
+          title.top>=document.querySelector('.mast').getBoundingClientRect().bottom-1 && title.bottom<innerHeight &&
+          !dataLayer.some(e=>e[1]==='tyme_reader_open') &&
+          dataLayer.some(e=>e[0]==='config'&&!e[2].page_location.includes('#'));
+      },day));
+    }
+  }
+  await copy.close();
+  await page.goBack();
+  await page.waitForSelector('#readerDay6 .body');
+  await page.goForward();
+  await page.waitForSelector('#readerDay7 .body');
+  checks('History restores days without new counted opens',await page.evaluate(()=>dataLayer.filter(e=>e[1]==='tyme_reader_open').length===7));
   await page.locator('#reader-prev').click();
   await verify('Previous day navigation',async()=>await page.locator('#reader-page').textContent()==='6 / 7');
   await page.locator('[data-reader-select="3"]').focus();
@@ -255,6 +281,8 @@ try {
   checks('Analytics opt-out blocks tracking in browser',opted.flag===true && opted.saved==='1',JSON.stringify(opted));
   // The public opt-out page's re-enable link navigates to the homepage.
   // Test that real cross-document flow, not a same-document fragment jump.
+  await optPage.evaluate(()=>document.querySelector('[data-reader-select="4"]').click());
+  checks('Reader intent respects opt-out',await optPage.evaluate(()=>!dataLayer.some(e=>e[1]==='tyme_reader_open')));
   await optPage.goto(BASE+'analytics-off.html',{waitUntil:'domcontentloaded'});
   await optPage.goto(BASE+'#tyme-analytics-on',{waitUntil:'domcontentloaded'});
   const optedBack=await optPage.evaluate(()=>({flag:window['ga-disable-G-Y46CQ8WRY5'],saved:localStorage.getItem('tyme_analytics_opt_out_v1')}));
@@ -500,6 +528,16 @@ try {
   const guidePath='resources/recovery-group-discussion-questions/';
   const guideURL=BASE+guidePath;
   await guide.goto(BASE,{waitUntil:'load'});
+  checks('Separate edition, workshop and reader actions without parameters',await guide.evaluate(()=>{
+    const names=['tyme_editions_open','tyme_workshop_open','tyme_reader_open'];
+    for(const css of ['.choices .explore','.reader-tools a','.choices .read']){
+      const link=document.querySelector(css);
+      link.addEventListener('click',e=>e.preventDefault(),{once:true});
+      link.click();
+    }
+    const hits=dataLayer.filter(e=>names.includes(e[1]));
+    return hits.length===3&&hits.every((e,i)=>e[1]===names[i]&&e.length===2);
+  }));
   const guideLink=guide.locator('.reader-tools a');
   checks('E02 one contextual crawlable home link, accessible touch target',await guideLink.count()===1&&await guideLink.getAttribute('href')==='/'+guidePath&&await guideLink.isVisible()&&await guideLink.evaluate(e=>e.getBoundingClientRect().height>=44));
   await guideLink.click();
@@ -522,7 +560,16 @@ try {
   const mapResponse=await guideContext.request.get(BASE+'sitemap.xml');
   const mapText=await mapResponse.text();
   checks('E02 sitemap lists exactly the two public canonical URLs',mapResponse.ok()&&JSON.stringify([...mapText.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]))===JSON.stringify(['https://tymetobegin.com/','https://tymetobegin.com/'+guidePath]));
-  checks('E02 no collection fields or additional event code',await guide.locator('form,input,textarea,select,[contenteditable]').count()===0&&await guide.evaluate(()=>Array.from(document.scripts).every(s=>!s.textContent.includes("gtag('event'"))));
+  checks('Workshop has no fields collecting personal data',await guide.locator('form,input,textarea,select,[contenteditable]').count()===0);
+  checks('Aggregate inquiry click only, opt-out honored',await guide.evaluate(()=>{
+    const mail=document.querySelector('#facilitators a[href^="mailto:"]');
+    mail.addEventListener('click',event=>event.preventDefault());
+    mail.click();
+    window['ga-disable-G-Y46CQ8WRY5']=true;
+    mail.click();
+    const events=dataLayer.filter(e=>e[0]==='event');
+    return events.length===1&&events[0][1]==='tyme_workshop_inquiry'&&events[0].length===2;
+  }));
   const pdfFile = 'TYME_Workshop_Quick_Start_Approved.pdf';
   checks('Workshop and Quick Start preview links target the master',
     await guide.locator('.workshop-preview').getAttribute('href') === pdfFile + '#page=1' &&
@@ -532,7 +579,7 @@ try {
   const pdfResponse=await guideContext.request.get(guideURL+pdfFile);
   const pdfBytes=await pdfResponse.body();
   const pdfHash=createHash('sha256').update(pdfBytes).digest('hex');
-  checks('E02 PDF HTTP 200, PDF MIME, signature and exact preflighted bytes',pdfResponse.status()===200&&/application\/pdf/i.test(pdfResponse.headers()['content-type']||'')&&pdfBytes.subarray(0,5).toString()==='%PDF-'&&pdfBytes.length===4792710&&pdfHash==='a3dce2b013d154271a4ee546b165a5c6cf3c4fd0927c9de4a1c5930fa7e5f493'&&await guide.locator('.download-detail').innerText().then(t=>t.includes('92 pages · 4.8 MB')),pdfHash);
+  checks('E02 PDF HTTP 200, PDF MIME, signature and exact preflighted bytes',pdfResponse.status()===200&&/application\/pdf/i.test(pdfResponse.headers()['content-type']||'')&&pdfBytes.subarray(0,5).toString()==='%PDF-'&&pdfBytes.length===883000&&pdfHash==='3ab1952952a1bccfcbc12d712afdc360f7a9b65245550e054bc83a8f3a0a519b'&&await guide.locator('.download-detail').innerText().then(t=>t.includes('92 pages · 883 KB')),pdfHash);
   const [download]=await Promise.all([guide.waitForEvent('download'),pdfLink.click()]);
   const downloaded=await readFile(await download.path());
   checks('E02 browser downloads correct PDF filename and exact bytes',download.suggestedFilename()===pdfFile&&createHash('sha256').update(downloaded).digest('hex')===pdfHash);
@@ -555,6 +602,17 @@ try {
     const resp=await guide.reload({waitUntil:'domcontentloaded'});
     await guide.evaluate(()=>document.fonts.ready);
     checks('E02 resource HTTP 200 and all three page types visible at '+width+'px',resp?.status()===200&&await guide.locator('.workshop-outline li:visible').count()===3);
+    await guide.locator('.session-finder summary').evaluateAll(items=>items.forEach(item=>item.click()));
+    checks('All 30 workshop links and page references '+width,await guide.locator('.session-finder ol a').evaluateAll((links,file)=>links.length===30&&links.every((link,i)=>{
+      const n=3*i+3;
+      return link.getAttribute('href')===file+'#page='+n && link.getBoundingClientRect().height>=44 &&
+        link.querySelector('small').textContent==='Guide '+n+' · Reflection '+(n+1)+' · Worksheet '+(n+2);
+    }),pdfFile));
+    checks('Quick start timings and privacy '+width,await guide.evaluate(()=>{
+      const rows=[...document.querySelectorAll('.plan tbody tr')];
+      return rows.length===9&&[30,45,60].every((n,i)=>rows.reduce((sum,r)=>sum+(parseInt(r.cells[i+1].textContent)||0),0)===n)&&
+       document.querySelector('.plan').innerText.includes('keep their worksheets private');
+    }));
     checks('E02 reflow at '+width+'px',await guide.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     checks('Workshop PDF controls fit at '+width+'px',await guide.locator('.workshop-pdf-actions a').evaluateAll(els=>els.every(e=>{
       const r=e.getBoundingClientRect();

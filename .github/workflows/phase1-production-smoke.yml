@@ -6,6 +6,9 @@ on:
     branches: [main]
     paths:
       - index.html
+      - edition.css
+      - reader.js
+      - 'resources/recovery-group-discussion-questions/**'
       - phase1-illuminated.css
       - 'fonts/**'
       - 'qa/phase1-production-smoke.mjs'

@@ -141,7 +141,7 @@ try {
   check('Live contact links use approved mailbox',mail.length===2&&['inquiry','review%20removal'].every(s=>mail.includes('mailto:tymeprojectorg@gmail.com?subject=T.Y.M.E.%20'+s)));
   check('Live hero free sample, full book and institutional anchors',await page.locator('#home .outreach-primary').getAttribute('href')==='#development' && await page.locator('#home .outreach-secondary').getAttribute('href')==='#editions' && await page.locator('#navLinks .groups-nav').getAttribute('href')==='/resources/recovery-group-discussion-questions/#institutions');
   check('Live book edition CTA links directly to the purchase section',await page.locator('#reader-finish a[href="#editions"]').count()===1);
-  check('Live opening copy',await page.locator('.inscription .awakening-tagline').textContent()==='Your past does not define your future.'&&await page.locator('#home .outreach-description').textContent()==='Daily reflections for recovery, personal growth and the challenges of everyday life. Wherever you are in your journey, meaningful change can begin today.');
+  check('Live opening copy',await page.locator('.inscription .awakening-tagline').textContent()==='Your past does not define your future.'&&await page.locator('#home .outreach-description').textContent()==='Daily reflections for sobriety and addiction recovery. Try the first seven days, each with a question to sit with and one thing to practice.');
   check('Live purchase labels retain accessible Amazon names',await page.locator('#editions .book-purchase-actions a').evaluateAll(els=>els.length===3&&els.every(a=>a.getAttribute('aria-label')===a.textContent.trim().replace(' ↗','')+' on Amazon (opens in a new tab)')));
   check('Live duplicate book section absent; legacy anchor retained',await page.locator('.mission-first-book').count()===0&&await page.locator('#book').count()===1);
   // A clean browser context tests opt-out without writing data to the user's browser.
@@ -183,6 +183,10 @@ try {
     guideResponse.ok() &&
     await page.locator('.workshop-preview').getAttribute('href') === 'TYME_Workshop_Quick_Start_Approved.pdf#page=1' &&
     await page.locator('link[rel=canonical]').getAttribute('href') === guideURL);
+  check('Live workshop topics and HTML quick start',await page.locator('.session-finder ol a').count()===30 && await page.locator('.plan tbody tr').count()===9);
+  await page.goto(BASE+'#readerDay7');
+  await page.reload({waitUntil:'load'});
+  check('Live copied Day 7 opens full text and one edition invitation',await page.locator('#readerDay7 .body').isVisible()&&await page.locator('#reader-finish').isVisible()&&!await page.locator('.reading-return a[href="#editions"]').isVisible());
   check('No uncaught live-page JavaScript exceptions',errors.length===0,JSON.stringify(errors));
   for(const width of [390,1440]){
     await page.setViewportSize({width,height:900});

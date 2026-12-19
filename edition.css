@@ -842,3 +842,35 @@ body{container:page / inline-size}
     margin-top: 1rem;
   }
 }
+
+/* Workshop directory and facilitator's timetable */
+.workshop .session-finder {overflow-wrap:anywhere}
+.session-finder details {border-top:1px solid var(--hair)}
+.session-finder summary {
+  padding:.95rem 0;cursor:pointer;font:600 1rem/1.5 var(--sans);color:var(--ink)
+}
+.session-finder summary::marker {color:var(--russet)}
+.session-finder summary:hover,.session-finder details[open] summary {color:var(--russet)}
+.session-finder h2 {margin-bottom:.5rem}
+.session-finder .workshop-note {margin-bottom:1.25rem}
+.session-finder ol {padding-left:1.45rem;margin:0 0 1.25rem}
+.session-finder ol li {margin:0;padding-left:.2rem}
+.session-finder li::marker {color:var(--russet);font:550 .9rem var(--sans)}
+.session-finder a {display:block;padding:.6rem 0;line-height:1.18;min-height:44px;text-decoration:none}
+.session-finder a span {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.19em}
+.session-finder small {display:block;margin-top:.35rem;color:var(--sub);font:450 .88rem/1.5 var(--sans)}
+.session-finder .plan {padding:0 0 1rem}
+.session-finder .timetable {overflow:auto;margin:1.25rem 0}
+.session-finder table {width:100%;border-collapse:collapse;font:450 .95rem/1.4 var(--sans)}
+.session-finder th,.session-finder td {padding:.6rem .25rem;border-bottom:1px solid var(--hair);text-align:center}
+.session-finder th:first-child {text-align:left;width:48%}
+.session-finder thead {background:var(--vellum)}
+.session-finder tbody th {font-weight:500}
+@media(min-width:741px){
+  .session-finder a {display:flex;align-items:baseline;justify-content:space-between;gap:1rem}
+  .session-finder small {flex:none;margin-top:0}
+}
+@media print {
+  .session-finder details::details-content {content-visibility:visible}
+  .session-finder li,.session-finder tr {break-inside:avoid}
+}

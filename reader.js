@@ -73,6 +73,12 @@
       document.getElementById('reader-count').textContent='DAY '+selectedReadingDay+' OF 7';
       document.getElementById('reader-progress-fill').style.width=(selectedReadingDay/7*100)+'%';
       document.getElementById('reader-finish').hidden=selectedReadingDay!==7;
+      document.querySelector('.reading-return a[href="#editions"]').hidden=selectedReadingDay===7;
+      if(!options.restore){
+        const fragment='#readerDay'+selectedReadingDay;
+        if(location.hash!==fragment)history.pushState(null,'',fragment);
+        trackReaderEvent('tyme_reader_open');
+      }
       if(options.focusButton){readingButtons[selectedReadingDay-1].focus();}
       if(options.focusHeading){
         const heading=readingEntries[selectedReadingDay-1].querySelector('h3');
@@ -175,6 +181,7 @@
       button.addEventListener('click',()=>{
         expanded=!expanded;
         render();
+        if(expanded && anchor==='reading')trackReaderEvent('tyme_reader_open');
         if(!after)return;
         // The button moves with the end of the passage. Keep the reader in place.
         const next=expanded?panel.querySelector('.reader-entry:not([hidden]) .body, :scope > p:nth-child(2)'):button;
@@ -197,6 +204,27 @@
     }
     const openReading=disclosure('#reader-article','reading','Read the full reflection','Close reflection',
       ['#development','#reading-days','#reader-article',...readingEntries.map(entry=>'#'+entry.id)]);
+    // Restore the content before the browser positions a direct link. Back and
+    // Forward between different fragments also dispatch hashchange.
+    function restoreDay(){
+      const match=/^#readerDay([1-7])$/.exec(location.hash);
+      if(!match && location.hash!=='#development')return;
+      toggleTitles(false);
+      showReadingDay(match ? Number(match[1]) : 1,{restore:true,focusHeading:Boolean(match)});
+      if(match){
+        const fragment=location.hash;
+        requestAnimationFrame(()=>{
+          if(location.hash===fragment)readerArticle.scrollIntoView({block:'start',behavior:'instant'});
+        });
+      }
+    }
+    window.addEventListener('hashchange',restoreDay);
+    restoreDay();
+    document.querySelectorAll('a[href="#development"],a[href="#editions"],a[href^="/resources/recovery-group-discussion-questions/"]').forEach(link=>{
+      const action=link.hash==='#development'?'tyme_reader_open':
+        link.hash==='#editions'?'tyme_editions_open':'tyme_workshop_open';
+      link.addEventListener('click',()=>trackReaderEvent(action));
+    });
     enlarge.addEventListener('click',openReading);
     disclosure('.vision-copy','vision-story','Read the full Vision','Show less of the Vision',['#vision','#vision-intro','#more-vision-story']);
     disclosure('.elegance-purpose','purpose','The purpose behind T.Y.M.E.',null,['#more-purpose']);
