@@ -697,3 +697,148 @@ body{container:page / inline-size}
 @container page (max-width:20rem){
  .mast nav{gap:1.45vw}
 }
+
+/* Recovery workshop */
+.workshop header .wrap {
+  flex-wrap: wrap;
+}
+.workshop main.wrap {
+  width: min(90%, 68rem);
+  max-width: none;
+  padding-block: clamp(2rem, 5vw, 4.6rem);
+}
+.workshop .workshop-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 5rem);
+}
+.workshop h1 {
+  max-width: 12ch;
+  font-size: clamp(2.65rem, 6.4vw, 5.9rem);
+  line-height: .98;
+}
+.workshop .workshop-byline {
+  margin-top: .7rem;
+  color: var(--russet);
+  font: italic 1.5rem/1.3 var(--book);
+}
+.workshop .workshop-lead {
+  margin-top: 1.2rem;
+  max-width: 43ch;
+  font-size: clamp(1.17rem, 1.6vw, 1.35rem);
+  line-height: 1.5;
+}
+.workshop .workshop-download {
+  margin-top: 1.5rem;
+}
+.workshop .workshop-pdf-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35rem 1.25rem;
+}
+.workshop .workshop-preview {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 550;
+}
+.workshop .download-detail {
+  margin-top: .55rem;
+}
+.workshop .workshop-cover {
+  justify-self: center;
+  width: min(100%, 18rem);
+  box-shadow: 0 10px 30px #122b4026;
+}
+.workshop .workshop-outline {
+  margin-top: clamp(1.8rem, 4vw, 3rem);
+  padding: clamp(1rem, 3vw, 2rem);
+  background: var(--vellum);
+  border-block: 1px solid var(--hair);
+}
+.workshop .workshop-outline h2 {
+  margin-bottom: .9rem;
+  font-size: clamp(1.8rem, 3.3vw, 2.75rem);
+}
+.workshop .workshop-outline ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 2.3rem;
+  margin: 0;
+  padding-inline-start: 1.35em;
+  line-height: 1.55;
+}
+.workshop .workshop-outline li {
+  padding-inline-start: .15rem;
+  margin-top: 0;
+}
+.workshop .workshop-outline li::marker {
+  color: var(--russet);
+  font-weight: 600;
+}
+.workshop #facilitators {
+  margin-top: clamp(1.75rem, 4vw, 3rem);
+  padding-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+.workshop #facilitators h2 {
+  margin-bottom: .85rem;
+  font-size: clamp(2rem, 4vw, 3.25rem);
+}
+.workshop #facilitators p {
+  max-width: 64ch;
+}
+.workshop .workshop-note {
+  color: var(--sub);
+  font: .93rem/1.55 var(--sans);
+}
+.workshop .workshop-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.4rem;
+  margin-block: .65rem .15rem;
+}
+.workshop .workshop-links a,
+.resource-workshop a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 550;
+}
+.resource-workshop {
+  margin-top: .85rem;
+  padding-inline-start: .85rem;
+  border-inline-start: 2px solid var(--russet);
+}
+@media (max-width: 740px) {
+  .workshop header {
+    position: static;
+  }
+  .workshop .workshop-intro {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  .workshop .workshop-cover {
+    width: min(52%, 13rem);
+  }
+  .workshop .workshop-outline ol {
+    grid-template-columns: 1fr;
+    row-gap: .7rem;
+  }
+  .workshop header nav a:last-child {
+    display: flex;
+  }
+}
+@media print {
+  .workshop .workshop-intro {
+    display: block;
+  }
+  .workshop .workshop-cover,
+  .workshop .workshop-download {
+    display: none;
+  }
+  .workshop .workshop-outline {
+    margin-top: 1rem;
+  }
+}

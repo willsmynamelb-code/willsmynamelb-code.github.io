@@ -41,7 +41,7 @@ function check(name, passed, details='') {
   console.log((passed?'PASS ':'FAIL ')+name+(details?' :: '+details:''));
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const files = ["index.html", "edition.css", "reader.js", "reader-reviews.css", "reader-reviews.js", "tyme-sober-companion-cover.webp", "fonts/inter-latin-variable.woff2", "analytics-off.html", "robots.txt", "sitemap.xml", "resources/recovery-group-discussion-questions/index.html", "resources/recovery-group-discussion-questions/TYME_Recovery_Group_Discussion_Guide.pdf", "plates/cover-small.webp", "plates/dawn-small.avif", "plates/dawn-small.webp", "plates/dawn.avif", "plates/dawn.webp", "plates/evening.avif", "plates/evening.webp", "plates/garamond-italic.woff2", "plates/garamond-normal.woff2", "plates/mark.svg"];
+const files = ["index.html", "edition.css", "reader.js", "reader-reviews.css", "reader-reviews.js", "tyme-sober-companion-cover.webp", "fonts/inter-latin-variable.woff2", "analytics-off.html", "robots.txt", "sitemap.xml", "resources/recovery-group-discussion-questions/index.html", "resources/recovery-group-discussion-questions/TYME_Workshop_Quick_Start_Approved.pdf", "resources/recovery-group-discussion-questions/workshop-cover.webp", "plates/cover-small.webp", "plates/dawn-small.avif", "plates/dawn-small.webp", "plates/dawn.avif", "plates/dawn.webp", "plates/evening.avif", "plates/evening.webp", "plates/garamond-italic.woff2", "plates/garamond-normal.woff2", "plates/mark.svg"];
 await mkdir('qa-results/postrelease',{recursive:true});
 let browser;
 try {
@@ -161,21 +161,28 @@ try {
   check('Live home omits the former outreach section',await page.locator('main .outreach-institutions').count()===0);
   await page.locator('.mast-groups:visible,.groups-nav:visible').click();
   await page.waitForURL(guideURL+'#institutions');
-  check('Live Groups tab reaches group use and PDF',await page.locator('#institutions-title').evaluate(e=>{
+  check('Live Groups tab reaches the workshop and PDF',await page.locator('#guide-title').evaluate(e=>{
     const r=e.getBoundingClientRect();
     return r.top>=document.querySelector('header').getBoundingClientRect().bottom-1&&r.bottom<innerHeight;
-  })&&await page.locator('#institutions a[download]').getAttribute('href')==='TYME_Recovery_Group_Discussion_Guide.pdf');
-  check('Live group headline and audience',await page.locator('#institutions-title').textContent()==='Reflection for yourself. Connection with others.'&&await page.locator('#institutions .eyebrow').textContent()==='For Individuals, Groups & Organizations');
-  check('Live institutional contact and privacy notice',await page.locator('#institutions a[href^="mailto:"]').getAttribute('href')==='mailto:tymeprojectorg@gmail.com?subject=T.Y.M.E.%20institutional%20inquiry' && (await page.locator('#institutions').textContent()).includes('Please avoid including private medical or recovery details in email.'));
-  check('Live institutional approved copy and unchanged disclaimers',await page.locator('#institutions .editorial-institution-intro').textContent()==='Whether you are navigating your own recovery, pursuing personal growth or supporting others through a recovery program, T.Y.M.E. offers a meaningful resource for daily reflection and conversation.'&&JSON.stringify(await page.locator('#institutions .outreach-disclaimer').allTextContents())===JSON.stringify(['Designed to complement existing recovery support, not replace professional treatment.','Please avoid including private medical or recovery details in email.']));
-  check('Live individual-first audience actions and institutional contact preserved',await page.locator('#institutions .outreach-primary').getAttribute('href')==='/#development'&&await page.locator('#institutions .outreach-secondary').getAttribute('href')==='mailto:tymeprojectorg@gmail.com?subject=T.Y.M.E.%20institutional%20inquiry'&&await page.locator('#institutions .outreach-secondary').textContent()==='Contact Us About Group & Institutional Use');
+  })&&await page.locator('#institutions a[download]').getAttribute('href')==='TYME_Workshop_Quick_Start_Approved.pdf');
+  check('Live workshop title and format',
+    await page.locator('#guide-title').textContent() === '30 Reflections for Recovery' &&
+    await page.locator('.workshop-outline li').count() === 3);
+  const facilitators = page.locator('#facilitators');
+  check('Live facilitator links, contact and notices',
+    await facilitators.locator('a[href="/#development"]').count() === 1 &&
+    await facilitators.locator('a[href$="#page=2"]').getAttribute('href') === 'TYME_Workshop_Quick_Start_Approved.pdf#page=2' &&
+    await facilitators.locator('a[href^="mailto:"]').getAttribute('href') === 'mailto:tymeprojectorg@gmail.com?subject=T.Y.M.E.%20institutional%20inquiry' &&
+    (await facilitators.innerText()).includes('Please avoid including private medical or recovery details in email.') &&
+    (await facilitators.innerText()).includes('does not replace professional treatment.'));
   await page.goto(BASE+'#institutions');
   await page.waitForURL(guideURL+'#institutions');
-  check('Live legacy group bookmark',await page.locator('#institutions .workshop-plans a').count()===2);
-  await page.goto(guideURL,{waitUntil:'load'});
-  const guideResponse=await page.reload({waitUntil:'load'});
-  const fields=await page.locator('article h1,article h2,article h3,article p,article li').allTextContents();
-  check('Guide and PDF link',guideResponse.ok()&&fields.length===39&&v38Fingerprint(fields.join(' '))==='cdddf4f6893f69e1'&&await page.locator('a.download-button[download]').count()===1&&await page.locator('#ten-minutes li').count()===4&&await page.locator('link[rel=canonical]').getAttribute('href')===guideURL);
+  check('Live legacy group bookmark',await page.locator('#institutions a[download]').isVisible());
+  const guideResponse=await page.goto(guideURL,{waitUntil:'load'});
+  check('Workshop canonical and preview link',
+    guideResponse.ok() &&
+    await page.locator('.workshop-preview').getAttribute('href') === 'TYME_Workshop_Quick_Start_Approved.pdf#page=1' &&
+    await page.locator('link[rel=canonical]').getAttribute('href') === guideURL);
   check('No uncaught live-page JavaScript exceptions',errors.length===0,JSON.stringify(errors));
   for(const width of [390,1440]){
     await page.setViewportSize({width,height:900});
