@@ -143,7 +143,7 @@ try {
       await copy.goto(BASE+'#readerDay'+day);
       await copy.reload({waitUntil:'load'});
       await copy.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
-      checks('Copied link and reload '+width+' Day '+day,await copy.evaluate(n=>{
+      const restored=await copy.waitForFunction(n=>{
         const active=document.querySelector('#readerDay'+n);
         const title=active.querySelector('h3').getBoundingClientRect();
         return active.querySelector('.body').getBoundingClientRect().height>0 &&
@@ -151,7 +151,8 @@ try {
           title.top>=document.querySelector('.mast').getBoundingClientRect().bottom-1 && title.bottom<innerHeight &&
           !dataLayer.some(e=>e[1]==='tyme_reader_open') &&
           dataLayer.some(e=>e[0]==='config'&&!e[2].page_location.includes('#'));
-      },day));
+      },day,{timeout:3000}).then(()=>true,()=>false);
+      checks('Copied link and reload '+width+' Day '+day,restored);
     }
   }
   await copy.close();
