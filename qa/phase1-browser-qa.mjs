@@ -532,7 +532,7 @@ try {
   const pdfResponse=await guideContext.request.get(guideURL+pdfFile);
   const pdfBytes=await pdfResponse.body();
   const pdfHash=createHash('sha256').update(pdfBytes).digest('hex');
-  checks('E02 PDF HTTP 200, PDF MIME, signature and exact preflighted bytes',pdfResponse.status()===200&&/application\/pdf/i.test(pdfResponse.headers()['content-type']||'')&&pdfBytes.subarray(0,5).toString()==='%PDF-'&&pdfBytes.length===5363355&&pdfHash==='542a91f48656ede2c571cc01703e1e99dbb4a09892306ae955a082a5b6631ad3'&&await guide.locator('.download-detail').innerText().then(t=>t.includes('92 pages · 5.4 MB')),pdfHash);
+  checks('E02 PDF HTTP 200, PDF MIME, signature and exact preflighted bytes',pdfResponse.status()===200&&/application\/pdf/i.test(pdfResponse.headers()['content-type']||'')&&pdfBytes.subarray(0,5).toString()==='%PDF-'&&pdfBytes.length===4792710&&pdfHash==='a3dce2b013d154271a4ee546b165a5c6cf3c4fd0927c9de4a1c5930fa7e5f493'&&await guide.locator('.download-detail').innerText().then(t=>t.includes('92 pages · 4.8 MB')),pdfHash);
   const [download]=await Promise.all([guide.waitForEvent('download'),pdfLink.click()]);
   const downloaded=await readFile(await download.path());
   checks('E02 browser downloads correct PDF filename and exact bytes',download.suggestedFilename()===pdfFile&&createHash('sha256').update(downloaded).digest('hex')===pdfHash);
