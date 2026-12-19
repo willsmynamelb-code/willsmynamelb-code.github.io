@@ -488,7 +488,7 @@ try {
   checks('Concept B browser has no uncaught JavaScript exceptions',discoveryErrors.length===0,JSON.stringify(discoveryErrors));
   report.notes.push('Concept B actual branch and isolated fixture tests block external requests. Founder navigation confirmation is separate; no completed sales/reviews inferred. All external requests blocked ('+blockedExternal+' attempted).');
   await discoveryContext.close();
-  // E02: approved guide, exact copy, real local navigation and privacy flags.
+  // Approved workshop asset, local navigation, accessibility and privacy flags.
   // Dedicated isolated context: deny every nonlocal request, including Google tags.
   const guideContext=await browser.newContext({viewport:{width:390,height:900},reducedMotion:'reduce',acceptDownloads:true});
   await guideContext.route('**/*',r=>r.request().url().startsWith(BASE)?r.continue():r.abort());
@@ -505,34 +505,34 @@ try {
   await guideLink.click();
   await guide.waitForURL(guideURL);
   checks('E02 homepage link opens correct resource',guide.url()===guideURL);
-  checks('Institutional contact and privacy copy preserved',await guide.locator('#institutions a[href^="mailto:"]').getAttribute('href')==='mailto:tymeprojectorg@gmail.com?subject=T.Y.M.E.%20institutional%20inquiry' && (await guide.locator('#institutions').textContent()).includes('Please avoid including private medical or recovery details in email.') && (await guide.locator('#institutions').textContent()).includes('not replace professional treatment.'));
-  checks('Exact institutional copy and both protected disclaimers',await guide.locator('#institutions .editorial-institution-intro').textContent()==='Whether you are navigating your own recovery, pursuing personal growth or supporting others through a recovery program, T.Y.M.E. offers a meaningful resource for daily reflection and conversation.'&&await guide.locator('#institutions .outreach-disclaimer').allTextContents().then(a=>JSON.stringify(a)===JSON.stringify(['Designed to complement existing recovery support, not replace professional treatment.','Please avoid including private medical or recovery details in email.'])));
-  const example = guide.locator('#institutions .group-use-example');
-  const approvedExample = 'For a voluntary group discussion, read one reflection together and invite anyone who wishes to share or pass.';
-  checks('Voluntary group-use example appears once between the introduction and actions',
-    await example.count() === 1 && await example.textContent() === approvedExample &&
-    await guide.locator('#institutions .editorial-institution-intro + .group-use-example + .workshop-plans + .outreach-org-actions').count() === 1);
-  checks('Group heading, actions and guide shortcuts retained',await guide.locator('#institutions .eyebrow').textContent()==='For Individuals, Groups & Organizations'&&await guide.locator('#institutions .outreach-primary').getAttribute('href')==='/#development'&&await guide.locator('#institutions .outreach-secondary').textContent()==='Contact Us About Group & Institutional Use'&&await guide.locator('#institutions a[download]').getAttribute('href')==='TYME_Recovery_Group_Discussion_Guide.pdf');
-  const guideFields=await guide.locator('article h1,article h2,article h3,article p,article li').allTextContents();
-  checks('E02 all 39 revised article fields match frozen draft',guideFields.length===39&&v38Fingerprint(guideFields.join(' '))==='cdddf4f6893f69e1');
-  checks('E02 all twelve previously approved questions match exactly',v38Fingerprint((await guide.locator('.question-set ol li').allTextContents()).join(' '))==='e6b51f5f389b28f7');
-  checks('E02 twelve questions numbered 1 through 12',await guide.locator('.question-set ol').evaluateAll(els=>JSON.stringify(els.map(e=>[e.start,e.children.length]))==='[[1,3],[4,3],[7,3],[10,3]]'));
-  checks('Guide indexability and metadata',await guide.title()==='12 Recovery Group Discussion Questions with Free PDF | T.Y.M.E.'&&await guide.locator('link[rel=canonical]').getAttribute('href')==='https://tymetobegin.com/'+guidePath&&await guide.locator('meta[name=description]').getAttribute('content')==='Use 12 recovery group discussion questions in a 10, 30 or 60 minute session. Download a free two-page PDF or read the first week of A Sober Companion.'&&await guide.locator('h1').count()===1&&await guide.locator('meta[name=robots][content*="noindex"]').count()===0);
-  checks('Published ten-minute exercise retained',await guide.locator('#ten-minutes li').count()===4);
+  const facilitators = guide.locator('#facilitators');
+  checks('Workshop format, session lengths and voluntary participation',
+    await guide.locator('.workshop-outline li').count() === 3 &&
+    (await facilitators.innerText()).includes('30-, 45- or 60-minute') &&
+    (await facilitators.innerText()).includes('Keep participation voluntary.'));
+  checks('Institutional contact, confidentiality and treatment disclaimer',
+    await facilitators.locator('a[href^="mailto:"]').getAttribute('href') === 'mailto:tymeprojectorg@gmail.com?subject=T.Y.M.E.%20institutional%20inquiry' &&
+    (await facilitators.innerText()).includes('Please avoid including private medical or recovery details in email.') &&
+    (await facilitators.innerText()).includes('does not replace professional treatment.'));
+  checks('Workshop indexability and metadata',
+    await guide.title() === '30 Reflections for Recovery | T.Y.M.E. Workshop' &&
+    await guide.locator('link[rel=canonical]').getAttribute('href') === 'https://tymetobegin.com/' + guidePath &&
+    (await guide.locator('meta[name=description]').getAttribute('content')).includes('92-page recovery workshop') &&
+    await guide.locator('h1').count() === 1 && await guide.locator('meta[name=robots][content*="noindex"]').count() === 0);
   const mapResponse=await guideContext.request.get(BASE+'sitemap.xml');
   const mapText=await mapResponse.text();
   checks('E02 sitemap lists exactly the two public canonical URLs',mapResponse.ok()&&JSON.stringify([...mapText.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]))===JSON.stringify(['https://tymetobegin.com/','https://tymetobegin.com/'+guidePath]));
   checks('E02 no collection fields or additional event code',await guide.locator('form,input,textarea,select,[contenteditable]').count()===0&&await guide.evaluate(()=>Array.from(document.scripts).every(s=>!s.textContent.includes("gtag('event'"))));
-  // E02 revision: preserve exact approved questions, validate both schedules and the downloadable asset.
-  const actualSchedule=await guide.locator('.session-plan .session-stage').evaluateAll(els=>els.map(e=>[e.querySelector('strong').textContent.trim(),...Array.from(e.querySelectorAll('.session-duration'),s=>Number(s.lastChild.textContent.trim().split(' ')[0]))]));
-  checks('E02 revised 30/60 minute schedule uses exact stages and totals',JSON.stringify(actualSchedule)===JSON.stringify([['Welcome',5,5],['Read a reflection',5,10],['Group discussion',15,35],['Closing reflection',5,10]])&&actualSchedule.reduce((s,r)=>s+r[1],0)===30&&actualSchedule.reduce((s,r)=>s+r[2],0)===60,JSON.stringify(actualSchedule));
-  const pdfFile='TYME_Recovery_Group_Discussion_Guide.pdf';
+  const pdfFile = 'TYME_Workshop_Quick_Start_Approved.pdf';
+  checks('Workshop and Quick Start preview links target the master',
+    await guide.locator('.workshop-preview').getAttribute('href') === pdfFile + '#page=1' &&
+    await facilitators.locator('a[href$="#page=2"]').getAttribute('href') === pdfFile + '#page=2');
   const pdfLink=guide.locator('a.download-button[download]');
   checks('E02 PDF download is an accessible same-origin relative link',await pdfLink.count()===1&&await pdfLink.getAttribute('href')===pdfFile&&await pdfLink.isVisible()&&await pdfLink.evaluate(e=>e.getBoundingClientRect().height>=44));
   const pdfResponse=await guideContext.request.get(guideURL+pdfFile);
   const pdfBytes=await pdfResponse.body();
   const pdfHash=createHash('sha256').update(pdfBytes).digest('hex');
-  checks('E02 PDF HTTP 200, PDF MIME, signature and exact preflighted bytes',pdfResponse.status()===200&&/application\/pdf/i.test(pdfResponse.headers()['content-type']||'')&&pdfBytes.subarray(0,5).toString()==='%PDF-'&&pdfBytes.length===21378&&pdfHash==='f2b31cc3dcef719b7c4da2887c9834d14f351220cccfe3e6c0e52c028b37083e'&&await guide.locator('.download-detail').innerText().then(t=>t.includes('21 KB')),pdfHash);
+  checks('E02 PDF HTTP 200, PDF MIME, signature and exact preflighted bytes',pdfResponse.status()===200&&/application\/pdf/i.test(pdfResponse.headers()['content-type']||'')&&pdfBytes.subarray(0,5).toString()==='%PDF-'&&pdfBytes.length===5363355&&pdfHash==='542a91f48656ede2c571cc01703e1e99dbb4a09892306ae955a082a5b6631ad3'&&await guide.locator('.download-detail').innerText().then(t=>t.includes('92 pages · 5.4 MB')),pdfHash);
   const [download]=await Promise.all([guide.waitForEvent('download'),pdfLink.click()]);
   const downloaded=await readFile(await download.path());
   checks('E02 browser downloads correct PDF filename and exact bytes',download.suggestedFilename()===pdfFile&&createHash('sha256').update(downloaded).digest('hex')===pdfHash);
@@ -544,19 +544,22 @@ try {
     await guide.waitForURL(guideURL+'#institutions');
     await guide.evaluate(()=>document.fonts.ready);
     checks('Groups opens the new section clear of the header '+width,await guide.evaluate(()=>{
-      const r=document.querySelector('#institutions-title').getBoundingClientRect();
+      const r=document.querySelector('#guide-title').getBoundingClientRect();
       return r.top>=document.querySelector('header').getBoundingClientRect().bottom-1&&r.bottom<innerHeight;
     }));
-    checks('Group tools fit and internal targets exist '+width,await guide.locator('#institutions a').evaluateAll(els=>els.length===6&&els.every(a=>{
+    checks('Group tools fit and internal targets exist '+width,await guide.locator('#institutions a').evaluateAll(els=>els.length===2&&els.every(a=>{
       const r=a.getBoundingClientRect();
       return r.height>=44&&r.width>=44&&r.left>=-1&&r.right<=innerWidth+1&&(!a.getAttribute('href').startsWith('#')||document.getElementById(a.hash.slice(1)));
     })));
     await guide.goto(guideURL);
     const resp=await guide.reload({waitUntil:'domcontentloaded'});
     await guide.evaluate(()=>document.fonts.ready);
-    checks('E02 resource HTTP 200 and all questions visible at '+width+'px',resp?.status()===200&&await guide.locator('.question-set ol li:visible').count()===12);
+    checks('E02 resource HTTP 200 and all three page types visible at '+width+'px',resp?.status()===200&&await guide.locator('.workshop-outline li:visible').count()===3);
     checks('E02 reflow at '+width+'px',await guide.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-    checks('E02 PDF control and both timing columns are usable at '+width+'px',await guide.evaluate(()=>{const b=document.querySelector('.download-button').getBoundingClientRect();return b.height>=44&&b.left>=-1&&b.right<=innerWidth+1&&Array.from(document.querySelectorAll('.session-duration')).every(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=-1&&r.right<=innerWidth+1;});}));
+    checks('Workshop PDF controls fit at '+width+'px',await guide.locator('.workshop-pdf-actions a').evaluateAll(els=>els.every(e=>{
+      const r=e.getBoundingClientRect();
+      return r.height>=44&&r.left>=-1&&r.right<=innerWidth+1;
+    })));
     checks('Guide local display and sans fonts '+width,await guide.evaluate(()=>['EB','Inter'].every(name=>[...document.fonts].some(f=>f.family===name&&f.status==='loaded'))));
     await guide.evaluate(()=>document.documentElement.style.fontSize='32px');
     checks('E02 200% text scaling at '+width+'px',await guide.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
@@ -574,29 +577,16 @@ try {
   checks('E02 keyboard reaches visible skip link first',await guide.evaluate(()=>document.activeElement?.classList.contains('skip')&&document.activeElement.matches(':focus-visible')&&document.activeElement.getBoundingClientRect().top>=0));
   await guide.keyboard.press('Enter');
   checks('E02 skip link reaches main landmark',await guide.evaluate(()=>document.activeElement?.id==='main-content'));
-  checks('E02 correct reader, group and opt-out destinations',await guide.locator('article a[href="/#development"]').count()===1&&await guide.locator('article a[href="#institutions"]').count()===1&&await guide.locator('footer a[href="/analytics-off.html"]').count()===1);
-  await guide.locator('article a[href="/#development"]').click();
+  checks('Workshop opt-out destination',await guide.locator('footer a[href="/analytics-off.html"]').count()===1);
+  await guide.locator('header a[href="#facilitators"]').click();
+  await guide.waitForURL(guideURL+'#facilitators');
+  checks('Group link reaches facilitator information',await facilitators.locator('h2').isVisible());
+  await facilitators.locator('a[href="/#development"]').click();
   await guide.waitForURL(BASE+'#development');
-  checks('E02 reader return opens existing seven reflections',await guide.locator('[data-reader-day]').count()===7);
-  await guide.goto(guideURL,{waitUntil:'domcontentloaded'});
-  await guide.locator('article a[href="#institutions"]').click();
-  await guide.waitForURL(guideURL+'#institutions');
-  checks('E02 group return retains contact and privacy notice',await guide.locator('#institutions a[href^="mailto:tymeprojectorg@gmail.com"]').count()===1&&(await guide.locator('#institutions').textContent()).includes('Please avoid including private medical or recovery details in email.'));
-  for(const hash of ['#questions-title','#ten-minutes','#format-title']){
-    await guide.locator('#institutions a[href="'+hash+'"]').click();
-    await guide.waitForURL(guideURL+hash);
-    checks('Workshop link reaches '+hash,await guide.locator(hash).evaluate(el=>{
-      const top=el.getBoundingClientRect().top;
-      return top>=document.querySelector('header').getBoundingClientRect().bottom-1&&top<innerHeight;
-    }));
-    await guide.locator('header a[href="#institutions"]').click();
-  }
-  await guide.locator('#institutions .outreach-primary').click();
-  await guide.waitForURL(BASE+'#development');
-  checks('Group reading opens the full first day',await guide.locator('#readerDay1 .body').isVisible());
+  checks('Group reading opens the full first day',await guide.locator('[data-reader-day]').count()===7&&await guide.locator('#readerDay1 .body').isVisible());
   await guide.goto(BASE+'#institutions');
   await guide.waitForURL(guideURL+'#institutions');
-  checks('Old institutional bookmark resolves to the guide',await guide.locator('#institutions .outreach-secondary').isVisible());
+  checks('Old institutional bookmark resolves to the workshop',await guide.locator('#institutions a[download]').isVisible());
   await guide.evaluate(()=>localStorage.setItem('tyme_analytics_opt_out_v1','1'));
   await guide.goto(guideURL,{waitUntil:'domcontentloaded'});
   checks('E02 existing browser opt-out persists onto guide',await guide.evaluate(()=>window['ga-disable-G-Y46CQ8WRY5']===true));
