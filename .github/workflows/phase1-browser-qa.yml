@@ -18,8 +18,12 @@ on:
       - fix/reader-turnstile-fit
       - fix/reader-rating-polish
       - fix/mobile-illuminated-hero
+      - seo/workshop-discovery-2026-12-19
     paths:
       - index.html
+      - edition.css
+      - reader.js
+      - 'resources/recovery-group-discussion-questions/**'
       - phase1-illuminated.css
       - reader-reviews.css
       - reader-reviews.js
@@ -33,6 +37,9 @@ on:
     types: [opened, synchronize, reopened]
     paths:
       - index.html
+      - edition.css
+      - reader.js
+      - 'resources/recovery-group-discussion-questions/**'
       - phase1-illuminated.css
       - reader-reviews.css
       - reader-reviews.js
@@ -56,7 +63,7 @@ permissions:
 
 jobs:
   browser-qa:
-    if: ${{ github.event_name != 'pull_request' || github.head_ref == 'refinement/reader-first-hardcover-contact' || github.head_ref == 'institutional-outreach-reader-first' || github.head_ref == 'editorial-cohesion-consolidation' || github.head_ref == 'golden-awakening-refinement' || github.head_ref == 'editorial-elegance-credibility' || github.head_ref == 'authentic-reader-reviews' || github.head_ref == 'reader-voice-editorial' || github.head_ref == 'fix/reader-turnstile-fit' || github.head_ref == 'fix/reader-rating-polish' || github.head_ref == 'fix/mobile-illuminated-hero' }}
+    if: ${{ github.event_name != 'pull_request' || github.head_ref == 'refinement/reader-first-hardcover-contact' || github.head_ref == 'institutional-outreach-reader-first' || github.head_ref == 'editorial-cohesion-consolidation' || github.head_ref == 'golden-awakening-refinement' || github.head_ref == 'editorial-elegance-credibility' || github.head_ref == 'authentic-reader-reviews' || github.head_ref == 'reader-voice-editorial' || github.head_ref == 'fix/reader-turnstile-fit' || github.head_ref == 'fix/reader-rating-polish' || github.head_ref == 'fix/mobile-illuminated-hero' || github.head_ref == 'seo/workshop-discovery-2026-12-19' }}
     name: Playwright responsive, reader, privacy and accessibility QA
     runs-on: ubuntu-latest
     timeout-minutes: 20

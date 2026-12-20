@@ -41,7 +41,7 @@ function check(name, passed, details='') {
   console.log((passed?'PASS ':'FAIL ')+name+(details?' :: '+details:''));
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const files = ["index.html", "edition.css", "reader.js", "reader-reviews.css", "reader-reviews.js", "tyme-sober-companion-cover.webp", "fonts/inter-latin-variable.woff2", "analytics-off.html", "robots.txt", "sitemap.xml", "resources/recovery-group-discussion-questions/index.html", "resources/recovery-group-discussion-questions/TYME_Workshop_Quick_Start_Approved.pdf", "resources/recovery-group-discussion-questions/workshop-cover.webp", "plates/cover-small.webp", "plates/dawn-small.avif", "plates/dawn-small.webp", "plates/dawn.avif", "plates/dawn.webp", "plates/evening.avif", "plates/evening.webp", "plates/garamond-italic.woff2", "plates/garamond-normal.woff2", "plates/mark.svg"];
+const files = ["index.html", "edition.css", "reader.js", "reader-reviews.css", "reader-reviews.js", "tyme-sober-companion-cover.webp", "fonts/inter-latin-variable.woff2", "analytics-off.html", "robots.txt", "sitemap.xml", "resources/recovery-group-discussion-questions/index.html", "resources/recovery-group-discussion-questions/TYME_Workshop_Quick_Start_Approved.pdf", "resources/recovery-group-discussion-questions/TYME_Recovery_Group_Discussion_Guide.pdf", "resources/recovery-group-discussion-questions/workshop-cover.webp", "plates/cover-small.webp", "plates/dawn-small.avif", "plates/dawn-small.webp", "plates/dawn.avif", "plates/dawn.webp", "plates/evening.avif", "plates/evening.webp", "plates/garamond-italic.woff2", "plates/garamond-normal.woff2", "plates/mark.svg"];
 await mkdir('qa-results/postrelease',{recursive:true});
 let browser;
 try {
@@ -181,9 +181,29 @@ try {
   const guideResponse=await page.goto(guideURL,{waitUntil:'load'});
   check('Workshop canonical and preview link',
     guideResponse.ok() &&
-    await page.locator('.workshop-preview').getAttribute('href') === 'TYME_Workshop_Quick_Start_Approved.pdf#page=1' &&
+    await page.locator('.workshop-pdf-actions .workshop-preview').getAttribute('href') === 'TYME_Workshop_Quick_Start_Approved.pdf#page=1' &&
     await page.locator('link[rel=canonical]').getAttribute('href') === guideURL);
+  check('Live workshop search metadata',
+    await page.title()==='Free Recovery Group Questions & Worksheets | T.Y.M.E.' &&
+    await page.locator('meta[name=description]').getAttribute('content')==='Use 30 free recovery group sessions with discussion questions, printable worksheets and facilitator guides. Browse topics or download the 92-page PDF.');
   check('Live workshop topics and HTML quick start',await page.locator('.session-finder ol a').count()===30 && await page.locator('.plan tbody tr').count()===9);
+  const sample=page.locator('#sample-session');
+  check('Live approved sample is initially collapsed with three private worksheet questions',
+    await sample.evaluate(el=>el.tagName==='DETAILS'&&!el.open) &&
+    await sample.locator('#sample-reflection,#sample-facilitator,#sample-worksheet').count()===3 &&
+    await sample.locator('#sample-worksheet ol > li').count()===3 &&
+    await sample.locator('form,input,textarea,select,[contenteditable]').count()===0);
+  await sample.locator('summary').focus();
+  await page.keyboard.press('Enter');
+  check('Live mobile sample opens with keyboard and fits the page',
+    await sample.evaluate(el=>el.open) &&
+    await sample.locator('#sample-reflection').isVisible() &&
+    await sample.locator('#sample-facilitator').isVisible() &&
+    await sample.locator('#sample-worksheet').isVisible() &&
+    await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await sample.locator('summary').focus();
+  await page.keyboard.press('Space');
+  check('Live mobile sample closes with keyboard',await sample.evaluate(el=>!el.open));
   await page.goto(BASE+'#readerDay7');
   await page.reload({waitUntil:'load'});
   check('Live copied Day 7 opens full text and one edition invitation',await page.locator('#readerDay7 .body').isVisible()&&await page.locator('#reader-finish').isVisible()&&!await page.locator('.reading-return a[href="#editions"]').isVisible());

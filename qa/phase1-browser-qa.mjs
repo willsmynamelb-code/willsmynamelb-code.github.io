@@ -553,10 +553,30 @@ try {
     (await facilitators.innerText()).includes('Please avoid including private medical or recovery details in email.') &&
     (await facilitators.innerText()).includes('does not replace professional treatment.'));
   checks('Workshop indexability and metadata',
-    await guide.title() === '30 Reflections for Recovery | T.Y.M.E. Workshop' &&
+    await guide.title() === 'Free Recovery Group Questions & Worksheets | T.Y.M.E.' &&
     await guide.locator('link[rel=canonical]').getAttribute('href') === 'https://tymetobegin.com/' + guidePath &&
-    (await guide.locator('meta[name=description]').getAttribute('content')).includes('92-page recovery workshop') &&
+    await guide.locator('meta[name=description]').getAttribute('content') === 'Use 30 free recovery group sessions with discussion questions, printable worksheets and facilitator guides. Browse topics or download the 92-page PDF.' &&
     await guide.locator('h1').count() === 1 && await guide.locator('meta[name=robots][content*="noindex"]').count() === 0);
+  const sample = guide.locator('#sample-session');
+  checks('Approved sample is crawlable and initially collapsed',
+    await sample.evaluate(el=>el.tagName==='DETAILS'&&!el.open) &&
+    await sample.locator('summary').count()===1 &&
+    await sample.locator('#sample-reflection,#sample-facilitator,#sample-worksheet').count()===3 &&
+    await sample.locator('#sample-worksheet ol > li').count()===3 &&
+    await sample.locator('form,input,textarea,select,[contenteditable]').count()===0);
+  await sample.locator('summary').focus();
+  await guide.keyboard.press('Enter');
+  checks('Mobile keyboard opens readable sample without horizontal overflow',
+    await sample.evaluate(el=>el.open) &&
+    await sample.locator('#sample-reflection').isVisible() &&
+    await sample.locator('#sample-facilitator').isVisible() &&
+    await sample.locator('#sample-worksheet').isVisible() &&
+    await guide.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await guide.locator('#sample').screenshot({path:'qa-results/seo-workshop-sample-390.png',animations:'disabled'});
+  await sample.locator('summary').focus();
+  await guide.keyboard.press('Space');
+  checks('Mobile keyboard closes sample and preserves summary focus',
+    await sample.evaluate(el=>!el.open&&document.activeElement===el.querySelector('summary')));
   const mapResponse=await guideContext.request.get(BASE+'sitemap.xml');
   const mapText=await mapResponse.text();
   checks('E02 sitemap lists exactly the two public canonical URLs',mapResponse.ok()&&JSON.stringify([...mapText.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]))===JSON.stringify(['https://tymetobegin.com/','https://tymetobegin.com/'+guidePath]));
@@ -572,7 +592,7 @@ try {
   }));
   const pdfFile = 'TYME_Workshop_Quick_Start_Approved.pdf';
   checks('Workshop and Quick Start preview links target the master',
-    await guide.locator('.workshop-preview').getAttribute('href') === pdfFile + '#page=1' &&
+    await guide.locator('.workshop-pdf-actions .workshop-preview').getAttribute('href') === pdfFile + '#page=1' &&
     await facilitators.locator('a[href$="#page=2"]').getAttribute('href') === pdfFile + '#page=2');
   const pdfLink=guide.locator('a.download-button[download]');
   checks('E02 PDF download is an accessible same-origin relative link',await pdfLink.count()===1&&await pdfLink.getAttribute('href')===pdfFile&&await pdfLink.isVisible()&&await pdfLink.evaluate(e=>e.getBoundingClientRect().height>=44));
@@ -580,6 +600,11 @@ try {
   const pdfBytes=await pdfResponse.body();
   const pdfHash=createHash('sha256').update(pdfBytes).digest('hex');
   checks('E02 PDF HTTP 200, PDF MIME, signature and exact preflighted bytes',pdfResponse.status()===200&&/application\/pdf/i.test(pdfResponse.headers()['content-type']||'')&&pdfBytes.subarray(0,5).toString()==='%PDF-'&&pdfBytes.length===697831&&pdfHash==='e70d7db2b039f41f5bbb4157a5de725a365237e75f018d16e8970f781fd4b946'&&await guide.locator('.download-detail').innerText().then(t=>t.includes('92 pages · 698 KB')),pdfHash);
+  const legacyPDFResponse=await guideContext.request.get(guideURL+'TYME_Recovery_Group_Discussion_Guide.pdf');
+  const legacyPDFBytes=await legacyPDFResponse.body();
+  checks('Legacy PDF address serves the identical approved workshop',
+    legacyPDFResponse.status()===200 && /application\/pdf/i.test(legacyPDFResponse.headers()['content-type']||'') &&
+    legacyPDFBytes.equals(pdfBytes));
   const [download]=await Promise.all([guide.waitForEvent('download'),pdfLink.click()]);
   const downloaded=await readFile(await download.path());
   checks('E02 browser downloads correct PDF filename and exact bytes',download.suggestedFilename()===pdfFile&&createHash('sha256').update(downloaded).digest('hex')===pdfHash);
@@ -594,10 +619,13 @@ try {
       const r=document.querySelector('#guide-title').getBoundingClientRect();
       return r.top>=document.querySelector('header').getBoundingClientRect().bottom-1&&r.bottom<innerHeight;
     }));
-    checks('Group tools fit and internal targets exist '+width,await guide.locator('#institutions a').evaluateAll(els=>els.length===2&&els.every(a=>{
-      const r=a.getBoundingClientRect();
-      return r.height>=44&&r.width>=44&&r.left>=-1&&r.right<=innerWidth+1&&(!a.getAttribute('href').startsWith('#')||document.getElementById(a.hash.slice(1)));
-    })));
+    checks('Group tools fit and exact PDF and sample targets exist '+width,await guide.locator('#institutions a').evaluateAll(els=>{
+      const expected=['TYME_Workshop_Quick_Start_Approved.pdf','TYME_Workshop_Quick_Start_Approved.pdf#page=1','#sample'];
+      return JSON.stringify(els.map(a=>a.getAttribute('href')).sort())===JSON.stringify(expected.sort())&&els.every(a=>{
+        const r=a.getBoundingClientRect();
+        return r.height>=44&&r.width>=44&&r.left>=-1&&r.right<=innerWidth+1&&(!a.getAttribute('href').startsWith('#')||document.getElementById(a.hash.slice(1)));
+      });
+    }));
     await guide.goto(guideURL);
     const resp=await guide.reload({waitUntil:'domcontentloaded'});
     await guide.evaluate(()=>document.fonts.ready);
