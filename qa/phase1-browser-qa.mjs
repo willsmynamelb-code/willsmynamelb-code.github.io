@@ -555,7 +555,7 @@ try {
   checks('Workshop indexability and metadata',
     await guide.title() === 'Free Recovery Group Questions & Worksheets | T.Y.M.E.' &&
     await guide.locator('link[rel=canonical]').getAttribute('href') === 'https://tymetobegin.com/' + guidePath &&
-    await guide.locator('meta[name=description]').getAttribute('content') === 'Use 30 free recovery group sessions with discussion questions, printable worksheets and facilitator guides. Browse topics or download the 92-page PDF.' &&
+    await guide.locator('meta[name=description]').getAttribute('content') === 'Use 30 free recovery group sessions with discussion questions, printable worksheets and facilitator guides. Browse topics or download the 93-page PDF.' &&
     await guide.locator('h1').count() === 1 && await guide.locator('meta[name=robots][content*="noindex"]').count() === 0);
   const sample = guide.locator('#sample-session');
   checks('Approved sample is crawlable and initially collapsed',
@@ -600,7 +600,7 @@ try {
   const pdfResponse=await guideContext.request.get(guideURL+pdfFile);
   const pdfBytes=await pdfResponse.body();
   const pdfHash=createHash('sha256').update(pdfBytes).digest('hex');
-  checks('E02 PDF HTTP 200, PDF MIME, signature and exact preflighted bytes',pdfResponse.status()===200&&/application\/pdf/i.test(pdfResponse.headers()['content-type']||'')&&pdfBytes.subarray(0,5).toString()==='%PDF-'&&pdfBytes.length===943976&&pdfHash==='5180ef00ce7baafa4943a7fa5ffe190ecbffbad538f32f0645ef3b283cd445d7'&&await guide.locator('.download-detail').innerText().then(t=>t.includes('92 pages · 944 KB')),pdfHash);
+  checks('E02 PDF HTTP 200, PDF MIME, signature and exact preflighted bytes',pdfResponse.status()===200&&/application\/pdf/i.test(pdfResponse.headers()['content-type']||'')&&pdfBytes.subarray(0,5).toString()==='%PDF-'&&pdfBytes.length===1644191&&pdfHash==='8d5c8119052258cef823fe870bba4042e5cf2cb1abb5d8f81fb94b15e4feb170'&&await guide.locator('.download-detail').innerText().then(t=>t.includes('93 pages · 1.64 MB')),pdfHash);
   const legacyPDFResponse=await guideContext.request.get(guideURL+'TYME_Recovery_Group_Discussion_Guide.pdf');
   const legacyPDFBytes=await legacyPDFResponse.body();
   checks('Legacy PDF address serves the identical approved workshop',
@@ -634,12 +634,18 @@ try {
     await guide.locator('.session-finder summary').evaluateAll(items=>items.forEach(item=>item.click()));
     checks('All 30 workshop links and page references '+width,await guide.locator('.session-finder ol a').evaluateAll((links,file)=>links.length===30&&links.every((link,i)=>{
       const n=3*i+3;
-      return link.getAttribute('href')===file+'#page='+n && link.getBoundingClientRect().height>=44 &&
+      return link.getAttribute('href')===file+'#page='+(n+1) && link.getBoundingClientRect().height>=44 &&
         link.querySelector('small').textContent==='Guide '+n+' · Reflection '+(n+1)+' · Worksheet '+(n+2);
     }),pdfFile));
     checks('Quick start timings and privacy '+width,await guide.evaluate(()=>{
       const rows=[...document.querySelectorAll('.plan tbody tr')];
-      return rows.length===9&&[30,45,60].every((n,i)=>rows.reduce((sum,r)=>sum+(parseInt(r.cells[i+1].textContent)||0),0)===n)&&
+      const times=rows.map(row=>Array.from(row.cells).slice(1).map(cell=>cell.textContent));
+      const expected=[
+        ['5 min','6 min','8 min'],
+        ['Up to 12 min','Up to 26 min','Up to 39 min'],
+        Array(3).fill('10+ min'), Array(3).fill('If time'), Array(3).fill('3 min')
+      ];
+      return JSON.stringify(times)===JSON.stringify(expected)&&
        document.querySelector('.plan').innerText.includes('keep their worksheets private');
     }));
     checks('E02 reflow at '+width+'px',await guide.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));

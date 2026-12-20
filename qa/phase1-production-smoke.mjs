@@ -56,7 +56,19 @@ try {
       const response=await context.request.get(BASE,{timeout:13000,headers:{'cache-control':'no-cache'}});
       const body=await response.body();
       const expected=await readFile('index.html');
-      if(response.ok() && sha(body)===sha(expected)){published=true;last='HTTP '+response.status()+', SHA-256 '+sha(body);break;}
+      if(response.ok() && sha(body)===sha(expected)){
+        // The homepage can precede a workshop-only release. Check the workshop too.
+        const workshop='resources/recovery-group-discussion-questions/';
+        const result=await context.request.get(BASE+workshop,{timeout:13000,headers:{'cache-control':'no-cache'}});
+        if(result.ok() && sha(await result.body())===sha(await readFile(workshop+'index.html'))){
+          published=true;
+          last='HTTP '+response.status()+', SHA-256 '+sha(body);
+          break;
+        }
+        last='Waiting for the latest workshop page';
+        if(i<11)await sleep(10000);
+        continue;
+      }
       last='status '+response.status()+', expected sha '+sha(expected).slice(0,12)+', live sha '+sha(body).slice(0,12);
     }catch(e){last=String(e).slice(0,240);}
     if(i<11)await sleep(10000);
@@ -185,8 +197,8 @@ try {
     await page.locator('link[rel=canonical]').getAttribute('href') === guideURL);
   check('Live workshop search metadata',
     await page.title()==='Free Recovery Group Questions & Worksheets | T.Y.M.E.' &&
-    await page.locator('meta[name=description]').getAttribute('content')==='Use 30 free recovery group sessions with discussion questions, printable worksheets and facilitator guides. Browse topics or download the 92-page PDF.');
-  check('Live workshop topics and HTML quick start',await page.locator('.session-finder ol a').count()===30 && await page.locator('.plan tbody tr').count()===9);
+    await page.locator('meta[name=description]').getAttribute('content')==='Use 30 free recovery group sessions with discussion questions, printable worksheets and facilitator guides. Browse topics or download the 93-page PDF.');
+  check('Live workshop topics and HTML quick start',await page.locator('.session-finder ol a').count()===30 && await page.locator('.plan tbody tr').count()===5);
   const sample=page.locator('#sample-session');
   check('Live approved sample is initially collapsed with three private worksheet questions',
     await sample.evaluate(el=>el.tagName==='DETAILS'&&!el.open) &&
