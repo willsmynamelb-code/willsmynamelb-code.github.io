@@ -563,6 +563,7 @@ try {
     await sample.locator('summary').count()===1 &&
     await sample.locator('#sample-reflection,#sample-facilitator,#sample-worksheet').count()===3 &&
     await sample.locator('#sample-worksheet ol > li').count()===3 &&
+    (await sample.locator('#sample-worksheet ol').textContent()).includes('How have my assumptions affected my feelings or actions?') &&
     await sample.locator('form,input,textarea,select,[contenteditable]').count()===0);
   await sample.locator('summary').focus();
   await guide.keyboard.press('Enter');
@@ -599,7 +600,7 @@ try {
   const pdfResponse=await guideContext.request.get(guideURL+pdfFile);
   const pdfBytes=await pdfResponse.body();
   const pdfHash=createHash('sha256').update(pdfBytes).digest('hex');
-  checks('E02 PDF HTTP 200, PDF MIME, signature and exact preflighted bytes',pdfResponse.status()===200&&/application\/pdf/i.test(pdfResponse.headers()['content-type']||'')&&pdfBytes.subarray(0,5).toString()==='%PDF-'&&pdfBytes.length===697831&&pdfHash==='e70d7db2b039f41f5bbb4157a5de725a365237e75f018d16e8970f781fd4b946'&&await guide.locator('.download-detail').innerText().then(t=>t.includes('92 pages · 698 KB')),pdfHash);
+  checks('E02 PDF HTTP 200, PDF MIME, signature and exact preflighted bytes',pdfResponse.status()===200&&/application\/pdf/i.test(pdfResponse.headers()['content-type']||'')&&pdfBytes.subarray(0,5).toString()==='%PDF-'&&pdfBytes.length===943976&&pdfHash==='5180ef00ce7baafa4943a7fa5ffe190ecbffbad538f32f0645ef3b283cd445d7'&&await guide.locator('.download-detail').innerText().then(t=>t.includes('92 pages · 944 KB')),pdfHash);
   const legacyPDFResponse=await guideContext.request.get(guideURL+'TYME_Recovery_Group_Discussion_Guide.pdf');
   const legacyPDFBytes=await legacyPDFResponse.body();
   checks('Legacy PDF address serves the identical approved workshop',
