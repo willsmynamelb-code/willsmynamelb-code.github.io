@@ -555,7 +555,7 @@ try {
   checks('Workshop indexability and metadata',
     await guide.title() === 'Free Recovery Group Questions & Worksheets | T.Y.M.E.' &&
     await guide.locator('link[rel=canonical]').getAttribute('href') === 'https://tymetobegin.com/' + guidePath &&
-    await guide.locator('meta[name=description]').getAttribute('content') === 'Use 30 free recovery group sessions with discussion questions, printable worksheets and facilitator guides. Browse topics or download the 93-page PDF.' &&
+    await guide.locator('meta[name=description]').getAttribute('content') === 'Use 30 free recovery group sessions with discussion questions, printable worksheets and facilitator guides. Browse topics or download the 94-page PDF.' &&
     await guide.locator('h1').count() === 1 && await guide.locator('meta[name=robots][content*="noindex"]').count() === 0);
   const sample = guide.locator('#sample-session');
   checks('Approved sample is crawlable and initially collapsed',
@@ -593,14 +593,14 @@ try {
   }));
   const pdfFile = 'TYME_Workshop_Quick_Start_Approved.pdf';
   checks('Workshop and Quick Start preview links target the master',
-    await guide.locator('.workshop-pdf-actions .workshop-preview').getAttribute('href') === pdfFile + '#page=1' &&
-    await facilitators.locator('a[href$="#page=2"]').getAttribute('href') === pdfFile + '#page=2');
+    await guide.locator('.workshop-pdf-actions .workshop-preview').getAttribute('href') === pdfFile + '#page=2' &&
+    await facilitators.locator('a[href$="#page=3"]').getAttribute('href') === pdfFile + '#page=3');
   const pdfLink=guide.locator('a.download-button[download]');
   checks('E02 PDF download is an accessible same-origin relative link',await pdfLink.count()===1&&await pdfLink.getAttribute('href')===pdfFile&&await pdfLink.isVisible()&&await pdfLink.evaluate(e=>e.getBoundingClientRect().height>=44));
   const pdfResponse=await guideContext.request.get(guideURL+pdfFile);
   const pdfBytes=await pdfResponse.body();
   const pdfHash=createHash('sha256').update(pdfBytes).digest('hex');
-  checks('E02 PDF HTTP 200, PDF MIME, signature and exact preflighted bytes',pdfResponse.status()===200&&/application\/pdf/i.test(pdfResponse.headers()['content-type']||'')&&pdfBytes.subarray(0,5).toString()==='%PDF-'&&pdfBytes.length===1644191&&pdfHash==='8d5c8119052258cef823fe870bba4042e5cf2cb1abb5d8f81fb94b15e4feb170'&&await guide.locator('.download-detail').innerText().then(t=>t.includes('93 pages · 1.64 MB')),pdfHash);
+  checks('E02 PDF HTTP 200, PDF MIME, signature and exact preflighted bytes',pdfResponse.status()===200&&/application\/pdf/i.test(pdfResponse.headers()['content-type']||'')&&pdfBytes.subarray(0,5).toString()==='%PDF-'&&pdfBytes.length===1721300&&pdfHash==='8f737fb2c469f15f503066b0c103e3ae8c5bbb22e50e1d372b8d9954ff44753e'&&await guide.locator('.download-detail').innerText().then(t=>t.includes('94 pages · 1.72 MB')),pdfHash);
   const legacyPDFResponse=await guideContext.request.get(guideURL+'TYME_Recovery_Group_Discussion_Guide.pdf');
   const legacyPDFBytes=await legacyPDFResponse.body();
   checks('Legacy PDF address serves the identical approved workshop',
@@ -621,7 +621,7 @@ try {
       return r.top>=document.querySelector('header').getBoundingClientRect().bottom-1&&r.bottom<innerHeight;
     }));
     checks('Group tools fit and exact PDF and sample targets exist '+width,await guide.locator('#institutions a').evaluateAll(els=>{
-      const expected=['TYME_Workshop_Quick_Start_Approved.pdf','TYME_Workshop_Quick_Start_Approved.pdf#page=1','#sample'];
+      const expected=['TYME_Workshop_Quick_Start_Approved.pdf','TYME_Workshop_Quick_Start_Approved.pdf#page=2','#sample'];
       return JSON.stringify(els.map(a=>a.getAttribute('href')).sort())===JSON.stringify(expected.sort())&&els.every(a=>{
         const r=a.getBoundingClientRect();
         return r.height>=44&&r.width>=44&&r.left>=-1&&r.right<=innerWidth+1&&(!a.getAttribute('href').startsWith('#')||document.getElementById(a.hash.slice(1)));
@@ -634,7 +634,7 @@ try {
     await guide.locator('.session-finder summary').evaluateAll(items=>items.forEach(item=>item.click()));
     checks('All 30 workshop links and page references '+width,await guide.locator('.session-finder ol a').evaluateAll((links,file)=>links.length===30&&links.every((link,i)=>{
       const n=3*i+3;
-      return link.getAttribute('href')===file+'#page='+(n+1) && link.getBoundingClientRect().height>=44 &&
+      return link.getAttribute('href')===file+'#page='+(n+2) && link.getBoundingClientRect().height>=44 &&
         link.querySelector('small').textContent==='Guide '+n+' · Reflection '+(n+1)+' · Worksheet '+(n+2);
     }),pdfFile));
     checks('Quick start timings and privacy '+width,await guide.evaluate(()=>{

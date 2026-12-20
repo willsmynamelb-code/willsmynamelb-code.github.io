@@ -183,7 +183,7 @@ try {
   const facilitators = page.locator('#facilitators');
   check('Live facilitator links, contact and notices',
     await facilitators.locator('a[href="/#development"]').count() === 1 &&
-    await facilitators.locator('a[href$="#page=2"]').getAttribute('href') === 'TYME_Workshop_Quick_Start_Approved.pdf#page=2' &&
+    await facilitators.locator('a[href$="#page=3"]').getAttribute('href') === 'TYME_Workshop_Quick_Start_Approved.pdf#page=3' &&
     await facilitators.locator('a[href^="mailto:"]').getAttribute('href') === 'mailto:tymeprojectorg@gmail.com?subject=T.Y.M.E.%20institutional%20inquiry' &&
     (await facilitators.innerText()).includes('Please avoid including private medical or recovery details in email.') &&
     (await facilitators.innerText()).includes('does not replace professional treatment.'));
@@ -193,11 +193,11 @@ try {
   const guideResponse=await page.goto(guideURL,{waitUntil:'load'});
   check('Workshop canonical and preview link',
     guideResponse.ok() &&
-    await page.locator('.workshop-pdf-actions .workshop-preview').getAttribute('href') === 'TYME_Workshop_Quick_Start_Approved.pdf#page=1' &&
+    await page.locator('.workshop-pdf-actions .workshop-preview').getAttribute('href') === 'TYME_Workshop_Quick_Start_Approved.pdf#page=2' &&
     await page.locator('link[rel=canonical]').getAttribute('href') === guideURL);
   check('Live workshop search metadata',
     await page.title()==='Free Recovery Group Questions & Worksheets | T.Y.M.E.' &&
-    await page.locator('meta[name=description]').getAttribute('content')==='Use 30 free recovery group sessions with discussion questions, printable worksheets and facilitator guides. Browse topics or download the 93-page PDF.');
+    await page.locator('meta[name=description]').getAttribute('content')==='Use 30 free recovery group sessions with discussion questions, printable worksheets and facilitator guides. Browse topics or download the 94-page PDF.');
   check('Live workshop topics and HTML quick start',await page.locator('.session-finder ol a').count()===30 && await page.locator('.plan tbody tr').count()===5);
   const sample=page.locator('#sample-session');
   check('Live approved sample is initially collapsed with three private worksheet questions',
