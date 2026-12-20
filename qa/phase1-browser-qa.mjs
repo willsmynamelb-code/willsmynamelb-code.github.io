@@ -563,7 +563,7 @@ try {
     await sample.locator('summary').count()===1 &&
     await sample.locator('#sample-reflection,#sample-facilitator,#sample-worksheet').count()===3 &&
     await sample.locator('#sample-worksheet ol > li').count()===3 &&
-    (await sample.locator('#sample-worksheet ol').innerText()).includes('How have my assumptions affected my feelings or actions?') &&
+    (await sample.locator('#sample-worksheet ol').textContent()).includes('How have my assumptions affected my feelings or actions?') &&
     await sample.locator('form,input,textarea,select,[contenteditable]').count()===0);
   await sample.locator('summary').focus();
   await guide.keyboard.press('Enter');
