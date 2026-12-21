@@ -63,7 +63,7 @@ permissions:
 
 jobs:
   browser-qa:
-    if: ${{ github.event_name != 'pull_request' || github.head_ref == 'refinement/reader-first-hardcover-contact' || github.head_ref == 'institutional-outreach-reader-first' || github.head_ref == 'editorial-cohesion-consolidation' || github.head_ref == 'golden-awakening-refinement' || github.head_ref == 'editorial-elegance-credibility' || github.head_ref == 'authentic-reader-reviews' || github.head_ref == 'reader-voice-editorial' || github.head_ref == 'fix/reader-turnstile-fit' || github.head_ref == 'fix/reader-rating-polish' || github.head_ref == 'fix/mobile-illuminated-hero' || github.head_ref == 'seo/workshop-discovery-2026-12-19' || github.head_ref == 'ux/free-workshop-hero-2026-12-20' || github.head_ref == 'ux/vision-hero-2026-12-20' }}
+    if: ${{ github.event_name != 'pull_request' || github.head_ref == 'refinement/reader-first-hardcover-contact' || github.head_ref == 'institutional-outreach-reader-first' || github.head_ref == 'editorial-cohesion-consolidation' || github.head_ref == 'golden-awakening-refinement' || github.head_ref == 'editorial-elegance-credibility' || github.head_ref == 'authentic-reader-reviews' || github.head_ref == 'reader-voice-editorial' || github.head_ref == 'fix/reader-turnstile-fit' || github.head_ref == 'fix/reader-rating-polish' || github.head_ref == 'fix/mobile-illuminated-hero' || github.head_ref == 'seo/workshop-discovery-2026-12-19' || github.head_ref == 'ux/free-workshop-hero-2026-12-20' || github.head_ref == 'ux/vision-hero-2026-12-20' || github.head_ref == 'feature/personal-group-workbooks-2026-12-20' }}
     name: Playwright responsive, reader, privacy and accessibility QA
     runs-on: ubuntu-latest
     timeout-minutes: 20

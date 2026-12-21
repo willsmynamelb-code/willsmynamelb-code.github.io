@@ -710,9 +710,13 @@ body{container:page / inline-size}
 }
 .workshop .workshop-intro {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(10rem, 14rem);
   align-items: center;
-  gap: clamp(2rem, 6vw, 5rem);
+  gap: 1.5rem clamp(1.5rem, 4vw, 3rem);
+}
+.workshop .workshop-opening {
+  grid-column: 1;
+  grid-row: 1;
 }
 .workshop h1 {
   max-width: 12ch;
@@ -726,31 +730,77 @@ body{container:page / inline-size}
 }
 .workshop .workshop-lead {
   margin-top: 1.2rem;
-  max-width: 43ch;
+  max-width: 53ch;
   font-size: clamp(1.17rem, 1.6vw, 1.35rem);
   line-height: 1.5;
 }
+.workshop .workshop-editions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+.workshop .workshop-edition {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: clamp(1rem, 2.2vw, 1.6rem);
+  border: 1px solid var(--hair);
+  border-radius: 4px;
+  background: var(--ivory);
+  font: 400 .98rem/1.55 var(--sans);
+  letter-spacing: 0;
+}
+.workshop .workshop-edition h2 {
+  margin: 0 0 .65rem;
+  font-size: clamp(1.85rem, 3vw, 2.5rem);
+  line-height: 1.1;
+}
+.workshop .edition-includes {
+  margin-top: .85rem;
+  color: var(--sub);
+  font-size: .93rem;
+}
 .workshop .workshop-download {
-  margin-top: 1.5rem;
+  margin-top: auto;
+  padding-top: 1.2rem;
 }
 .workshop .workshop-pdf-actions {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: .35rem 1.25rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .3rem;
+}
+.workshop .workshop-edition .download-button {
+  justify-content: center;
+  width: 100%;
+  padding: .8rem;
+  min-height: 52px;
+  font-size: .94rem;
+  text-align: center;
 }
 .workshop .workshop-preview {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  font-weight: 550;
+  font: 550 .87rem/1.4 var(--sans);
 }
 .workshop .download-detail {
-  margin-top: .55rem;
+  margin-top: .3rem;
+  font-size: .84rem;
+}
+.workshop .editions-note {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  margin: 0;
 }
 .workshop .workshop-cover {
+  grid-column: 2;
+  grid-row: 1;
   justify-self: center;
-  width: min(100%, 18rem);
+  width: min(100%, 14rem);
   box-shadow: 0 10px 30px #122b4026;
 }
 .workshop .workshop-outline {
@@ -763,30 +813,46 @@ body{container:page / inline-size}
   margin-bottom: .9rem;
   font-size: clamp(1.8rem, 3.3vw, 2.75rem);
 }
-.workshop .workshop-outline ol {
+.workshop .workshop-components {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   column-gap: 2.3rem;
   margin: 0;
-  padding-inline-start: 1.35em;
-  line-height: 1.55;
+  padding: 0;
+  list-style: none;
 }
-.workshop .workshop-outline li {
-  padding-inline-start: .15rem;
-  margin-top: 0;
+.workshop .workshop-components li {
+  margin: 0;
+  padding: 0;
 }
-.workshop .workshop-outline li::marker {
-  color: var(--russet);
-  font-weight: 600;
+.workshop .workshop-components h3 {
+  margin: 0 0 .5rem;
+  font-size: 1.65rem;
+  line-height: 1.15;
 }
+.workshop .workshop-components p {
+  font-size: 1.2rem;
+  line-height: 1.45;
+}
+.workshop .workshop-components .edition-scope {
+  margin-top: .6rem;
+  color: var(--sub);
+  font: 550 .83rem/1.5 var(--sans);
+}
+.workshop .edition-disclaimer {
+  margin-top: 1.25rem;
+}
+.workshop #personal-use,
 .workshop #facilitators {
   margin-top: clamp(1.75rem, 4vw, 3rem);
   padding-top: clamp(1.5rem, 3vw, 2.5rem);
 }
+.workshop #personal-use h2,
 .workshop #facilitators h2 {
   margin-bottom: .85rem;
   font-size: clamp(2rem, 4vw, 3.25rem);
 }
+.workshop #personal-use p,
 .workshop #facilitators p {
   max-width: 64ch;
 }
@@ -818,14 +884,24 @@ body{container:page / inline-size}
   }
   .workshop .workshop-intro {
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.5rem;
+    gap: 1.2rem;
+  }
+  .workshop .workshop-opening,
+  .workshop .workshop-editions,
+  .workshop .editions-note,
+  .workshop .workshop-cover {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .workshop .workshop-editions {
+    grid-template-columns: minmax(0, 1fr);
   }
   .workshop .workshop-cover {
-    width: min(52%, 13rem);
+    width: min(45%, 11rem);
   }
-  .workshop .workshop-outline ol {
+  .workshop .workshop-components {
     grid-template-columns: 1fr;
-    row-gap: .7rem;
+    row-gap: 1.25rem;
   }
   .workshop header nav a:last-child {
     display: flex;
@@ -846,58 +922,34 @@ body{container:page / inline-size}
 
 /* Workshop directory and facilitator's timetable */
 .workshop .session-finder {overflow-wrap:anywhere}
-.session-finder details {border-top:1px solid var(--hair)}
-.session-finder summary {
+.workshop .session-finder details {border-top:1px solid var(--hair)}
+.workshop .session-finder summary,
+.workshop .plan summary {
   padding:.95rem 0;cursor:pointer;font:600 1rem/1.5 var(--sans);color:var(--ink)
 }
-.session-finder summary::marker {color:var(--russet)}
-.session-finder summary:hover,.session-finder details[open] summary {color:var(--russet)}
-.session-finder h2 {margin-bottom:.5rem}
-.session-finder .workshop-note {margin-bottom:1.25rem}
-.session-finder ol {padding-left:1.45rem;margin:0 0 1.25rem}
-.session-finder ol li {margin:0;padding-left:.2rem}
-.session-finder li::marker {color:var(--russet);font:550 .9rem var(--sans)}
-.session-finder a {display:block;padding:.6rem 0;line-height:1.18;min-height:44px;text-decoration:none}
-.session-finder a span {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.19em}
-.session-finder small {display:block;margin-top:.35rem;color:var(--sub);font:450 .88rem/1.5 var(--sans)}
-.session-finder .plan {padding:0 0 1rem}
-.session-finder .timetable {overflow:auto;margin:1.25rem 0}
-.session-finder table {width:100%;border-collapse:collapse;font:450 .95rem/1.4 var(--sans)}
-.session-finder th,.session-finder td {padding:.6rem .25rem;border-bottom:1px solid var(--hair);text-align:center}
-.session-finder th:first-child {text-align:left;width:48%}
-.session-finder thead {background:var(--vellum)}
-.session-finder tbody th {font-weight:500}
-@media(min-width:741px){
-  .session-finder a {display:flex;align-items:baseline;justify-content:space-between;gap:1rem}
-  .session-finder small {flex:none;margin-top:0}
-}
+.workshop .session-finder summary::marker,
+.workshop .plan summary::marker {color:var(--russet)}
+.workshop .session-finder summary:hover,
+.workshop .session-finder details[open] > summary,
+.workshop .plan summary:hover,
+.workshop .plan[open] > summary {color:var(--russet)}
+.workshop .session-finder h2 {margin-bottom:.5rem}
+.workshop .session-finder .workshop-note {margin-bottom:1.25rem}
+.workshop .session-finder ol {padding-left:1.45rem;margin:0 0 1.25rem}
+.workshop .session-finder ol li {margin:0;padding:.8rem 0 .8rem .2rem}
+.workshop .session-finder li::marker {color:var(--russet);font:550 .9rem var(--sans)}
+.workshop .session-finder h3 {margin:0 0 .2rem;font-size:clamp(1.35rem,2.1vw,1.7rem);line-height:1.2;color:var(--ink);text-wrap:pretty}
+.workshop .session-links {display:flex;align-items:center;flex-wrap:wrap;column-gap:1.25rem}
+.workshop .session-links a {display:inline-flex;align-items:center;min-height:44px;padding:.5rem 0;font:500 .87rem/1.4 var(--sans);text-decoration:underline;text-underline-offset:.2em}
+.workshop .plan {margin-top:1.25rem;padding:0 0 1rem;border-block:1px solid var(--hair)}
+.workshop .plan .timetable {overflow:auto;margin:1.25rem 0}
+.workshop .plan table {width:100%;border-collapse:collapse;font:450 .95rem/1.4 var(--sans)}
+.workshop .plan th,.workshop .plan td {padding:.6rem .25rem;border-bottom:1px solid var(--hair);text-align:center}
+.workshop .plan th:first-child {text-align:left;width:48%}
+.workshop .plan thead {background:var(--vellum)}
+.workshop .plan tbody th {font-weight:500}
 @media print {
-  .session-finder details::details-content {content-visibility:visible}
-  .session-finder li,.session-finder tr {break-inside:avoid}
-}
-
-/* One approved workshop session, available without opening the PDF. */
-.workshop .workshop-sample {overflow-wrap:anywhere}
-.workshop-sample h2 {margin-bottom:.5rem}
-.workshop-sample > .workshop-note {max-width:68ch;margin-bottom:1.25rem}
-.workshop-sample details {border-block:1px solid var(--hair);background:var(--vellum)}
-.workshop-sample summary {padding:1rem 1.2rem;cursor:pointer;font:600 1.05rem/1.5 var(--sans)}
-.workshop-sample summary::marker {color:var(--russet)}
-.workshop-sample summary:hover,.workshop-sample details[open] > summary {color:var(--russet)}
-.workshop-sample .sample-content {padding:0 clamp(1rem,4vw,2.5rem) 1.5rem}
-.workshop .sample-part {max-width:68ch;margin-top:1.6rem;padding-top:1.6rem}
-.workshop .sample-part:first-child {border:0;margin-top:.3rem;padding-top:1rem}
-.workshop .sample-part h3 {margin:.4rem 0 1.1rem;font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.12}
-.workshop .sample-part h4 {margin:1.5rem 0 .5rem;font:600 .95rem/1.5 var(--sans);color:var(--russet)}
-.workshop .sample-part .eyebrow {font-size:.76rem}
-.sample-thought {font-style:italic;color:var(--russet)}
-.sample-pdf-link {font:500 .92rem/1.5 var(--sans)}
-.sample-pdf-link a {display:inline-flex;align-items:center;min-height:44px}
-.workshop .sample-credit {margin-top:1.5rem}
-@media print {
-  .workshop-sample details::details-content {content-visibility:visible}
-  .workshop-sample details {background:white;border:0}
-  .workshop-sample summary,.sample-pdf-link,.workshop-sample .workshop-links {display:none}
-  .workshop-sample .sample-content {padding:0}
-  .workshop .sample-part {max-width:none}
+  .workshop .session-finder details::details-content,
+  .workshop .plan::details-content {content-visibility:visible}
+  .workshop .session-finder li,.workshop .plan tr {break-inside:avoid}
 }

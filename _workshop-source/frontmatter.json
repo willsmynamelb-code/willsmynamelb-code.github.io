@@ -1,0 +1,419 @@
+{
+  "schema_version": 1,
+  "source": {
+    "path": "resources/recovery-group-discussion-questions/TYME_Workshop_Quick_Start_Approved.pdf",
+    "sha256": "8f737fb2c469f15f503066b0c103e3ae8c5bbb22e50e1d372b8d9954ff44753e",
+    "byte_size": 1721300,
+    "page_count": 94,
+    "reported_upstream_commit": "76e21b6",
+    "workspace_commit_at_extraction": "0e21fba086387cb5ba84f686c46dc879a7eb9907",
+    "provenance_note": "The PDF digest is authoritative. The reported upstream commit is not available in the local checkout.",
+    "normalization": "PDF layout whitespace (including nonbreaking spaces) is folded to ordinary spaces. All other Unicode characters and wording are retained."
+  },
+  "cover": {
+    "source_page": 1,
+    "extractable_text": false,
+    "note": "The approved cover is image-based; retain its artwork separately."
+  },
+  "introduction": {
+    "source_page": 2,
+    "title": "About This Workshop",
+    "paragraphs": [
+      "Recovery is about more than leaving old behaviors behind. It is about learning how to live, developing healthier relationships and discovering a sense of purpose in everyday life.",
+      "T.Y.M.E. — 30 Reflections for Recovery brings together relatable stories, meaningful group discussions, practical activities and personal reflection exercises to help individuals explore the challenges and opportunities that come with recovery."
+    ],
+    "topics_heading": "Topics Explored",
+    "topics": [
+      "Self-awareness and personal growth",
+      "Acceptance and letting go of control",
+      "Self-worth, shame and self-forgiveness",
+      "Emotional awareness and healthy responses",
+      "Recognizing unhealthy thoughts and behaviors",
+      "Breaking habits and making healthier choices",
+      "Personal responsibility and accountability",
+      "Healthy boundaries and communication",
+      "Rebuilding trust and repairing relationships",
+      "Compassion, empathy and understanding",
+      "Connection, belonging and asking for help",
+      "Resilience and learning from setbacks",
+      "Gratitude, grief and finding joy",
+      "Spiritual growth, faith and meaningful living"
+    ],
+    "benefits_heading": "Benefits of Participation",
+    "benefits_lead": "Through thoughtful discussion and personal reflection, participants are encouraged to:",
+    "benefits": [
+      "Develop a deeper understanding of themselves.",
+      "Recognize patterns that may interfere with recovery.",
+      "Respond to everyday challenges in healthier ways.",
+      "Strengthen relationships with themselves and others.",
+      "Build confidence in their ability to make meaningful changes.",
+      "Develop practical insights that support continued recovery."
+    ],
+    "audience_heading": "Designed for Recovery Communities",
+    "audience_paragraphs": [
+      "Each of the 30 workshops can be used independently in residential treatment programs, outpatient settings, sober living communities, peer support groups and other recovery environments.",
+      "The flexible format allows facilitators to select topics that best meet the needs of their participants, regardless of where they are in their recovery journey."
+    ],
+    "closing": "Recovery is not about becoming perfect. It is about learning how to live differently, one day at a time.",
+    "signature": [
+      "William Meyers",
+      "Founder of T.Y.M.E. — Today You Mean Everything",
+      "www.tymetobegin.com"
+    ]
+  },
+  "quick_start": {
+    "source_page": 3,
+    "printed_page": 2,
+    "title": "Facilitator quick start",
+    "paragraphs": [
+      "Choose any workshop. Keep the guide in front of you, hand out Today’s Reflection first and save the worksheet until after discussion. Use questions as conversation starters, not a checklist. Share a brief relevant experience or use the examples as hypothetical situations. Never present an invented experience as your own. Invite everyone to share, listen or pass without explanation."
+    ],
+    "schedule": {
+      "columns": [
+        "Activity / suggested timing",
+        "30 min",
+        "45 min",
+        "60 min"
+      ],
+      "rows": [
+        [
+          "Read and understand",
+          "5 min",
+          "6 min",
+          "8 min"
+        ],
+        [
+          "Guided discussion and activities",
+          "Up to 12 min",
+          "Up to 26 min",
+          "Up to 39 min"
+        ],
+        [
+          "Personal reflection worksheet",
+          "10+ min",
+          "10+ min",
+          "10+ min"
+        ],
+        [
+          "Optional worksheet discussion",
+          "If time",
+          "If time",
+          "If time"
+        ],
+        [
+          "Closing",
+          "3 min",
+          "3 min",
+          "3 min"
+        ]
+      ]
+    },
+    "sections": [
+      {
+        "heading": "Keep the conversation moving",
+        "paragraphs": [
+          "Allow the discussion to progress at the group's natural pace. Once the guided discussion concludes, distribute the personal reflection worksheet. Reserve at least 10 minutes for participants to complete their worksheets. If additional time remains, invite participants to share and discuss their responses. Sharing is always optional. Reserve the final three minutes to close the group."
+        ]
+      },
+      {
+        "heading": "Respect and Confidentiality",
+        "paragraphs": [
+          "What’s said in group stays in group. Respect each other’s confidentiality, listen without judgment and honor everyone’s choice to share or pass."
+        ]
+      },
+      {
+        "heading": "Support and choice",
+        "paragraphs": [
+          "Let people keep their worksheets private; turning them in is optional. Explain who will read any collected pages and why. If someone is distressed, offer a break or private support and follow program procedures."
+        ]
+      },
+      {
+        "heading": "Before you read",
+        "paragraphs": [
+          "Say this first. “You can stay with the story, use a made‐up example, listen or pass. You can skip any practice. You never have to explain why.” Choose one opening question. For longer sessions, use the extra questions as time allows. The worksheet follows each reflection."
+        ]
+      }
+    ]
+  },
+  "contents": {
+    "source_page": 4,
+    "title": "Table of contents",
+    "introduction": "Select a workshop to open its facilitator guide. Numbers refer to printed pages.",
+    "columns": [
+      "WORKSHOP",
+      "GUIDE / READING / WORKSHEET"
+    ],
+    "entries": [
+      {
+        "number": 1,
+        "title": "Two Letters and a Period",
+        "printed_pages": {
+          "guide": 3,
+          "reflection": 4,
+          "worksheet": 5
+        }
+      },
+      {
+        "number": 2,
+        "title": "Trust the Return, Not the Streak",
+        "printed_pages": {
+          "guide": 6,
+          "reflection": 7,
+          "worksheet": 8
+        }
+      },
+      {
+        "number": 3,
+        "title": "Joy Has No Entrance Fee",
+        "printed_pages": {
+          "guide": 9,
+          "reflection": 10,
+          "worksheet": 11
+        }
+      },
+      {
+        "number": 4,
+        "title": "Acceptance Is Not Resignation",
+        "printed_pages": {
+          "guide": 12,
+          "reflection": 13,
+          "worksheet": 14
+        }
+      },
+      {
+        "number": 5,
+        "title": "You Are Not the Worst Thing You Did",
+        "printed_pages": {
+          "guide": 15,
+          "reflection": 16,
+          "worksheet": 17
+        }
+      },
+      {
+        "number": 6,
+        "title": "You Are Not Every Thought You Think",
+        "printed_pages": {
+          "guide": 18,
+          "reflection": 19,
+          "worksheet": 20
+        }
+      },
+      {
+        "number": 7,
+        "title": "Practice Choosing for Yourself",
+        "printed_pages": {
+          "guide": 21,
+          "reflection": 22,
+          "worksheet": 23
+        }
+      },
+      {
+        "number": 8,
+        "title": "You Cannot Control Your Way Into Peace",
+        "printed_pages": {
+          "guide": 24,
+          "reflection": 25,
+          "worksheet": 26
+        }
+      },
+      {
+        "number": 9,
+        "title": "Interrupt the Inheritance of Hurt",
+        "printed_pages": {
+          "guide": 27,
+          "reflection": 28,
+          "worksheet": 29
+        }
+      },
+      {
+        "number": 10,
+        "title": "The Reward Hidden in the Habit",
+        "printed_pages": {
+          "guide": 30,
+          "reflection": 31,
+          "worksheet": 32
+        }
+      },
+      {
+        "number": 11,
+        "title": "Make the Better Choice Easier",
+        "printed_pages": {
+          "guide": 33,
+          "reflection": 34,
+          "worksheet": 35
+        }
+      },
+      {
+        "number": 12,
+        "title": "The Tooth That Never Texted",
+        "printed_pages": {
+          "guide": 36,
+          "reflection": 37,
+          "worksheet": 38
+        }
+      },
+      {
+        "number": 13,
+        "title": "A Boundary Can Be an Act of Honesty",
+        "printed_pages": {
+          "guide": 39,
+          "reflection": 40,
+          "worksheet": 41
+        }
+      },
+      {
+        "number": 14,
+        "title": "Belong Without Disappearing",
+        "printed_pages": {
+          "guide": 42,
+          "reflection": 43,
+          "worksheet": 44
+        }
+      },
+      {
+        "number": 15,
+        "title": "Receive What Is Given",
+        "printed_pages": {
+          "guide": 45,
+          "reflection": 46,
+          "worksheet": 47
+        }
+      },
+      {
+        "number": 16,
+        "title": "Strength Includes Asking",
+        "printed_pages": {
+          "guide": 48,
+          "reflection": 49,
+          "worksheet": 50
+        }
+      },
+      {
+        "number": 17,
+        "title": "Witness Before You Advise",
+        "printed_pages": {
+          "guide": 51,
+          "reflection": 52,
+          "worksheet": 53
+        }
+      },
+      {
+        "number": 18,
+        "title": "The Stranger Is Not So Different",
+        "printed_pages": {
+          "guide": 54,
+          "reflection": 55,
+          "worksheet": 56
+        }
+      },
+      {
+        "number": 19,
+        "title": "Trust Is Rebuilt in Small Promises",
+        "printed_pages": {
+          "guide": 57,
+          "reflection": 58,
+          "worksheet": 59
+        }
+      },
+      {
+        "number": 20,
+        "title": "An Apology Must Make Room for Change",
+        "printed_pages": {
+          "guide": 60,
+          "reflection": 61,
+          "worksheet": 62
+        }
+      },
+      {
+        "number": 21,
+        "title": "Forgiveness Does Not Rewrite the Past",
+        "printed_pages": {
+          "guide": 63,
+          "reflection": 64,
+          "worksheet": 65
+        }
+      },
+      {
+        "number": 22,
+        "title": "Protect What Is Growing",
+        "printed_pages": {
+          "guide": 66,
+          "reflection": 67,
+          "worksheet": 68
+        }
+      },
+      {
+        "number": 23,
+        "title": "Love Does Not Require Agreement",
+        "printed_pages": {
+          "guide": 69,
+          "reflection": 70,
+          "worksheet": 71
+        }
+      },
+      {
+        "number": 24,
+        "title": "Dinner Before League Night",
+        "printed_pages": {
+          "guide": 72,
+          "reflection": 73,
+          "worksheet": 74
+        }
+      },
+      {
+        "number": 25,
+        "title": "The Table Is Larger Than Your Opinion",
+        "printed_pages": {
+          "guide": 75,
+          "reflection": 76,
+          "worksheet": 77
+        }
+      },
+      {
+        "number": 26,
+        "title": "More Than What You Resist",
+        "printed_pages": {
+          "guide": 78,
+          "reflection": 79,
+          "worksheet": 80
+        }
+      },
+      {
+        "number": 27,
+        "title": "Let the Ordinary Be Enough",
+        "printed_pages": {
+          "guide": 81,
+          "reflection": 82,
+          "worksheet": 83
+        }
+      },
+      {
+        "number": 28,
+        "title": "Gratitude Does Not Cancel Grief",
+        "printed_pages": {
+          "guide": 84,
+          "reflection": 85,
+          "worksheet": 86
+        }
+      },
+      {
+        "number": 29,
+        "title": "Faith Does Not Require a Perfect Answer",
+        "printed_pages": {
+          "guide": 87,
+          "reflection": 88,
+          "worksheet": 89
+        }
+      },
+      {
+        "number": 30,
+        "title": "The Band Concert",
+        "printed_pages": {
+          "guide": 90,
+          "reflection": 91,
+          "worksheet": 92
+        }
+      }
+    ]
+  }
+}
