@@ -60,6 +60,7 @@ h1 span{display:block}
 .choices .btn{min-height:55px;padding-inline:1.48rem;font-size:1rem}
 .btn.explore{background:#fff5e6ad;color:var(--navy)}
 .btn.explore:hover{background:var(--ivory)}
+.hero .choices .outreach-vision{display:inline-flex}
 .plinth{position:absolute;width:clamp(245px,20vw,342px);right:7%;bottom:11%;perspective:1450px}
 .plinth:before{content:"";position:absolute;bottom:-5%;left:-11%;width:150%;height:10%;background:radial-gradient(ellipse,#07141ce6 0,#121c29ba 32%,transparent 69%);filter:blur(6px);transform:skew(-26deg)}
 .volume{display:block;position:relative;transform:rotateY(-17deg) rotateZ(1deg);transform-style:preserve-3d;box-shadow:10px 14px 28px #111c2352;transition:transform .4s ease-out}

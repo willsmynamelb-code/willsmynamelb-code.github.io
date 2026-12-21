@@ -84,7 +84,8 @@ try {
       ['.mast [data-review-entry]:visible','#reader-voice','#reader-voice-title'],
       ['.choices .read','#development','#reader-title'],
       ['.mast .buy','#editions','#ed-title'],
-      [width<=740?'.volume':'.choices .explore','#editions','#ed-title'],
+      ['.volume','#editions','#ed-title'],
+      ['.choices .explore','#vision','#vision-title'],
       ['#navLinks a[href="#vision"]','#vision','#vision-title'],
       ['#navLinks a[href="#mission"]','#mission','#about'],
       ['#navLinks a[href="#reader-voice"]','#reader-voice','#reader-voice-title']

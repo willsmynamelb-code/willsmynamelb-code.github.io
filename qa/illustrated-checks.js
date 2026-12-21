@@ -11,7 +11,7 @@ function illustratedChecks(d){
  test.cover=all('#home .hero-cover').length===1&&$('.hero-cover').naturalWidth>0&&$('.scenery img').naturalWidth>0&&fit($('.hero-cover'))&&$('.hero-cover').getAttribute('src')==='tyme-sober-companion-cover.webp';
  test.art=!!$('.scenery source[type="image/avif"]')&&$('.scenery img').alt===''&&$('#vision img').alt.length>15;
  test.type=['EB','Inter'].every(f=>[...d.fonts].some(a=>a.family===f&&a.status==='loaded'));
- test.hero=target($('.choices .read'))&&r($('.choices .read')).top+w.scrollY<Math.max(600,w.innerHeight)&&r($('.hero-cover')).top+w.scrollY>=r($('.mast')).height-1&&$('.choices .read').hash==='#development'&&$('.choices .explore').hash==='#editions';
+ test.hero=target($('.choices .read'))&&target($('.choices .explore'))&&r($('.choices .read')).top+w.scrollY<Math.max(600,w.innerHeight)&&r($('.hero-cover')).top+w.scrollY>=r($('.mast')).height-1&&$('.choices .read').hash==='#development'&&$('.choices .explore').hash==='#vision'&&$('.volume').hash==='#editions';
  test.brand=$('.inscription p').textContent==='Your past does not define your future.'&&$('.outreach-description').textContent==='Daily reflections for sobriety and addiction recovery. Try the first seven days, each with a question to sit with and one thing to practice.';
  test.vision=$('.vision-copy').textContent.includes('passing a flashlight')&&$('.vision-copy').scrollHeight<=$('.vision-copy').clientHeight+1&&style($('.vision-copy')).color!==style(d.body).backgroundColor&&fit($('.vision-copy'));
  test.targets=show('.mast .buy,.reader-arrow,.book-purchase-actions a,#reader-review-shortcut,.mast-groups,.groups-nav,.resource a,.elegance-founder-actions a,.reading-return a').every(target);
