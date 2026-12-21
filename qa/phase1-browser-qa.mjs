@@ -528,6 +528,13 @@ try {
   guide.on('dialog',d=>d.dismiss());
   const guidePath='resources/recovery-group-discussion-questions/';
   const guideURL=BASE+guidePath;
+  // The previous approved 94-page source was 1,721,300 bytes, SHA-256
+  // 8f737fb2c469f15f503066b0c103e3ae8c5bbb22e50e1d372b8d9954ff44753e.
+  // Pin each reviewed export below; rebuilding a file does not approve its content.
+  const editionFiles=[
+    {kind:'personal',file:'TYME_Personal_Reflection_Workbook.pdf',pages:63,bytes:902136,sha256:'82714160eb4e7f549c36aa6b4a578fe43d4d9f4fe8a925ad3d7449f5440d7121',label:'63 pages · PDF · 0.90 MB',details:'#personal-file-details'},
+    {kind:'group',file:'TYME_Workshop_Quick_Start_Approved.pdf',pages:94,bytes:1370483,sha256:'a0eb6a70d4ca21e809b488c3f2d743824684bceef12ba110f3cef364a115cc6f',label:'94 pages · PDF · 1.37 MB',details:'#workshop-file-details'}
+  ];
   await guide.goto(BASE,{waitUntil:'load'});
   checks('Separate edition, workshop and reader actions without parameters',await guide.evaluate(()=>{
     const names=['tyme_editions_open','tyme_workshop_open','tyme_reader_open'];
@@ -545,40 +552,26 @@ try {
   await guide.waitForURL(guideURL);
   checks('E02 homepage link opens correct resource',guide.url()===guideURL);
   const facilitators = guide.locator('#facilitators');
-  checks('Workshop format, session lengths and voluntary participation',
-    await guide.locator('.workshop-outline li').count() === 3 &&
+  checks('Personal-use guidance, workshop components, session lengths and voluntary participation',
+    await guide.locator('#personal-use').isVisible() &&
+    await guide.locator('ul.workshop-components > li').count() === 3 &&
     (await facilitators.innerText()).includes('30-, 45- or 60-minute') &&
     (await facilitators.innerText()).includes('Keep participation voluntary.'));
   checks('Institutional contact, confidentiality and treatment disclaimer',
     await facilitators.locator('a[href^="mailto:"]').getAttribute('href') === 'mailto:tymeprojectorg@gmail.com?subject=T.Y.M.E.%20institutional%20inquiry' &&
     (await facilitators.innerText()).includes('Please avoid including private medical or recovery details in email.') &&
-    (await facilitators.innerText()).includes('does not replace professional treatment.'));
+    (await guide.locator('.edition-disclaimer').innerText()).includes('Both editions support personal and group reflection. They do not replace professional treatment.'));
   checks('Workshop indexability and metadata',
-    await guide.title() === 'Free Recovery Group Questions & Worksheets | T.Y.M.E.' &&
+    await guide.title() === 'Free Recovery Reflections & Worksheets | T.Y.M.E.' &&
     await guide.locator('link[rel=canonical]').getAttribute('href') === 'https://tymetobegin.com/' + guidePath &&
-    await guide.locator('meta[name=description]').getAttribute('content') === 'Use 30 free recovery group sessions with discussion questions, printable worksheets and facilitator guides. Browse topics or download the 94-page PDF.' &&
+    await guide.locator('meta[name=description]').getAttribute('content') === 'Explore 30 free recovery reflections and matching worksheets. Choose the personal workbook or the group workshop with facilitator guides. No registration required.' &&
     await guide.locator('h1').count() === 1 && await guide.locator('meta[name=robots][content*="noindex"]').count() === 0);
-  const sample = guide.locator('#sample-session');
-  checks('Approved sample is crawlable and initially collapsed',
-    await sample.evaluate(el=>el.tagName==='DETAILS'&&!el.open) &&
-    await sample.locator('summary').count()===1 &&
-    await sample.locator('#sample-reflection,#sample-facilitator,#sample-worksheet').count()===3 &&
-    await sample.locator('#sample-worksheet ol > li').count()===3 &&
-    (await sample.locator('#sample-worksheet ol').textContent()).includes('How have my assumptions affected my feelings or actions?') &&
-    await sample.locator('form,input,textarea,select,[contenteditable]').count()===0);
-  await sample.locator('summary').focus();
-  await guide.keyboard.press('Enter');
-  checks('Mobile keyboard opens readable sample without horizontal overflow',
-    await sample.evaluate(el=>el.open) &&
-    await sample.locator('#sample-reflection').isVisible() &&
-    await sample.locator('#sample-facilitator').isVisible() &&
-    await sample.locator('#sample-worksheet').isVisible() &&
-    await guide.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-  await guide.locator('#sample').screenshot({path:'qa-results/seo-workshop-sample-390.png',animations:'disabled'});
-  await sample.locator('summary').focus();
-  await guide.keyboard.press('Space');
-  checks('Mobile keyboard closes sample and preserves summary focus',
-    await sample.evaluate(el=>!el.open&&document.activeElement===el.querySelector('summary')));
+  checks('Standalone sample removed without leaving dead sample links',
+    await guide.locator('#sample,#sample-session,#sample-reflection,#sample-facilitator,#sample-worksheet,a[href^="#sample"]').count()===0);
+  checks('Separate personal and group edition cards remain visible',
+    await guide.locator('.workshop-editions > .workshop-edition').count()===2 &&
+    await guide.locator('#personal-edition[data-edition="personal"]').isVisible() &&
+    await guide.locator('#group-edition[data-edition="group"]').isVisible());
   const mapResponse=await guideContext.request.get(BASE+'sitemap.xml');
   const mapText=await mapResponse.text();
   checks('E02 sitemap lists exactly the two public canonical URLs',mapResponse.ok()&&JSON.stringify([...mapText.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]))===JSON.stringify(['https://tymetobegin.com/','https://tymetobegin.com/'+guidePath]));
@@ -593,24 +586,38 @@ try {
     return events.length===1&&events[0][1]==='tyme_workshop_inquiry'&&events[0].length===2;
   }));
   const pdfFile = 'TYME_Workshop_Quick_Start_Approved.pdf';
-  checks('Workshop and Quick Start preview links target the master',
-    await guide.locator('.workshop-pdf-actions .workshop-preview').getAttribute('href') === pdfFile + '#page=2' &&
+  checks('Group edition and Quick Start preview links retain the master',
+    await guide.locator('#group-edition .workshop-preview').getAttribute('href') === pdfFile &&
     await facilitators.locator('a[href$="#page=3"]').getAttribute('href') === pdfFile + '#page=3');
-  const pdfLink=guide.locator('a.download-button[download]');
-  checks('E02 PDF download is an accessible same-origin relative link',await pdfLink.count()===1&&await pdfLink.getAttribute('href')===pdfFile&&await pdfLink.isVisible()&&await pdfLink.evaluate(e=>e.getBoundingClientRect().height>=44));
-  const pdfResponse=await guideContext.request.get(guideURL+pdfFile);
-  const pdfBytes=await pdfResponse.body();
-  const pdfHash=createHash('sha256').update(pdfBytes).digest('hex');
-  checks('E02 PDF HTTP 200, PDF MIME, signature and exact preflighted bytes',pdfResponse.status()===200&&/application\/pdf/i.test(pdfResponse.headers()['content-type']||'')&&pdfBytes.subarray(0,5).toString()==='%PDF-'&&pdfBytes.length===1721300&&pdfHash==='8f737fb2c469f15f503066b0c103e3ae8c5bbb22e50e1d372b8d9954ff44753e'&&await guide.locator('.download-detail').innerText().then(t=>t.includes('94 pages · 1.72 MB')),pdfHash);
+  const editionBytes=new Map();
+  for(const edition of editionFiles){
+    const card=guide.locator('#'+edition.kind+'-edition');
+    const pdfLink=card.locator('a.download-button[download]');
+    checks(edition.kind+' PDF controls identify the correct same-origin edition',
+      await pdfLink.count()===1 && await pdfLink.getAttribute('href')===edition.file &&
+      await pdfLink.getAttribute('aria-describedby')===edition.details.slice(1) &&
+      await card.locator('a.workshop-preview').getAttribute('href')===edition.file &&
+      await pdfLink.isVisible() && await pdfLink.evaluate(e=>e.getBoundingClientRect().height>=44));
+    const response=await guideContext.request.get(guideURL+edition.file);
+    const bytes=await response.body();
+    const hash=createHash('sha256').update(bytes).digest('hex');
+    editionBytes.set(edition.kind,bytes);
+    checks(edition.kind+' PDF HTTP 200, MIME, signature and exact reviewed bytes',
+      response.status()===200 && /application\/pdf/i.test(response.headers()['content-type']||'') &&
+      bytes.subarray(0,5).toString()==='%PDF-' && bytes.length===edition.bytes && hash===edition.sha256 &&
+      (await guide.locator(edition.details).innerText()).trim()===edition.label &&
+      edition.label.startsWith(edition.pages+' pages'),hash);
+    const [download]=await Promise.all([guide.waitForEvent('download'),pdfLink.click()]);
+    const downloaded=await readFile(await download.path());
+    checks(edition.kind+' browser download has the reviewed filename and bytes',
+      download.suggestedFilename()===edition.file && downloaded.equals(bytes));
+    await download.delete();
+  }
   const legacyPDFResponse=await guideContext.request.get(guideURL+'TYME_Recovery_Group_Discussion_Guide.pdf');
   const legacyPDFBytes=await legacyPDFResponse.body();
   checks('Legacy PDF address serves the identical approved workshop',
     legacyPDFResponse.status()===200 && /application\/pdf/i.test(legacyPDFResponse.headers()['content-type']||'') &&
-    legacyPDFBytes.equals(pdfBytes));
-  const [download]=await Promise.all([guide.waitForEvent('download'),pdfLink.click()]);
-  const downloaded=await readFile(await download.path());
-  checks('E02 browser downloads correct PDF filename and exact bytes',download.suggestedFilename()===pdfFile&&createHash('sha256').update(downloaded).digest('hex')===pdfHash);
-  await download.delete();
+    legacyPDFBytes.equals(editionBytes.get('group')));
   for(const width of widths){
     await guide.setViewportSize({width,height:900});
     await guide.goto(BASE,{waitUntil:'load'});
@@ -621,8 +628,8 @@ try {
       const r=document.querySelector('#guide-title').getBoundingClientRect();
       return r.top>=document.querySelector('header').getBoundingClientRect().bottom-1&&r.bottom<innerHeight;
     }));
-    checks('Group tools fit and exact PDF and sample targets exist '+width,await guide.locator('#institutions a').evaluateAll(els=>{
-      const expected=['TYME_Workshop_Quick_Start_Approved.pdf','TYME_Workshop_Quick_Start_Approved.pdf#page=2','#sample'];
+    checks('Both editions expose exact download and preview targets that fit '+width,await guide.locator('.workshop-editions a').evaluateAll(els=>{
+      const expected=['TYME_Personal_Reflection_Workbook.pdf','TYME_Personal_Reflection_Workbook.pdf','TYME_Workshop_Quick_Start_Approved.pdf','TYME_Workshop_Quick_Start_Approved.pdf'];
       return JSON.stringify(els.map(a=>a.getAttribute('href')).sort())===JSON.stringify(expected.sort())&&els.every(a=>{
         const r=a.getBoundingClientRect();
         return r.height>=44&&r.width>=44&&r.left>=-1&&r.right<=innerWidth+1&&(!a.getAttribute('href').startsWith('#')||document.getElementById(a.hash.slice(1)));
@@ -631,12 +638,20 @@ try {
     await guide.goto(guideURL);
     const resp=await guide.reload({waitUntil:'domcontentloaded'});
     await guide.evaluate(()=>document.fonts.ready);
-    checks('E02 resource HTTP 200 and all three page types visible at '+width+'px',resp?.status()===200&&await guide.locator('.workshop-outline li:visible').count()===3);
-    await guide.locator('.session-finder summary').evaluateAll(items=>items.forEach(item=>item.click()));
-    checks('All 30 workshop links and page references '+width,await guide.locator('.session-finder ol a').evaluateAll((links,file)=>links.length===30&&links.every((link,i)=>{
-      const n=3*i+3;
-      return link.getAttribute('href')===file+'#page='+(n+2) && link.getBoundingClientRect().height>=44 &&
-        link.querySelector('small').textContent==='Guide '+n+' · Reflection '+(n+1)+' · Worksheet '+(n+2);
+    checks('E02 resource HTTP 200 with both editions and clear resource components '+width+'px',
+      resp?.status()===200 && await guide.locator('.workshop-edition:visible').count()===2 &&
+      await guide.locator('ul.workshop-components > li:visible').count()===3);
+    await guide.locator('.session-finder summary,#quick-start > summary').evaluateAll(items=>items.forEach(item=>item.click()));
+    checks('All 30 topics link to matching personal and group pages '+width,await guide.locator('.session-finder ol > li').evaluateAll((topics,groupFile)=>topics.length===30&&topics.every((topic,i)=>{
+      const personal=topic.querySelector('.session-links a[data-edition="personal"]');
+      const group=topic.querySelector('.session-links a[data-edition="group"]');
+      return topic.querySelectorAll('.session-links a').length===2 && personal && group &&
+        personal.getAttribute('href')==='TYME_Personal_Reflection_Workbook.pdf#page='+(4+2*i) &&
+        group.getAttribute('href')===groupFile+'#page='+(5+3*i) &&
+        [personal,group].every(link=>{
+          const r=link.getBoundingClientRect();
+          return r.height>=44&&r.left>=-1&&r.right<=innerWidth+1;
+        });
     }),pdfFile));
     checks('Quick start timings and privacy '+width,await guide.evaluate(()=>{
       const rows=[...document.querySelectorAll('.plan tbody tr')];
@@ -663,7 +678,10 @@ try {
       const violations=audit.violations.map(v=>({id:v.id,impact:v.impact,targets:v.nodes.map(n=>n.target)}));
       checks('E02 Axe no serious or critical violations at '+width+'px',!violations.some(v=>v.impact==='serious'||v.impact==='critical'),JSON.stringify(violations));
     }
-    if(width===390||width===1440)await guide.screenshot({path:'qa-results/e02-guide-'+width+'.png',fullPage:true,animations:'disabled'});
+    if(width===390||width===1440){
+      await guide.screenshot({path:'qa-results/e02-guide-'+width+'.png',fullPage:true,animations:'disabled'});
+      await guide.locator('.workshop-intro').screenshot({path:'qa-results/e02-guide-intro-'+width+'.png',animations:'disabled'});
+    }
   }
   await guide.setViewportSize({width:390,height:844});
   await guide.goto(guideURL,{waitUntil:'domcontentloaded'});
@@ -680,7 +698,9 @@ try {
   checks('Group reading opens the full first day',await guide.locator('[data-reader-day]').count()===7&&await guide.locator('#readerDay1 .body').isVisible());
   await guide.goto(BASE+'#institutions');
   await guide.waitForURL(guideURL+'#institutions');
-  checks('Old institutional bookmark resolves to the workshop',await guide.locator('#institutions a[download]').isVisible());
+  checks('Old institutional bookmark retains both edition downloads',
+    await guide.locator('#personal-edition a[download]').isVisible() &&
+    await guide.locator('#group-edition a[download]').isVisible());
   await guide.evaluate(()=>localStorage.setItem('tyme_analytics_opt_out_v1','1'));
   await guide.goto(guideURL,{waitUntil:'domcontentloaded'});
   checks('E02 existing browser opt-out persists onto guide',await guide.evaluate(()=>window['ga-disable-G-Y46CQ8WRY5']===true));

@@ -1,0 +1,24 @@
+{
+  "source_pdf_sha256": "8f737fb2c469f15f503066b0c103e3ae8c5bbb22e50e1d372b8d9954ff44753e",
+  "editions": [
+    {
+      "filename": "TYME_Workshop_Quick_Start_Approved.pdf",
+      "pages": 94,
+      "bytes": 1370483,
+      "sha256": "a0eb6a70d4ca21e809b488c3f2d743824684bceef12ba110f3cef364a115cc6f",
+      "decorative_footer_spans": 186,
+      "semantic_preservation_checks": "passed"
+    },
+    {
+      "filename": "TYME_Personal_Reflection_Workbook.pdf",
+      "pages": 63,
+      "bytes": 902136,
+      "sha256": "82714160eb4e7f549c36aa6b4a578fe43d4d9f4fe8a925ad3d7449f5440d7121",
+      "decorative_footer_spans": 124,
+      "semantic_preservation_checks": "passed"
+    }
+  ],
+  "upstream_baseline": "76e21b62538343a92afb18545eb1b23d1ec37284",
+  "release_date": "2026-12-20",
+  "legacy_group_alias": "TYME_Recovery_Group_Discussion_Guide.pdf"
+}

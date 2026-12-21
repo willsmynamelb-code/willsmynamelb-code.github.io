@@ -1,0 +1,98 @@
+@page {
+  size: 612pt 792pt;
+  margin: 30pt 46pt 44pt;
+  @bottom-left {
+    content: "T.Y.M.E. / tymetobegin.com";
+    font-family: Lato, sans-serif; font-size: 8pt; color: #174f45;
+    width: 50%;
+    border-top: 0.65pt solid #b9cbc5; vertical-align: middle;
+  }
+  @bottom-right {
+    content: "© 2026 William Meyers · " string(page-label);
+    font-family: Lato, sans-serif; font-size: 8pt; color: #26323a;
+    width: 50%; text-align: right;
+    border-top: 0.65pt solid #b9cbc5; vertical-align: middle;
+  }
+}
+@page cover {
+  margin: 0;
+  @bottom-left { content: none; border: 0; }
+  @bottom-right { content: none; border: 0; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: Lato, sans-serif; font-size: 12.3pt; line-height: 1.28; color: #26323a; }
+.sheet { height: 718pt; break-after: page; string-set: page-label attr(data-label); }
+.sheet:last-child { break-after: auto; }
+h1, h2, h3, p { margin: 0; padding: 0; }
+h2 { font-family: "Liberation Serif", serif; font-weight: normal; font-size: 26pt; line-height: 1.13; margin: 14pt 0 12pt; bookmark-level: 1; }
+h3 { font-size: 12.5pt; line-height: 1.22; font-weight: bold; color: #174f45; bookmark-level: none; }
+p { margin-bottom: 7pt; }
+ul { margin: 4pt 0 12pt; padding-left: 15pt; }
+a { color: inherit; text-decoration: none; }
+.eyebrow { font-size: 9.5pt; font-weight: bold; color: #174f45; border-bottom: 0.65pt solid #b9cbc5; padding-bottom: 7pt; margin-bottom: 0; }
+.cover { page: cover; width: 612pt; height: 792pt; }
+.cover h1 { font-size: 1pt; line-height: 0; bookmark-level: 1; }
+.cover img { display: block; width: 612pt; height: 792pt; }
+.personal-cover { padding: 18pt 36pt 0; background: #f6f3e9; }
+.personal-cover img { width: 540pt; height: 699pt; }
+.edition-label { margin-top: 15pt; padding: 9pt 0 11pt; font-size: 17pt; letter-spacing: 2pt; text-transform: uppercase; text-align: center; color: #f5e4b8; background: #153f38; }
+.introduction { font-size: 11.1pt; line-height: 1.3; }
+.introduction h2 { margin-top: 6pt; }
+.introduction h3 { margin: 12pt 0 5pt; font-size: 12pt; }
+.introduction p { margin-bottom: 7pt; }
+.topics-list { columns: 2; column-gap: 24pt; font-size: 10.6pt; }
+.topics-list li { margin-bottom: 3pt; break-inside: avoid; }
+.introduction ul:not(.topics-list) li { margin-bottom: 1.5pt; }
+.closing-note { font-style: italic; color: #174f45; }
+.signature { margin-top: 13pt; }
+.signature p { margin: 0 0 2pt; font-size: 10pt; }
+.personal-introduction { font-size: 15pt; line-height: 1.4; padding-top: 10pt; }
+.personal-introduction h2 { margin: 26pt 0 22pt; font-size: 30pt; }
+.personal-introduction p { margin-bottom: 16pt; }
+.personal-introduction h3 { margin: 19pt 0 8pt; font-size: 13pt; }
+.personal-support { padding-top: 17pt; border-top: 0.65pt solid #b9cbc5; font-size: 12pt; }
+.personal-introduction .signature { margin-top: 18pt; }
+.personal-introduction .signature p { margin-bottom: 2pt; }
+.quick-start { font-size: 12pt; line-height: 1.3; }
+.quick-start h2 { margin-top: 6pt; margin-bottom: 16pt; }
+.quick-start h3 { margin: 17pt 0 6pt; }
+.schedule { width: 100%; border-collapse: collapse; font-size: 10.5pt; margin: 18pt 0; }
+.schedule th, .schedule td { padding: 8pt 7pt; border-bottom: 0.65pt solid #c4d2ca; text-align: left; }
+.schedule thead { background: #eaf0e7; color: #174f45; }
+.schedule thead th:first-child { width: 46%; }
+.schedule tbody th { font-weight: normal; }
+.contents-page { font-size: 11pt; }
+.contents-page h2 { margin-top: 6pt; }
+.contents-page > p { font-size: 11pt; margin-bottom: 16pt; }
+.contents { width: 100%; border-collapse: collapse; font-size: 11.2pt; }
+.contents thead th { font-size: 8.5pt; letter-spacing: .4pt; padding: 0 0 8pt; color: #174f45; text-align: left; }
+.contents tr { break-inside: avoid; }
+.contents tbody th, .contents tbody td { font-weight: normal; padding: 2.2pt 0; border-bottom: 0.4pt solid #d5dfd8; }
+.contents td, .contents th:last-child { text-align: right; }
+.contents th:first-child { width: 73%; text-align: left; }
+.guide h2 { margin: 12pt 0 9pt; font-size: 25pt; }
+.guide h2, .reflection h2, .worksheet h2 { bookmark-label: attr(data-bookmark); }
+.guide-note { background: #eaf0e7; color: #174f45; padding: 8pt; font-size: 10.5pt; font-weight: bold; line-height: 1.2; margin-bottom: 12pt; }
+.steps { margin: 0; padding-left: 20pt; font-size: 12.1pt; line-height: 1.26; }
+.steps li { padding-left: 2pt; margin-bottom: 7pt; break-inside: avoid; }
+.steps li::marker { color: #84552d; font-size: 10pt; font-weight: bold; }
+.steps h3 { font-size: 12.1pt; margin-bottom: 2pt; }
+.steps p { margin: 0; }
+.reflection { padding: 0 8pt; font-size: 15pt; line-height: 1.32; }
+.reflection .eyebrow { color: #955325; border-color: #dbc7b6; }
+.reflection h2 { font-family: "DejaVu Serif", serif; font-size: 23pt; margin: 18pt 0 11pt; bookmark-level: 2; }
+.personal-reflection h2 { bookmark-level: 1; }
+.epigraph { font-size: 14.5pt; font-style: italic; color: #8e4f26; margin-bottom: 17pt; }
+.narrative p { margin-bottom: 7pt; }
+.reflection-prompt { break-inside: avoid; margin-top: 12pt; }
+.reflection-prompt h3 { font-size: 11.5pt; color: #8e4f26; margin-bottom: 3pt; }
+.reflection-prompt p { margin-bottom: 0; }
+.worksheet h2 { font-size: 25pt; text-align: center; margin: 23pt 0 12pt; bookmark-level: 2; }
+.worksheet-intro { font-family: "Liberation Serif", serif; font-size: 14pt; line-height: 1.35; text-align: center; margin: 0 10pt 21pt; }
+.worksheet-questions { margin: 0; padding: 0; list-style-position: inside; counter-reset: question; }
+.worksheet-questions li { height: 180pt; list-style: none; counter-increment: question; padding-top: 18pt; break-inside: avoid; }
+.worksheet-questions li p { text-align: center; color: #174f45; font-size: 13pt; font-weight: bold; min-height: 22pt; line-height: 1.25; margin: 0 7pt 4pt; }
+.worksheet-questions li p::before { content: counter(question) ". "; }
+.writing-lines { height: 108pt; }
+.writing-lines span { display: block; height: 27pt; border-bottom: 0.65pt solid #b9cbc5; }

@@ -41,7 +41,7 @@ function check(name, passed, details='') {
   console.log((passed?'PASS ':'FAIL ')+name+(details?' :: '+details:''));
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const files = ["index.html", "edition.css", "reader.js", "reader-reviews.css", "reader-reviews.js", "tyme-sober-companion-cover.webp", "fonts/inter-latin-variable.woff2", "analytics-off.html", "robots.txt", "sitemap.xml", "resources/recovery-group-discussion-questions/index.html", "resources/recovery-group-discussion-questions/TYME_Workshop_Quick_Start_Approved.pdf", "resources/recovery-group-discussion-questions/TYME_Recovery_Group_Discussion_Guide.pdf", "resources/recovery-group-discussion-questions/workshop-cover.webp", "plates/cover-small.webp", "plates/dawn-small.avif", "plates/dawn-small.webp", "plates/dawn.avif", "plates/dawn.webp", "plates/evening.avif", "plates/evening.webp", "plates/garamond-italic.woff2", "plates/garamond-normal.woff2", "plates/mark.svg"];
+const files = ["index.html", "edition.css", "reader.js", "reader-reviews.css", "reader-reviews.js", "tyme-sober-companion-cover.webp", "fonts/inter-latin-variable.woff2", "analytics-off.html", "robots.txt", "sitemap.xml", "resources/recovery-group-discussion-questions/index.html", "resources/recovery-group-discussion-questions/TYME_Workshop_Quick_Start_Approved.pdf", "resources/recovery-group-discussion-questions/TYME_Recovery_Group_Discussion_Guide.pdf", "resources/recovery-group-discussion-questions/TYME_Personal_Reflection_Workbook.pdf", "resources/recovery-group-discussion-questions/workshop-cover.webp", "plates/cover-small.webp", "plates/dawn-small.avif", "plates/dawn-small.webp", "plates/dawn.avif", "plates/dawn.webp", "plates/evening.avif", "plates/evening.webp", "plates/garamond-italic.woff2", "plates/garamond-normal.woff2", "plates/mark.svg"];
 await mkdir('qa-results/postrelease',{recursive:true});
 let browser;
 try {
@@ -173,49 +173,47 @@ try {
   check('Live home omits the former outreach section',await page.locator('main .outreach-institutions').count()===0);
   await page.locator('.mast-groups:visible,.groups-nav:visible').click();
   await page.waitForURL(guideURL+'#institutions');
-  check('Live Groups tab reaches the workshop and PDF',await page.locator('#guide-title').evaluate(e=>{
+  check('Live Groups tab reaches the workshop and both editions',await page.locator('#guide-title').evaluate(e=>{
     const r=e.getBoundingClientRect();
     return r.top>=document.querySelector('header').getBoundingClientRect().bottom-1&&r.bottom<innerHeight;
-  })&&await page.locator('#institutions a[download]').getAttribute('href')==='TYME_Workshop_Quick_Start_Approved.pdf');
+  })&&await page.locator('#group-edition a[download]').getAttribute('href')==='TYME_Workshop_Quick_Start_Approved.pdf'&&
+    await page.locator('#personal-edition a[download]').getAttribute('href')==='TYME_Personal_Reflection_Workbook.pdf');
   check('Live workshop title and format',
     await page.locator('#guide-title').textContent() === '30 Reflections for Recovery' &&
-    await page.locator('.workshop-outline li').count() === 3);
+    await page.locator('ul.workshop-components > li').count() === 3 &&
+    await page.locator('#personal-use').isVisible());
   const facilitators = page.locator('#facilitators');
   check('Live facilitator links, contact and notices',
     await facilitators.locator('a[href="/#development"]').count() === 1 &&
     await facilitators.locator('a[href$="#page=3"]').getAttribute('href') === 'TYME_Workshop_Quick_Start_Approved.pdf#page=3' &&
     await facilitators.locator('a[href^="mailto:"]').getAttribute('href') === 'mailto:tymeprojectorg@gmail.com?subject=T.Y.M.E.%20institutional%20inquiry' &&
     (await facilitators.innerText()).includes('Please avoid including private medical or recovery details in email.') &&
-    (await facilitators.innerText()).includes('does not replace professional treatment.'));
+    (await page.locator('.edition-disclaimer').innerText()).includes('Both editions support personal and group reflection. They do not replace professional treatment.'));
   await page.goto(BASE+'#institutions');
   await page.waitForURL(guideURL+'#institutions');
-  check('Live legacy group bookmark',await page.locator('#institutions a[download]').isVisible());
+  check('Live legacy group bookmark retains both edition choices',
+    await page.locator('#group-edition a[download]').isVisible() &&
+    await page.locator('#personal-edition a[download]').isVisible());
   const guideResponse=await page.goto(guideURL,{waitUntil:'load'});
-  check('Workshop canonical and preview link',
+  check('Workshop canonical and both edition preview links',
     guideResponse.ok() &&
-    await page.locator('.workshop-pdf-actions .workshop-preview').getAttribute('href') === 'TYME_Workshop_Quick_Start_Approved.pdf#page=2' &&
+    await page.locator('#group-edition .workshop-preview').getAttribute('href') === 'TYME_Workshop_Quick_Start_Approved.pdf' &&
+    await page.locator('#personal-edition .workshop-preview').getAttribute('href') === 'TYME_Personal_Reflection_Workbook.pdf' &&
     await page.locator('link[rel=canonical]').getAttribute('href') === guideURL);
   check('Live workshop search metadata',
-    await page.title()==='Free Recovery Group Questions & Worksheets | T.Y.M.E.' &&
-    await page.locator('meta[name=description]').getAttribute('content')==='Use 30 free recovery group sessions with discussion questions, printable worksheets and facilitator guides. Browse topics or download the 94-page PDF.');
-  check('Live workshop topics and HTML quick start',await page.locator('.session-finder ol a').count()===30 && await page.locator('.plan tbody tr').count()===5);
-  const sample=page.locator('#sample-session');
-  check('Live approved sample is initially collapsed with three private worksheet questions',
-    await sample.evaluate(el=>el.tagName==='DETAILS'&&!el.open) &&
-    await sample.locator('#sample-reflection,#sample-facilitator,#sample-worksheet').count()===3 &&
-    await sample.locator('#sample-worksheet ol > li').count()===3 &&
-    await sample.locator('form,input,textarea,select,[contenteditable]').count()===0);
-  await sample.locator('summary').focus();
-  await page.keyboard.press('Enter');
-  check('Live mobile sample opens with keyboard and fits the page',
-    await sample.evaluate(el=>el.open) &&
-    await sample.locator('#sample-reflection').isVisible() &&
-    await sample.locator('#sample-facilitator').isVisible() &&
-    await sample.locator('#sample-worksheet').isVisible() &&
+    await page.title()==='Free Recovery Reflections & Worksheets | T.Y.M.E.' &&
+    await page.locator('meta[name=description]').getAttribute('content')==='Explore 30 free recovery reflections and matching worksheets. Choose the personal workbook or the group workshop with facilitator guides. No registration required.');
+  check('Live workshop has 30 paired topic destinations and retained HTML quick start',
+    await page.locator('.session-finder ol > li').evaluateAll(topics=>topics.length===30&&topics.every((topic,i)=>
+      topic.querySelectorAll('.session-links a').length===2 &&
+      topic.querySelector('.session-links a[data-edition="personal"]')?.getAttribute('href')==='TYME_Personal_Reflection_Workbook.pdf#page='+(4+2*i) &&
+      topic.querySelector('.session-links a[data-edition="group"]')?.getAttribute('href')==='TYME_Workshop_Quick_Start_Approved.pdf#page='+(5+3*i))) &&
+    await page.locator('#facilitators #quick-start tbody tr').count()===5);
+  check('Live sample removal leaves two visible editions and no response fields',
+    await page.locator('#sample,#sample-session,#sample-reflection,#sample-facilitator,#sample-worksheet,a[href^="#sample"]').count()===0 &&
+    await page.locator('.workshop-editions > .workshop-edition:visible').count()===2 &&
+    await page.locator('form,input,textarea,select,[contenteditable]').count()===0 &&
     await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-  await sample.locator('summary').focus();
-  await page.keyboard.press('Space');
-  check('Live mobile sample closes with keyboard',await sample.evaluate(el=>!el.open));
   await page.goto(BASE+'#readerDay7');
   await page.reload({waitUntil:'load'});
   check('Live copied Day 7 opens full text and one edition invitation',await page.locator('#readerDay7 .body').isVisible()&&await page.locator('#reader-finish').isVisible()&&!await page.locator('.reading-return a[href="#editions"]').isVisible());

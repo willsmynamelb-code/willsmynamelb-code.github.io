@@ -1,0 +1,3560 @@
+{
+  "schema_version": 1,
+  "source": {
+    "path": "resources/recovery-group-discussion-questions/TYME_Workshop_Quick_Start_Approved.pdf",
+    "sha256": "8f737fb2c469f15f503066b0c103e3ae8c5bbb22e50e1d372b8d9954ff44753e",
+    "byte_size": 1721300,
+    "page_count": 94,
+    "reported_upstream_commit": "76e21b6",
+    "workspace_commit_at_extraction": "0e21fba086387cb5ba84f686c46dc879a7eb9907",
+    "provenance_note": "The PDF digest is authoritative. The reported upstream commit is not available in the local checkout.",
+    "normalization": "PDF layout whitespace (including nonbreaking spaces) is folded to ordinary spaces. All other Unicode characters and wording are retained."
+  },
+  "sessions": [
+    {
+      "number": 1,
+      "title": "Two Letters and a Period",
+      "source_pages": {
+        "guide": {
+          "pdf": 5,
+          "printed": 3
+        },
+        "reflection": {
+          "pdf": 6,
+          "printed": 4
+        },
+        "worksheet": {
+          "pdf": 7,
+          "printed": 5
+        }
+      },
+      "guide": {
+        "intro": "Let discussion flow naturally. Reserve at least 10 min for writing and 3 min for closing.",
+        "steps": [
+          {
+            "number": 1,
+            "heading": "Read today’s reflection",
+            "paragraphs": [
+              "Before reading, say “You can listen, pass or skip any practice.” Made-up examples are welcome."
+            ]
+          },
+          {
+            "number": 2,
+            "heading": "Understanding the reflection / Learning focus",
+            "paragraphs": [
+              "A tiny message turns into an entire argument, but only in the reader’s head. In sobriety, noticing the difference between a fact and a guess can help us respond with more care. This reading also makes room for the discomfort of waiting when we don’t have an answer."
+            ]
+          },
+          {
+            "number": 3,
+            "heading": "Make it personal",
+            "paragraphs": [
+              "Share a brief example if you wish. Say if it’s made up. You could talk about a short text that seemed angry or two people talking who seemed to be talking about you."
+            ]
+          },
+          {
+            "number": 4,
+            "heading": "Start the conversation / Choose one",
+            "paragraphs": [
+              "What does the reader know for sure about the text?",
+              "What else might “ok.” mean?"
+            ]
+          },
+          {
+            "number": 5,
+            "heading": "Share or pass / Round one",
+            "paragraphs": [
+              "What might help someone pause before texting back?"
+            ]
+          },
+          {
+            "number": 6,
+            "heading": "Explore further / If time allows",
+            "paragraphs": [
+              "What did the reader add to those two letters?",
+              "What might change if the reader waits until after work to reply?"
+            ]
+          },
+          {
+            "number": 7,
+            "heading": "Everyday activity / Alone or in pairs",
+            "paragraphs": [
+              "A friend walks past without waving. Think of two reasons why. Try a greeting that works either way."
+            ]
+          },
+          {
+            "number": 8,
+            "heading": "Share or pass / Optional second round",
+            "paragraphs": [
+              "What could you ask instead of guessing?"
+            ]
+          },
+          {
+            "number": 9,
+            "heading": "Personal reflection / 10 minutes minimum",
+            "paragraphs": [
+              "Distribute the worksheet on page 5 after guided discussion. If time remains after writing, invite participants to share and discuss their responses. Sharing is optional; participants may pass."
+            ]
+          },
+          {
+            "number": 10,
+            "heading": "Close the group / 3 minutes",
+            "paragraphs": [
+              "We can give a person room to surprise us. Even when we never find out what they meant, we still have a choice about how we respond."
+            ]
+          }
+        ]
+      },
+      "reflection": {
+        "epigraph": "Curiosity can remain alive after certainty runs out.",
+        "paragraphs": [
+          "The text from your brother says “ok.” Just two letters and a period.",
+          "You read it again during your break at work. Something about the message bothers you. Before long, you’re imagining what he must be thinking. He’s angry with you. He’s tired of dealing with you. Maybe he doesn’t even want to talk anymore.",
+          "But none of that came from your brother. It came from your own mind.",
+          "How often do we create problems in our minds and react as though they actually happened?",
+          "Part of recovery is learning to recognize the difference between what we know and what we assume. Not every uncertainty needs an immediate answer.",
+          "Put the phone in your pocket. If something is still bothering you after work, ask your brother what he meant.",
+          "Until then, give yourself permission not to know.",
+          "Sometimes “ok” simply means okay."
+        ],
+        "practice": "Today, if you find yourself guessing what someone meant, ask them instead.",
+        "question": "Where am I deciding too quickly what something means?",
+        "carry": "Curiosity is courage without a conclusion."
+      },
+      "worksheet": {
+        "intro": "Sometimes our minds fill in the blanks before we know the facts. Think about how assumptions can affect the way you feel and respond.",
+        "questions": [
+          "When do I find myself making assumptions about what others think or feel?",
+          "How have my assumptions affected my feelings or actions?",
+          "What can I do to avoid jumping to conclusions?"
+        ]
+      }
+    },
+    {
+      "number": 2,
+      "title": "Trust the Return, Not the Streak",
+      "source_pages": {
+        "guide": {
+          "pdf": 8,
+          "printed": 6
+        },
+        "reflection": {
+          "pdf": 9,
+          "printed": 7
+        },
+        "worksheet": {
+          "pdf": 10,
+          "printed": 8
+        }
+      },
+      "guide": {
+        "intro": "Let discussion flow naturally. Reserve at least 10 min for writing and 3 min for closing.",
+        "steps": [
+          {
+            "number": 1,
+            "heading": "Read today’s reflection",
+            "paragraphs": [
+              "Before reading, say “You can listen, pass or skip any practice.” Made-up examples are welcome."
+            ]
+          },
+          {
+            "number": 2,
+            "heading": "Understanding the reflection / Learning focus",
+            "paragraphs": [
+              "Reggie’s setback matters, and so do the things he did before it. The coin and the payments show two kinds of progress: a renewed commitment to sobriety and continued responsibility. The reading invites people to see that needing help again does not make earlier effort worthless."
+            ]
+          },
+          {
+            "number": 3,
+            "heading": "Make it personal",
+            "paragraphs": [
+              "Share a brief example if you wish. Say if it’s made up. You could talk about missing a commitment and starting again or returning to a class after falling behind."
+            ]
+          },
+          {
+            "number": 4,
+            "heading": "Start the conversation / Choose one",
+            "paragraphs": [
+              "What had Reggie already worked hard to change?",
+              "What did he keep doing for his sister?"
+            ]
+          },
+          {
+            "number": 5,
+            "heading": "Share or pass / Round one",
+            "paragraphs": [
+              "What could someone say to welcome Reggie back?"
+            ]
+          },
+          {
+            "number": 6,
+            "heading": "Explore further / If time allows",
+            "paragraphs": [
+              "What had Reggie learned that the one-day coin couldn’t show?",
+              "Why might it be hard to walk through that door again?"
+            ]
+          },
+          {
+            "number": 7,
+            "heading": "Everyday activity / Alone or in pairs",
+            "paragraphs": [
+              "A teammate returns after missing a week. Try a greeting that lets them join in without explaining where they’ve been."
+            ]
+          },
+          {
+            "number": 8,
+            "heading": "Share or pass / Optional second round",
+            "paragraphs": [
+              "What could make it easier to come back a second time?"
+            ]
+          },
+          {
+            "number": 9,
+            "heading": "Personal reflection / 10 minutes minimum",
+            "paragraphs": [
+              "Distribute the worksheet on page 8 after guided discussion. If time remains after writing, invite participants to share and discuss their responses. Sharing is optional; participants may pass."
+            ]
+          },
+          {
+            "number": 10,
+            "heading": "Close the group / 3 minutes",
+            "paragraphs": [
+              "A fresh start can include things we’ve already learned. We can take what happened seriously and still make room for help, hope and the next choice."
+            ]
+          }
+        ]
+      },
+      "reflection": {
+        "epigraph": "Your direction matters more than an unbroken line.",
+        "paragraphs": [
+          "For fourteen months, Reggie had stayed sober and made regular payments to his sister for wrecking her car.",
+          "Then came one bad weekend. He relapsed, and suddenly it felt as though everything he had worked for meant nothing.",
+          "On the third morning, he called his sister and told her what happened. She was quiet for a moment.",
+          "“I'm glad you told me. One bad weekend doesn't erase everything you've done.”",
+          "That night, Reggie returned to a meeting and picked up a one-day sobriety coin.",
+          "He wasn't proud of what had happened, but he was beginning to understand that starting over didn't mean starting from nothing. He still had everything those fourteen months had taught him.",
+          "He kept making the payments to his sister.",
+          "And he kept that one-day coin in his pocket, not as a reminder of his failure, but of his decision to return."
+        ],
+        "practice": "Today, identify a meeting or another source of support you could turn to after a setback. Make a plan for when and how you could get there.",
+        "question": "After a bad weekend, who would I call first?",
+        "carry": "The path remains available when you choose to return."
+      },
+      "worksheet": {
+        "intro": "A setback does not erase the progress you have made. Take a moment to recognize your accomplishments and consider how you can keep moving forward.",
+        "questions": [
+          "What have I accomplished that a bad day can’t erase?",
+          "Who could I turn to after a setback?",
+          "What can I do to get back on track after a setback?"
+        ]
+      }
+    },
+    {
+      "number": 3,
+      "title": "Joy Has No Entrance Fee",
+      "source_pages": {
+        "guide": {
+          "pdf": 11,
+          "printed": 9
+        },
+        "reflection": {
+          "pdf": 12,
+          "printed": 10
+        },
+        "worksheet": {
+          "pdf": 13,
+          "printed": 11
+        }
+      },
+      "guide": {
+        "intro": "Let discussion flow naturally. Reserve at least 10 min for writing and 3 min for closing.",
+        "steps": [
+          {
+            "number": 1,
+            "heading": "Read today’s reflection",
+            "paragraphs": [
+              "Before reading, say “You can listen, pass or skip any practice.” Made-up examples are welcome."
+            ]
+          },
+          {
+            "number": 2,
+            "heading": "Understanding the reflection / Learning focus",
+            "paragraphs": [
+              "The snowman is funny without fixing a single bill. The reading gives worry and joy room to exist at the same time. In recovery, noticing an ordinary pleasure can be part of living today, not a reward we have to earn by getting everything right."
+            ]
+          },
+          {
+            "number": 3,
+            "heading": "Make it personal",
+            "paragraphs": [
+              "Share a brief example if you wish. Say if it’s made up. You could talk about laughing at a silly joke while worried about bills or enjoying a walk before finishing chores."
+            ]
+          },
+          {
+            "number": 4,
+            "heading": "Start the conversation / Choose one",
+            "paragraphs": [
+              "What made the person laugh on the way to the bus stop?",
+              "Why did laughing feel wrong to them?"
+            ]
+          },
+          {
+            "number": 5,
+            "heading": "Share or pass / Round one",
+            "paragraphs": [
+              "What small thing can brighten a hard day?"
+            ]
+          },
+          {
+            "number": 6,
+            "heading": "Explore further / If time allows",
+            "paragraphs": [
+              "What still needs doing after the laugh?",
+              "What would you say to a friend who felt guilty for laughing at that snowman?"
+            ]
+          },
+          {
+            "number": 7,
+            "heading": "Everyday activity / Alone or in pairs",
+            "paragraphs": [
+              "A friend has bills to pay. Find room in their afternoon for one free pleasure and one small task. Either can come first."
+            ]
+          },
+          {
+            "number": 8,
+            "heading": "Share or pass / Optional second round",
+            "paragraphs": [
+              "What might help someone enjoy a good moment while a problem is still there?"
+            ]
+          },
+          {
+            "number": 9,
+            "heading": "Personal reflection / 10 minutes minimum",
+            "paragraphs": [
+              "Distribute the worksheet on page 11 after guided discussion. If time remains after writing, invite participants to share and discuss their responses. Sharing is optional; participants may pass."
+            ]
+          },
+          {
+            "number": 10,
+            "heading": "Close the group / 3 minutes",
+            "paragraphs": [
+              "Life doesn’t have to be going well for a small good thing to count. Some days we notice one. Some days we don’t. Neither day needs a score."
+            ]
+          }
+        ]
+      },
+      "reflection": {
+        "epigraph": "Delight can find you with the bills unpaid.",
+        "paragraphs": [
+          "You're walking to the bus stop, thinking about everything you owe. Your car payment is two weeks late.",
+          "On a neighbor's lawn, a giant inflatable snowman has sprung a leak. As you pass, it slowly bows forward like a butler until its carrot nose touches the ground.",
+          "You laugh out loud.",
+          "For a moment, you forget about the bills. Then comes a familiar feeling of guilt. How can you be laughing when so much in your life still needs fixing?",
+          "Sometimes in recovery, we become so focused on repairing our lives that we forget we're allowed to enjoy them.",
+          "Your bills still need paying. Your responsibilities haven't changed. But that doesn't mean you can't enjoy a moment of happiness along the way.",
+          "Life doesn't have to be perfect before you can enjoy living it."
+        ],
+        "practice": "Tell someone today about the last thing that made you laugh, and let yourself laugh again.",
+        "question": "What pleasure do I think I haven’t earned yet?",
+        "carry": "Laugh anyway."
+      },
+      "worksheet": {
+        "intro": "Life doesn't have to be perfect before we can enjoy it. Think about the things that bring you happiness, even when life is difficult.",
+        "questions": [
+          "What simple things in life bring me happiness?",
+          "What sometimes keeps me from allowing myself to enjoy life?",
+          "How can I enjoy life while still taking care of my responsibilities?"
+        ]
+      }
+    },
+    {
+      "number": 4,
+      "title": "Acceptance Is Not Resignation",
+      "source_pages": {
+        "guide": {
+          "pdf": 14,
+          "printed": 12
+        },
+        "reflection": {
+          "pdf": 15,
+          "printed": 13
+        },
+        "worksheet": {
+          "pdf": 16,
+          "printed": 14
+        }
+      },
+      "guide": {
+        "intro": "Let discussion flow naturally. Reserve at least 10 min for writing and 3 min for closing.",
+        "steps": [
+          {
+            "number": 1,
+            "heading": "Read today’s reflection",
+            "paragraphs": [
+              "Before reading, say “You can listen, pass or skip any practice.” You can keep any fact to yourself."
+            ]
+          },
+          {
+            "number": 2,
+            "heading": "Understanding the reflection / Learning focus",
+            "paragraphs": [
+              "The red dot on the map is a starting place, not a sentence. In recovery, facing what is happening can help us find the help we need. Acceptance does not mean liking a situation or giving up on changing it."
+            ]
+          },
+          {
+            "number": 3,
+            "heading": "Make it personal",
+            "paragraphs": [
+              "Share a brief example if you wish. Say if it’s made up. You could talk about opening an overdue bill or admitting a project needs more time."
+            ]
+          },
+          {
+            "number": 4,
+            "heading": "Start the conversation / Choose one",
+            "paragraphs": [
+              "Why is the red dot useful to someone on the trail?",
+              "What can’t the red dot tell them?"
+            ]
+          },
+          {
+            "number": 5,
+            "heading": "Share or pass / Round one",
+            "paragraphs": [
+              "What can help someone face a hard fact?"
+            ]
+          },
+          {
+            "number": 6,
+            "heading": "Explore further / If time allows",
+            "paragraphs": [
+              "How is knowing where you are different from giving up?",
+              "A student says, “I missed two classes, so I’ll fail.” Which part is a fact?"
+            ]
+          },
+          {
+            "number": 7,
+            "heading": "Everyday activity / Alone or in pairs",
+            "paragraphs": [
+              "Use the student’s example. Put the fact on a pretend map. Think of one question the student could ask the teacher."
+            ]
+          },
+          {
+            "number": 8,
+            "heading": "Share or pass / Optional second round",
+            "paragraphs": [
+              "What could the student do before knowing how the term will end?"
+            ]
+          },
+          {
+            "number": 9,
+            "heading": "Personal reflection / 10 minutes minimum",
+            "paragraphs": [
+              "Distribute the worksheet on page 14 after guided discussion. If time remains after writing, invite participants to share and discuss their responses. Sharing is optional; participants may pass."
+            ]
+          },
+          {
+            "number": 10,
+            "heading": "Close the group / 3 minutes",
+            "paragraphs": [
+              "A map can show a steep hill without telling you how far you have to climb today. Knowing your place is enough to begin."
+            ]
+          }
+        ]
+      },
+      "reflection": {
+        "epigraph": "You can begin where you are without staying there.",
+        "paragraphs": [
+          "At the entrance to a hiking trail, you stop to look at a map. A red dot marks your location with three simple words: You Are Here.",
+          "Before deciding where to go, you need to know where you are.",
+          "Acceptance works much the same way. Maybe there's a debt you've been avoiding, a relationship that needs repairing or a habit that's hurting you.",
+          "Facing these things can be uncomfortable, but ignoring them doesn't change where you stand.",
+          "Acceptance doesn't mean you're satisfied with your circumstances or that you've given up on changing them. It means you're willing to acknowledge where you are so you can begin moving forward.",
+          "The red dot on the map doesn't determine where your journey ends.",
+          "It simply shows you where to begin."
+        ],
+        "practice": "Today, name to yourself one fact you’ve been avoiding. Then choose one small next step.",
+        "question": "When does telling the truth about my situation feel like defeat?",
+        "carry": "Clear sight makes meaningful change possible."
+      },
+      "worksheet": {
+        "intro": "Acceptance begins with being honest about where we are. Consider what accepting your circumstances might make possible.",
+        "questions": [
+          "What is something in my life I find difficult to accept?",
+          "How might accepting my current situation help me move forward?",
+          "What is one step I can take toward making a positive change?"
+        ]
+      }
+    },
+    {
+      "number": 5,
+      "title": "You Are Not the Worst Thing You Did",
+      "source_pages": {
+        "guide": {
+          "pdf": 17,
+          "printed": 15
+        },
+        "reflection": {
+          "pdf": 18,
+          "printed": 16
+        },
+        "worksheet": {
+          "pdf": 19,
+          "printed": 17
+        }
+      },
+      "guide": {
+        "intro": "Let discussion flow naturally. Reserve at least 10 min for writing and 3 min for closing.",
+        "steps": [
+          {
+            "number": 1,
+            "heading": "Read today’s reflection",
+            "paragraphs": [
+              "Before reading, say “You can listen, pass or skip any practice.” There is no need to name a past mistake."
+            ]
+          },
+          {
+            "number": 2,
+            "heading": "Understanding the reflection / Learning focus",
+            "paragraphs": [
+              "The woman’s name tag offers a different way to see her. She can be honest about harm without reducing herself to it. Recovery makes room for responsibility, safe repair and the possibility of living differently today."
+            ]
+          },
+          {
+            "number": 3,
+            "heading": "Make it personal",
+            "paragraphs": [
+              "Share a brief example if you wish. Say if it’s made up. You could talk about missing an appointment or speaking sharply to a coworker."
+            ]
+          },
+          {
+            "number": 4,
+            "heading": "Start the conversation / Choose one",
+            "paragraphs": [
+              "What changed in the way the woman talked about herself?",
+              "Who else was hurt by what happened?"
+            ]
+          },
+          {
+            "number": 5,
+            "heading": "Share or pass / Round one",
+            "paragraphs": [
+              "How could someone describe a mistake without calling themselves names?"
+            ]
+          },
+          {
+            "number": 6,
+            "heading": "Explore further / If time allows",
+            "paragraphs": [
+              "What did the woman tell the group that the word “thief” left out?",
+              "What might her brother want her to understand?"
+            ]
+          },
+          {
+            "number": 7,
+            "heading": "Everyday activity / Alone or in pairs",
+            "paragraphs": [
+              "A coworker missed a shift and says, “I’m useless.” Try saying what happened instead. Add one way to put it right. Stay with this example."
+            ]
+          },
+          {
+            "number": 8,
+            "heading": "Share or pass / Optional second round",
+            "paragraphs": [
+              "What can the coworker do for the person who covered the shift?"
+            ]
+          },
+          {
+            "number": 9,
+            "heading": "Personal reflection / 10 minutes minimum",
+            "paragraphs": [
+              "Distribute the worksheet on page 17 after guided discussion. If time remains after writing, invite participants to share and discuss their responses. Sharing is optional; participants may pass."
+            ]
+          },
+          {
+            "number": 10,
+            "heading": "Close the group / 3 minutes",
+            "paragraphs": [
+              "A name leaves room for a whole person. There is room for what happened, what someone has learned and what they do from here."
+            ]
+          }
+        ]
+      },
+      "reflection": {
+        "epigraph": "A mistake can be part of your story without defining who you are.",
+        "paragraphs": [
+          "The woman in the third folding chair has her grocery store name badge clipped to her coat. For eleven years, she had thought of herself by another name: thief.",
+          "Two years ago, someone in this recovery group asked her to describe what she had done without labeling herself.",
+          "Looking down at the floor, she said, “I took money from my mother’s purse, more than once, and let my brother take the blame.”",
+          "She wasn’t making excuses. Her mother had lost money. Her brother had carried blame that wasn’t his.",
+          "She began asking what she could do now for the people she had hurt. Telling the truth was a beginning. It didn’t finish the work.",
+          "Today, she can tell the story without looking down. Someone across the circle nods gently.",
+          "What she did will always be part of her story. It doesn’t have to be the whole of who she becomes."
+        ],
+        "practice": "When you catch yourself using a harsh label, take a moment to acknowledge what you did without letting it define who you are.",
+        "question": "What can I take responsibility for without condemning myself?",
+        "carry": "Repair is more truthful than endless self-punishment."
+      },
+      "worksheet": {
+        "intro": "Your mistakes are part of your story, but they do not define who you are. Think about your strengths and the person you want to become.",
+        "questions": [
+          "What is one good quality I bring to other people?",
+          "How can I take responsibility for my mistakes without letting them define me?",
+          "What kind of person do I want to become?"
+        ]
+      }
+    },
+    {
+      "number": 6,
+      "title": "You Are Not Every Thought You Think",
+      "source_pages": {
+        "guide": {
+          "pdf": 20,
+          "printed": 18
+        },
+        "reflection": {
+          "pdf": 21,
+          "printed": 19
+        },
+        "worksheet": {
+          "pdf": 22,
+          "printed": 20
+        }
+      },
+      "guide": {
+        "intro": "Let discussion flow naturally. Reserve at least 10 min for writing and 3 min for closing.",
+        "steps": [
+          {
+            "number": 1,
+            "heading": "Read today’s reflection",
+            "paragraphs": [
+              "Before reading, say “You can listen, pass or skip any practice.” Made-up examples are welcome."
+            ]
+          },
+          {
+            "number": 2,
+            "heading": "Understanding the reflection / Learning focus",
+            "paragraphs": [
+              "The harsh voice in the reading sounds sure of itself, but certainty is not proof. In sobriety, a discouraging thought need not decide what we do next. We can notice it, seek support and still make a choice that matters."
+            ]
+          },
+          {
+            "number": 3,
+            "heading": "Make it personal",
+            "paragraphs": [
+              "Share a brief example if you wish. Say if it’s made up. You could talk about thinking you will never learn a new skill or assuming one awkward conversation ruined a friendship."
+            ]
+          },
+          {
+            "number": 4,
+            "heading": "Start the conversation / Choose one",
+            "paragraphs": [
+              "What words make the voice in the reading sound so sure?",
+              "What does “always” leave out about someone who tried again today?"
+            ]
+          },
+          {
+            "number": 5,
+            "heading": "Share or pass / Round one",
+            "paragraphs": [
+              "What could a friend say to someone who thinks they always mess up?"
+            ]
+          },
+          {
+            "number": 6,
+            "heading": "Explore further / If time allows",
+            "paragraphs": [
+              "Why might a thought sound true just because it feels familiar?",
+              "What could someone do even while they doubt themselves?"
+            ]
+          },
+          {
+            "number": 7,
+            "heading": "Everyday activity / Alone or in pairs",
+            "paragraphs": [
+              "Try “I’ll never learn this.” Then try “I’m having the thought that I’ll never learn this.” Say it silently if you like."
+            ]
+          },
+          {
+            "number": 8,
+            "heading": "Share or pass / Optional second round",
+            "paragraphs": [
+              "What changed, if anything, the second time?"
+            ]
+          },
+          {
+            "number": 9,
+            "heading": "Personal reflection / 10 minutes minimum",
+            "paragraphs": [
+              "Distribute the worksheet on page 20 after guided discussion. If time remains after writing, invite participants to share and discuss their responses. Sharing is optional; participants may pass."
+            ]
+          },
+          {
+            "number": 10,
+            "heading": "Close the group / 3 minutes",
+            "paragraphs": [
+              "A thought may turn up before breakfast. It can be there without deciding what the rest of the morning will look like."
+            ]
+          }
+        ]
+      },
+      "reflection": {
+        "epigraph": "A thought can be loud without being true.",
+        "paragraphs": [
+          "Sometimes a thought sounds like a verdict: “You’ll never stay sober. You always mess things up. Everybody knows it.”",
+          "These thoughts can sound convincing because they come from your own mind and remind you of things you’ve experienced.",
+          "But notice what they're saying. They use words like always and never as though they know your future. They remind you of your failures while ignoring the progress you've made.",
+          "You don't have to fight every negative thought that enters your mind. Instead, try saying: I'm having the thought that I'll never stay sober.",
+          "Notice what changes, if anything. The thought may still feel convincing. You can notice it without letting it make your next choice.",
+          "With practice, you may find that these thoughts have less influence over how you feel and what you do.",
+          "The voice will probably be back tomorrow. So will you."
+        ],
+        "practice": "When a troubling thought returns today, try saying: I’m having the thought that… Notice what changes, if anything. You don’t have to make the thought disappear.",
+        "question": "Which thought have I been treating as a fact?",
+        "carry": "You are the listener, not every voice you hear."
+      },
+      "worksheet": {
+        "intro": "Not everything we think is true. Consider how your thoughts influence the way you see yourself and the choices you make.",
+        "questions": [
+          "What negative thoughts sometimes cause me to doubt myself?",
+          "What evidence do I have that those thoughts may not be true?",
+          "How can I respond differently when negative thoughts enter my mind?"
+        ]
+      }
+    },
+    {
+      "number": 7,
+      "title": "Practice Choosing for Yourself",
+      "source_pages": {
+        "guide": {
+          "pdf": 23,
+          "printed": 21
+        },
+        "reflection": {
+          "pdf": 24,
+          "printed": 22
+        },
+        "worksheet": {
+          "pdf": 25,
+          "printed": 23
+        }
+      },
+      "guide": {
+        "intro": "Let discussion flow naturally. Reserve at least 10 min for writing and 3 min for closing.",
+        "steps": [
+          {
+            "number": 1,
+            "heading": "Read today’s reflection",
+            "paragraphs": [
+              "Before reading, say “You can listen, pass or skip any practice.” Made-up examples are welcome."
+            ]
+          },
+          {
+            "number": 2,
+            "heading": "Understanding the reflection / Learning focus",
+            "paragraphs": [
+              "Choosing dinner sounds easy until we are used to letting others decide. Small choices can help us learn our likes and needs again in recovery. Asking for advice is still useful, especially when a choice affects our health or safety."
+            ]
+          },
+          {
+            "number": 3,
+            "heading": "Make it personal",
+            "paragraphs": [
+              "Share a brief example if you wish. Say if it’s made up. You could talk about choosing a meal despite different preferences or declining an invitation to rest."
+            ]
+          },
+          {
+            "number": 4,
+            "heading": "Start the conversation / Choose one",
+            "paragraphs": [
+              "Why did choosing tacos feel like a big deal?",
+              "What did the person want before asking anyone else?"
+            ]
+          },
+          {
+            "number": 5,
+            "heading": "Share or pass / Round one",
+            "paragraphs": [
+              "What makes it easier to say what you like?"
+            ]
+          },
+          {
+            "number": 6,
+            "heading": "Explore further / If time allows",
+            "paragraphs": [
+              "What can we learn from a choice that turns out just okay?",
+              "When does advice start to feel like pressure?"
+            ]
+          },
+          {
+            "number": 7,
+            "heading": "Everyday activity / Alone or in pairs",
+            "paragraphs": [
+              "Two friends want to see different movies. Try saying which movie you want. Give the other person a chance to choose too."
+            ]
+          },
+          {
+            "number": 8,
+            "heading": "Share or pass / Optional second round",
+            "paragraphs": [
+              "If the tacos were just okay, what might the person choose next time?"
+            ]
+          },
+          {
+            "number": 9,
+            "heading": "Personal reflection / 10 minutes minimum",
+            "paragraphs": [
+              "Distribute the worksheet on page 23 after guided discussion. If time remains after writing, invite participants to share and discuss their responses. Sharing is optional; participants may pass."
+            ]
+          },
+          {
+            "number": 10,
+            "heading": "Close the group / 3 minutes",
+            "paragraphs": [
+              "Not every choice needs to be brilliant. Sometimes finding out what you like is worth an evening with a rather average movie."
+            ]
+          }
+        ]
+      },
+      "reflection": {
+        "epigraph": "A trustworthy voice is built through small choices.",
+        "paragraphs": [
+          "“You pick,” your friend says. The two of you are on the sidewalk, hungry.",
+          "You almost text your sister, who always knows where to eat. Then you hear yourself say, “Whatever you want.”",
+          "Maybe for years other people made your choices, or you let them. Even dinner can start to feel like a test you might fail.",
+          "Start here, where it’s small. Check what you actually want. It’s tacos, from the truck on the corner. You take a breath and say it: “Tacos.”",
+          "If they’re only fine, that doesn’t mean you can’t choose. It means you know that truck now. On the big decisions, you can still ask for advice. This one is yours. Choosing may feel this hard for a while.",
+          "At the end of the street, the sky is still light at six.",
+          "Across the street, steam fogs the truck’s window."
+        ],
+        "practice": "Today, make one small choice without asking anyone first. Notice what you want, and say it plainly.",
+        "question": "What do I already know about what matters to me?",
+        "carry": "Judgment grows through honest practice."
+      },
+      "worksheet": {
+        "intro": "Learning to trust ourselves begins with making small decisions. Think about your preferences and what matters to you.",
+        "questions": [
+          "What decisions do I feel comfortable making on my own?",
+          "What sometimes keeps me from making my own decisions?",
+          "What is one small choice I’d like to make myself tomorrow?"
+        ]
+      }
+    },
+    {
+      "number": 8,
+      "title": "You Cannot Control Your Way Into Peace",
+      "source_pages": {
+        "guide": {
+          "pdf": 26,
+          "printed": 24
+        },
+        "reflection": {
+          "pdf": 27,
+          "printed": 25
+        },
+        "worksheet": {
+          "pdf": 28,
+          "printed": 26
+        }
+      },
+      "guide": {
+        "intro": "Let discussion flow naturally. Reserve at least 10 min for writing and 3 min for closing.",
+        "steps": [
+          {
+            "number": 1,
+            "heading": "Read today’s reflection",
+            "paragraphs": [
+              "Before reading, say “You can listen, pass or skip any practice.” Made-up examples are welcome."
+            ]
+          },
+          {
+            "number": 2,
+            "heading": "Understanding the reflection / Learning focus",
+            "paragraphs": [
+              "The dinner host spends the evening watching for trouble that never comes. In sobriety, caring about people does not mean being responsible for their moods. We can prepare, set limits and accept help without managing every outcome."
+            ]
+          },
+          {
+            "number": 3,
+            "heading": "Make it personal",
+            "paragraphs": [
+              "Share a brief example if you wish. Say if it’s made up. You could talk about waiting for someone to return a call or a plan changing because of weather."
+            ]
+          },
+          {
+            "number": 4,
+            "heading": "Start the conversation / Choose one",
+            "paragraphs": [
+              "What was the host worried about at dinner?",
+              "What surprised you about the father’s reaction?"
+            ]
+          },
+          {
+            "number": 5,
+            "heading": "Share or pass / Round one",
+            "paragraphs": [
+              "Everyone else is calm. What does the host’s aching jaw tell us?"
+            ]
+          },
+          {
+            "number": 6,
+            "heading": "Explore further / If time allows",
+            "paragraphs": [
+              "What could the host plan for dinner?",
+              "Whose feelings was the host trying to manage?"
+            ]
+          },
+          {
+            "number": 7,
+            "heading": "Everyday activity / Alone or in pairs",
+            "paragraphs": [
+              "Rain spoils a picnic. One guest is upset. Name one thing the host can offer. Leave the guest free to feel disappointed."
+            ]
+          },
+          {
+            "number": 8,
+            "heading": "Share or pass / Optional second round",
+            "paragraphs": [
+              "What could the host stop trying to fix?"
+            ]
+          },
+          {
+            "number": 9,
+            "heading": "Personal reflection / 10 minutes minimum",
+            "paragraphs": [
+              "Distribute the worksheet on page 26 after guided discussion. If time remains after writing, invite participants to share and discuss their responses. Sharing is optional; participants may pass."
+            ]
+          },
+          {
+            "number": 10,
+            "heading": "Close the group / 3 minutes",
+            "paragraphs": [
+              "There is a lot of life outside our plans. Sometimes the best part of the evening is the part we never thought to put on the list."
+            ]
+          }
+        ]
+      },
+      "reflection": {
+        "epigraph": "You can make plans, but you cannot control how other people react.",
+        "paragraphs": [
+          "You planned the family dinner down to who sits where. Your brother is at the far end, away from your father.",
+          "Two hours in, your jaw aches from watching every face. Everyone at the table has stayed calm. You haven’t.",
+          "Then your niece spills gravy into the green beans. You brace for your father to get upset. Instead, he laughs—a real laugh you haven’t heard in years.",
+          "You relax, then notice how closely you’re still watching him.",
+          "The meal was yours to plan. His moods never were. You can keep your limits without managing every reaction.",
+          "Some find help in a Higher Power; some in the people beside them. You don’t have to carry the whole evening alone.",
+          "You ask your niece about her day and listen to her answer instead of checking your father’s face.",
+          "Your worry hasn’t disappeared. You pass the green beans."
+        ],
+        "practice": "Today, write down one outcome you’re trying to force. Under it, write only your next step, and leave the outcome open.",
+        "question": "What reaction am I trying to control that isn’t mine?",
+        "carry": "Faithful action does not guarantee a chosen outcome."
+      },
+      "worksheet": {
+        "intro": "Trying to control everything around us can leave us exhausted. Consider the difference between what you can control and what you cannot.",
+        "questions": [
+          "When do I find myself trying to control how others feel or react?",
+          "How do I feel when I try to keep everyone happy?",
+          "What can I take responsibility for without trying to control others?"
+        ]
+      }
+    },
+    {
+      "number": 9,
+      "title": "Interrupt the Inheritance of Hurt",
+      "source_pages": {
+        "guide": {
+          "pdf": 29,
+          "printed": 27
+        },
+        "reflection": {
+          "pdf": 30,
+          "printed": 28
+        },
+        "worksheet": {
+          "pdf": 31,
+          "printed": 29
+        }
+      },
+      "guide": {
+        "intro": "Let discussion flow naturally. Reserve at least 10 min for writing and 3 min for closing.",
+        "steps": [
+          {
+            "number": 1,
+            "heading": "Read today’s reflection",
+            "paragraphs": [
+              "Before reading, say “You can listen, pass or skip any practice.” There is no need to talk about your family."
+            ]
+          },
+          {
+            "number": 2,
+            "heading": "Understanding the reflection / Learning focus",
+            "paragraphs": [
+              "An empty carton brings up more than a need for milk. In recovery, we may notice old ways of speaking that once seemed normal. Anger can tell us something needs attention without deciding how we treat the person in front of us."
+            ]
+          },
+          {
+            "number": 3,
+            "heading": "Make it personal",
+            "paragraphs": [
+              "Share a brief example if you wish. Say if it’s made up. You could talk about repeating a harsh phrase heard growing up or snapping over a minor household mistake."
+            ]
+          },
+          {
+            "number": 4,
+            "heading": "Start the conversation / Choose one",
+            "paragraphs": [
+              "Why does the empty carton cause so much anger?",
+              "What changes after the person steps outside?"
+            ]
+          },
+          {
+            "number": 5,
+            "heading": "Share or pass / Round one",
+            "paragraphs": [
+              "What helps someone notice anger before they speak?"
+            ]
+          },
+          {
+            "number": 6,
+            "heading": "Explore further / If time allows",
+            "paragraphs": [
+              "What might the roommate hear in “What is wrong with you?”",
+              "What could the person say if those words slipped out first?"
+            ]
+          },
+          {
+            "number": 7,
+            "heading": "Everyday activity / Alone or in pairs",
+            "paragraphs": [
+              "A wet towel is on your chair. Ask for what you need without blaming anyone. Try starting over if the first words sound harsh."
+            ]
+          },
+          {
+            "number": 8,
+            "heading": "Share or pass / Optional second round",
+            "paragraphs": [
+              "What opening words would you like to try next time?"
+            ]
+          },
+          {
+            "number": 9,
+            "heading": "Personal reflection / 10 minutes minimum",
+            "paragraphs": [
+              "Distribute the worksheet on page 29 after guided discussion. If time remains after writing, invite participants to share and discuss their responses. Sharing is optional; participants may pass."
+            ]
+          },
+          {
+            "number": 10,
+            "heading": "Close the group / 3 minutes",
+            "paragraphs": [
+              "We may not get to choose the words we first learned. We can learn others, one conversation at a time."
+            ]
+          }
+        ]
+      },
+      "reflection": {
+        "epigraph": "What reached you does not have to pass through you unchanged.",
+        "paragraphs": [
+          "The milk carton in the refrigerator is empty again. Your roommate has put it back on the shelf. Before you've even closed the door, you hear your father's words forming in your mind: What is wrong with you?",
+          "He used to say that whenever you made a mistake. Over the years, you found yourself saying the same thing to people you cared about.",
+          "It's only milk. That's how you can tell the anger is older than the carton.",
+          "You set it on the counter and step outside. After a few moments, you return and simply ask your roommate not to put empty cartons back in the refrigerator.",
+          "You're learning to express frustration without passing your hurt on to someone else.",
+          "Some days, the old words will still come out first. Changing a familiar pattern takes practice.",
+          "What you learned growing up doesn't have to determine how you treat people today."
+        ],
+        "practice": "When an old reaction rises today, unclench your jaw before you say a word.",
+        "question": "Which reaction did I inherit that I no longer want to repeat?",
+        "carry": "A pattern can be familiar without being your destiny."
+      },
+      "worksheet": {
+        "intro": "The behaviors we learned in the past do not have to determine how we treat others today. Think about the patterns you would like to change.",
+        "questions": [
+          "What reactions or behaviors from my past would I like to change?",
+          "What helps me settle down when I’m upset?",
+          "How can I express my frustration without taking it out on others?"
+        ]
+      }
+    },
+    {
+      "number": 10,
+      "title": "The Reward Hidden in the Habit",
+      "source_pages": {
+        "guide": {
+          "pdf": 32,
+          "printed": 30
+        },
+        "reflection": {
+          "pdf": 33,
+          "printed": 31
+        },
+        "worksheet": {
+          "pdf": 34,
+          "printed": 32
+        }
+      },
+      "guide": {
+        "intro": "Let discussion flow naturally. Reserve at least 10 min for writing and 3 min for closing.",
+        "steps": [
+          {
+            "number": 1,
+            "heading": "Read today’s reflection",
+            "paragraphs": [
+              "Before reading, say “You can listen, pass or skip any practice.” Made-up examples are welcome."
+            ]
+          },
+          {
+            "number": 2,
+            "heading": "Understanding the reflection / Learning focus",
+            "paragraphs": [
+              "A habit may bring relief at first and trouble later. This reading invites us to get curious about what we need instead of only being angry with ourselves. In recovery, finding other ways to get comfort, rest or connection may take practice and support."
+            ]
+          },
+          {
+            "number": 3,
+            "heading": "Make it personal",
+            "paragraphs": [
+              "Share a brief example if you wish. Say if it’s made up. You could talk about avoiding a difficult call for temporary relief or agreeing to everything to avoid conflict."
+            ]
+          },
+          {
+            "number": 4,
+            "heading": "Start the conversation / Choose one",
+            "paragraphs": [
+              "Why might someone agree to a favor they don’t want to do?",
+              "What might they lose by saying yes?"
+            ]
+          },
+          {
+            "number": 5,
+            "heading": "Share or pass / Round one",
+            "paragraphs": [
+              "What might feel safer about being alone?"
+            ]
+          },
+          {
+            "number": 6,
+            "heading": "Explore further / If time allows",
+            "paragraphs": [
+              "A worker hates saying no. What does taking another shift help them avoid?",
+              "What might that yes cost the worker tomorrow?"
+            ]
+          },
+          {
+            "number": 7,
+            "heading": "Everyday activity / Alone or in pairs",
+            "paragraphs": [
+              "A worker wants time to think before taking another shift. Try a reply that gives them time without making a promise."
+            ]
+          },
+          {
+            "number": 8,
+            "heading": "Share or pass / Optional second round",
+            "paragraphs": [
+              "What could the worker say to keep the evening free?"
+            ]
+          },
+          {
+            "number": 9,
+            "heading": "Personal reflection / 10 minutes minimum",
+            "paragraphs": [
+              "Distribute the worksheet on page 32 after guided discussion. If time remains after writing, invite participants to share and discuss their responses. Sharing is optional; participants may pass."
+            ]
+          },
+          {
+            "number": 10,
+            "heading": "Close the group / 3 minutes",
+            "paragraphs": [
+              "There is nothing wrong with needing comfort. Finding a way to care for that need without adding to tomorrow’s trouble takes patience."
+            ]
+          }
+        ]
+      },
+      "reflection": {
+        "epigraph": "Even a painful pattern may be giving you something.",
+        "paragraphs": [
+          "The supervisor asks if you can work Saturday. You say yes before checking your calendar.",
+          "For a moment, the knot in your stomach eases. You won’t have to disappoint him.",
+          "On Saturday morning, you’re tired and angry. You had promised yourself an afternoon off. He heard an agreement; he never heard what it cost you.",
+          "The yes gave you relief right away. The cost came later.",
+          "Other habits can work like that. Anger may make us feel powerful. Staying alone may protect us from rejection.",
+          "The need for acceptance or safety makes sense. The question is whether the habit is helping us meet it.",
+          "Next time, try, “Let me check before I answer.”",
+          "You may still feel uncomfortable. You may need help figuring out what you’re afraid will happen.",
+          "You can give yourself time without making a promise."
+        ],
+        "practice": "Before you repeat an old habit today, ask what need it serves. Then try one other way to meet that need.",
+        "question": "What does my most stubborn habit promise to give me?",
+        "carry": "Meet the need some other way."
+      },
+      "worksheet": {
+        "intro": "Our habits often serve a purpose, even when they are unhealthy. Consider what needs your habits may be meeting.",
+        "questions": [
+          "What habits do I turn to when I feel stressed or uncomfortable?",
+          "How do my habits affect me after the initial relief wears off?",
+          "What are some healthy ways I can meet my emotional needs?"
+        ]
+      }
+    },
+    {
+      "number": 11,
+      "title": "Make the Better Choice Easier",
+      "source_pages": {
+        "guide": {
+          "pdf": 35,
+          "printed": 33
+        },
+        "reflection": {
+          "pdf": 36,
+          "printed": 34
+        },
+        "worksheet": {
+          "pdf": 37,
+          "printed": 35
+        }
+      },
+      "guide": {
+        "intro": "Let discussion flow naturally. Reserve at least 10 min for writing and 3 min for closing.",
+        "steps": [
+          {
+            "number": 1,
+            "heading": "Read today’s reflection",
+            "paragraphs": [
+              "Before reading, say “You can listen, pass or skip any practice.” Keep any names or lists private."
+            ]
+          },
+          {
+            "number": 2,
+            "heading": "Understanding the reflection / Learning focus",
+            "paragraphs": [
+              "The person on the bus already wants to do something different. The phone makes another choice easier. Recovery can involve setting up our day so that helpful things are within reach, instead of expecting ourselves to rely on willpower alone."
+            ]
+          },
+          {
+            "number": 3,
+            "heading": "Make it personal",
+            "paragraphs": [
+              "Share a brief example if you wish. Say if it’s made up. You could talk about putting walking shoes by the door or moving a distracting app off the home screen."
+            ]
+          },
+          {
+            "number": 4,
+            "heading": "Start the conversation / Choose one",
+            "paragraphs": [
+              "Why does the game keep getting opened first?",
+              "What changed when the notes app moved?"
+            ]
+          },
+          {
+            "number": 5,
+            "heading": "Share or pass / Round one",
+            "paragraphs": [
+              "What could someone put within reach to make a task easier?"
+            ]
+          },
+          {
+            "number": 6,
+            "heading": "Explore further / If time allows",
+            "paragraphs": [
+              "Why might someone put off opening that list?",
+              "Why might one name be enough for today?"
+            ]
+          },
+          {
+            "number": 7,
+            "heading": "Everyday activity / Alone or in pairs",
+            "paragraphs": [
+              "A library book keeps getting left behind. Choose a new spot for it. Picture the next morning and see if the plan works. Leave private lists private."
+            ]
+          },
+          {
+            "number": 8,
+            "heading": "Share or pass / Optional second round",
+            "paragraphs": [
+              "When the bus crosses the bridge tomorrow, what will be easiest to open?"
+            ]
+          },
+          {
+            "number": 9,
+            "heading": "Personal reflection / 10 minutes minimum",
+            "paragraphs": [
+              "Distribute the worksheet on page 35 after guided discussion. If time remains after writing, invite participants to share and discuss their responses. Sharing is optional; participants may pass."
+            ]
+          },
+          {
+            "number": 10,
+            "heading": "Close the group / 3 minutes",
+            "paragraphs": [
+              "Sometimes the hardest part of doing something is getting to it. A little thought about where things go can make tomorrow less of a struggle."
+            ]
+          }
+        ]
+      },
+      "reflection": {
+        "epigraph": "What surrounds a decision often shapes the decision.",
+        "paragraphs": [
+          "Three weeks ago, you started a list on your phone of people you've hurt. It's part of the work you're doing in recovery, but you haven't opened it since.",
+          "Every morning on the bus, you tell yourself you'll work on it when you get home and things are quiet.",
+          "Instead, you open a game. It's right there on your home screen, while the notes app is buried four screens deep.",
+          "The list is still hard to face. Moving an app won’t change that, but it can make the first step easier to reach.",
+          "So this morning, you delete the game and move the notes app to your home screen.",
+          "As the bus crosses the bridge, you open the list and type one name.",
+          "You haven't finished the work, but you've made it a little easier to begin.",
+          "Sometimes changing a habit starts with changing what's within reach."
+        ],
+        "practice": "Today, think of a moment when an old habit usually takes over. Make one change to your surroundings that will make a better choice easier tomorrow.",
+        "question": "What in my surroundings quietly votes for the old pattern?",
+        "carry": "Put the good choice where your thumb lands."
+      },
+      "worksheet": {
+        "intro": "Making positive changes sometimes begins with changing our surroundings. Think about what could make healthier choices easier.",
+        "questions": [
+          "What positive habit would I like to develop?",
+          "What makes it difficult for me to follow through with that habit?",
+          "What changes can I make to my surroundings to make better choices easier?"
+        ]
+      }
+    },
+    {
+      "number": 12,
+      "title": "The Tooth That Never Texted",
+      "source_pages": {
+        "guide": {
+          "pdf": 38,
+          "printed": 36
+        },
+        "reflection": {
+          "pdf": 39,
+          "printed": 37
+        },
+        "worksheet": {
+          "pdf": 40,
+          "printed": 38
+        }
+      },
+      "guide": {
+        "intro": "Let discussion flow naturally. Reserve at least 10 min for writing and 3 min for closing.",
+        "steps": [
+          {
+            "number": 1,
+            "heading": "Read today’s reflection",
+            "paragraphs": [
+              "Before reading, say “You can listen, pass or skip any practice.” Made-up examples are welcome."
+            ]
+          },
+          {
+            "number": 2,
+            "heading": "Understanding the reflection / Learning focus",
+            "paragraphs": [
+              "The driver keeps answering other people while a real need goes unattended. In sobriety, looking after health, rest and commitments can be easy to put off when life gets busy. The reading is not asking us to ignore emergencies. It asks us to notice what else deserves attention."
+            ]
+          },
+          {
+            "number": 3,
+            "heading": "Make it personal",
+            "paragraphs": [
+              "Share a brief example if you wish. Say if it’s made up. You could talk about putting off a routine appointment or leaving a small repair until it becomes urgent."
+            ]
+          },
+          {
+            "number": 4,
+            "heading": "Start the conversation / Choose one",
+            "paragraphs": [
+              "Why is it easier to answer the dispatcher than call the dentist?",
+              "What has the driver been waiting for?"
+            ]
+          },
+          {
+            "number": 5,
+            "heading": "Share or pass / Round one",
+            "paragraphs": [
+              "What important task rarely sends a reminder of its own?"
+            ]
+          },
+          {
+            "number": 6,
+            "heading": "Explore further / If time allows",
+            "paragraphs": [
+              "How can someone tell which messages need an answer right away?",
+              "What could the driver make time for at the next safe stop?"
+            ]
+          },
+          {
+            "number": 7,
+            "heading": "Everyday activity / Alone or in pairs",
+            "paragraphs": [
+              "A driver needs to make a routine call. More messages arrive, but they can wait. Pick a time to park safely and make the call."
+            ]
+          },
+          {
+            "number": 8,
+            "heading": "Share or pass / Optional second round",
+            "paragraphs": [
+              "What could help the driver keep that time free?"
+            ]
+          },
+          {
+            "number": 9,
+            "heading": "Personal reflection / 10 minutes minimum",
+            "paragraphs": [
+              "Distribute the worksheet on page 38 after guided discussion. If time remains after writing, invite participants to share and discuss their responses. Sharing is optional; participants may pass."
+            ]
+          },
+          {
+            "number": 10,
+            "heading": "Close the group / 3 minutes",
+            "paragraphs": [
+              "Not everything that matters announces itself. We may need to give some things a place in the day before the day gets crowded."
+            ]
+          }
+        ]
+      },
+      "reflection": {
+        "epigraph": "Noise asks first; meaning does not always interrupt.",
+        "paragraphs": [
+          "One of your back teeth has been cracked since late summer. You chew on the other side and tell yourself you’ll call the dentist when things calm down. They haven’t. You drive a delivery van, and the dispatcher has texted four times before ten.",
+          "At a red light, you sip cold water, and the tooth answers with a jolt that makes your eyes sting.",
+          "Every one of those texts felt urgent. The tooth never texted once. It just kept waiting, the way important things do.",
+          "The tooth keeps throbbing as you drive.",
+          "Now and then the loud thing really is an emergency. Some of the rest can wait.",
+          "At the next stop, you park, look up the dentist’s number, and call before you get out of the van."
+        ],
+        "practice": "Pick one important thing you keep putting off, and give it twenty minutes today before the loudest thing gets you.",
+        "question": "What meaningful responsibility keeps losing to the loudest demand?",
+        "carry": "What matters deeply may speak softly."
+      },
+      "worksheet": {
+        "intro": "The things that demand our attention are not always the things that matter most. Consider what deserves more of your time and attention.",
+        "questions": [
+          "What important responsibilities or personal needs do I keep putting off?",
+          "What usually gets in the way?",
+          "What is one step I can take today toward something important I’ve been putting off?"
+        ]
+      }
+    },
+    {
+      "number": 13,
+      "title": "A Boundary Can Be an Act of Honesty",
+      "source_pages": {
+        "guide": {
+          "pdf": 41,
+          "printed": 39
+        },
+        "reflection": {
+          "pdf": 42,
+          "printed": 40
+        },
+        "worksheet": {
+          "pdf": 43,
+          "printed": 41
+        }
+      },
+      "guide": {
+        "intro": "Let discussion flow naturally. Reserve at least 10 min for writing and 3 min for closing.",
+        "steps": [
+          {
+            "number": 1,
+            "heading": "Read today’s reflection",
+            "paragraphs": [
+              "Before reading, say “You can listen, pass or skip any practice.” Use a safe, everyday example."
+            ]
+          },
+          {
+            "number": 2,
+            "heading": "Understanding the reflection / Learning focus",
+            "paragraphs": [
+              "The person on the porch hears an agreement, not the anger that follows it. In recovery, honest limits can help protect our time, money and relationships. A boundary is about what we can offer, not about making someone else behave."
+            ]
+          },
+          {
+            "number": 3,
+            "heading": "Make it personal",
+            "paragraphs": [
+              "Share a brief example if you wish. Say if it’s made up. You could talk about lending money you cannot afford or agreeing to a commitment to avoid disappointment."
+            ]
+          },
+          {
+            "number": 4,
+            "heading": "Start the conversation / Choose one",
+            "paragraphs": [
+              "What does the brother know when he hears yes?",
+              "What did the person lending money hope the brother would hear?"
+            ]
+          },
+          {
+            "number": 5,
+            "heading": "Share or pass / Round one",
+            "paragraphs": [
+              "What is one kind way to turn down a request?"
+            ]
+          },
+          {
+            "number": 6,
+            "heading": "Explore further / If time allows",
+            "paragraphs": [
+              "Where did the anger go after the first two loans?",
+              "What could someone say if the brother is upset?"
+            ]
+          },
+          {
+            "number": 7,
+            "heading": "Everyday activity / Alone or in pairs",
+            "paragraphs": [
+              "A neighbor wants help moving a couch on your only day off. Try a brief, kind no. If asked again, repeat it or end the conversation."
+            ]
+          },
+          {
+            "number": 8,
+            "heading": "Share or pass / Optional second round",
+            "paragraphs": [
+              "What made the answer clear?"
+            ]
+          },
+          {
+            "number": 9,
+            "heading": "Personal reflection / 10 minutes minimum",
+            "paragraphs": [
+              "Distribute the worksheet on page 41 after guided discussion. If time remains after writing, invite participants to share and discuss their responses. Sharing is optional; participants may pass."
+            ]
+          },
+          {
+            "number": 10,
+            "heading": "Close the group / 3 minutes",
+            "paragraphs": [
+              "We can care about another person without promising everything they ask for. Honest agreements leave less room for hidden anger."
+            ]
+          }
+        ]
+      },
+      "reflection": {
+        "epigraph": "A clear limit can protect what silent resentment destroys.",
+        "paragraphs": [
+          "There's a twenty-dollar bill folded twice in the front pocket of your jeans. Your brother is waiting on the porch. He's asking to borrow money for the third time this month.",
+          "You agreed the last two times, and both times you were angry for days. You hoped he'd understand how much it bothered you.",
+          "He didn't. He heard yes.",
+          "Sometimes we expect people to respect boundaries we've never communicated. Then we resent them for crossing those boundaries.",
+          "You can care about your brother and still say, “I can't lend you money this time.”",
+          "He may be disappointed or even angry. That doesn't mean you've done something wrong.",
+          "Part of recovery is learning to be honest about what you're willing and able to give without feeling responsible for how everyone responds.",
+          "A boundary doesn't have to be an act of rejection. Sometimes it's what allows a relationship to continue without resentment."
+        ],
+        "practice": "Think of a small request you could reasonably turn down. Practice one clear, kind sentence without adding a long explanation.",
+        "question": "When does my yes really mean no?",
+        "carry": "Clarity is kinder than resentment disguised as agreement."
+      },
+      "worksheet": {
+        "intro": "Being honest about our limits can help protect our relationships. Think about what it means to establish healthy boundaries.",
+        "questions": [
+          "When do I find myself agreeing to things I really don't want to do?",
+          "What makes it difficult for me to say no to others?",
+          "What is one boundary I could set to take better care of myself?"
+        ]
+      }
+    },
+    {
+      "number": 14,
+      "title": "Belong Without Disappearing",
+      "source_pages": {
+        "guide": {
+          "pdf": 44,
+          "printed": 42
+        },
+        "reflection": {
+          "pdf": 45,
+          "printed": 43
+        },
+        "worksheet": {
+          "pdf": 46,
+          "printed": 44
+        }
+      },
+      "guide": {
+        "intro": "Let discussion flow naturally. Reserve at least 10 min for writing and 3 min for closing.",
+        "steps": [
+          {
+            "number": 1,
+            "heading": "Read today’s reflection",
+            "paragraphs": [
+              "Before reading, say “You can listen, pass or skip any practice.” Made-up examples are welcome."
+            ]
+          },
+          {
+            "number": 2,
+            "heading": "Understanding the reflection / Learning focus",
+            "paragraphs": [
+              "The worker wants a place at the lunch table, but the joke comes at someone else’s expense. In recovery, being part of a group can matter a great deal. A good connection leaves room for us to have our own views."
+            ]
+          },
+          {
+            "number": 3,
+            "heading": "Make it personal",
+            "paragraphs": [
+              "Share a brief example if you wish. Say if it’s made up. You could talk about disagreeing with friends about a movie or choosing not to join an activity."
+            ]
+          },
+          {
+            "number": 4,
+            "heading": "Start the conversation / Choose one",
+            "paragraphs": [
+              "Why does the worker laugh at the joke?",
+              "What does the worker remember about the new guy?"
+            ]
+          },
+          {
+            "number": 5,
+            "heading": "Share or pass / Round one",
+            "paragraphs": [
+              "What could someone at lunch say to support the new guy?"
+            ]
+          },
+          {
+            "number": 6,
+            "heading": "Explore further / If time allows",
+            "paragraphs": [
+              "What might the worker fear losing by speaking up?",
+              "How did “He’s getting there” help the worker stand up for the new guy?"
+            ]
+          },
+          {
+            "number": 7,
+            "heading": "Everyday activity / Alone or in pairs",
+            "paragraphs": [
+              "A coworker jokes about a new hire. Try changing the subject. Then try speaking up directly. Checking on the new hire later is another option."
+            ]
+          },
+          {
+            "number": 8,
+            "heading": "Share or pass / Optional second round",
+            "paragraphs": [
+              "When might it be easier to speak to someone after lunch?"
+            ]
+          },
+          {
+            "number": 9,
+            "heading": "Personal reflection / 10 minutes minimum",
+            "paragraphs": [
+              "Distribute the worksheet on page 44 after guided discussion. If time remains after writing, invite participants to share and discuss their responses. Sharing is optional; participants may pass."
+            ]
+          },
+          {
+            "number": 10,
+            "heading": "Close the group / 3 minutes",
+            "paragraphs": [
+              "Being welcome means more when there is room for the person you actually are."
+            ]
+          }
+        ]
+      },
+      "reflection": {
+        "epigraph": "Your absence is too high a price for connection.",
+        "paragraphs": [
+          "“The new guy took six tries to back the truck in,” somebody says at lunch, and the whole crew laughs.",
+          "You laugh too, louder than you mean to, a sandwich in your hand. You like the new guy. He asked your name twice his first week so he’d get it right.",
+          "Rain hammers the roof of the job trailer. Under the noise, you breathe out and ask yourself what that laugh was for. You laughed to stay one of them.",
+          "A crew can enjoy your laugh and never know what you actually think. You can stay at the table and still say one true sentence in your own voice, even if someone rolls his eyes.",
+          "Over the lot, the sky hangs low and gray.",
+          "When the next joke starts, you say, “He’s getting there,” and go back to your sandwich."
+        ],
+        "practice": "Today, write down one time you laughed or nodded just to fit in. Next to it, write what you actually think.",
+        "question": "What do I go along with just to stay welcome?",
+        "carry": "Stay connected, and stay yourself."
+      },
+      "worksheet": {
+        "intro": "Belonging should not require us to pretend to be someone we are not. Consider how you can stay true to yourself while connecting with others.",
+        "questions": [
+          "When do I feel free to be myself?",
+          "When have I gone against my own beliefs just to fit in?",
+          "How can I be myself without worrying so much about fitting in?"
+        ]
+      }
+    },
+    {
+      "number": 15,
+      "title": "Receive What Is Given",
+      "source_pages": {
+        "guide": {
+          "pdf": 47,
+          "printed": 45
+        },
+        "reflection": {
+          "pdf": 48,
+          "printed": 46
+        },
+        "worksheet": {
+          "pdf": 49,
+          "printed": 47
+        }
+      },
+      "guide": {
+        "intro": "Let discussion flow naturally. Reserve at least 10 min for writing and 3 min for closing.",
+        "steps": [
+          {
+            "number": 1,
+            "heading": "Read today’s reflection",
+            "paragraphs": [
+              "Before reading, say “You can listen, pass or skip any practice.” Made-up examples are welcome."
+            ]
+          },
+          {
+            "number": 2,
+            "heading": "Understanding the reflection / Learning focus",
+            "paragraphs": [
+              "The bicycle is a simple gift, but the man expects a price he cannot see. Past experiences can make kindness hard to accept. In recovery, we can learn to receive support at our own pace, while keeping our right to say no."
+            ]
+          },
+          {
+            "number": 3,
+            "heading": "Make it personal",
+            "paragraphs": [
+              "Share a brief example if you wish. Say if it’s made up. You could talk about a neighbor offering a ride or a coworker bringing an extra lunch."
+            ]
+          },
+          {
+            "number": 4,
+            "heading": "Start the conversation / Choose one",
+            "paragraphs": [
+              "Why does the bicycle sit on the porch for a week?",
+              "What does Gloria’s note leave up to the man?"
+            ]
+          },
+          {
+            "number": 5,
+            "heading": "Share or pass / Round one",
+            "paragraphs": [
+              "What could Gloria say to make it easy to turn down the bike?"
+            ]
+          },
+          {
+            "number": 6,
+            "heading": "Explore further / If time allows",
+            "paragraphs": [
+              "What did the man learn by asking Gloria what he owed her?",
+              "What helps someone feel safe accepting a gift?"
+            ]
+          },
+          {
+            "number": 7,
+            "heading": "Everyday activity / Alone or in pairs",
+            "paragraphs": [
+              "A neighbor offers a spare desk. Try asking what they expect in return. Practice accepting it or turning it down."
+            ]
+          },
+          {
+            "number": 8,
+            "heading": "Share or pass / Optional second round",
+            "paragraphs": [
+              "What could someone say to thank the neighbor without making a promise?"
+            ]
+          },
+          {
+            "number": 9,
+            "heading": "Personal reflection / 10 minutes minimum",
+            "paragraphs": [
+              "Distribute the worksheet on page 47 after guided discussion. If time remains after writing, invite participants to share and discuss their responses. Sharing is optional; participants may pass."
+            ]
+          },
+          {
+            "number": 10,
+            "heading": "Close the group / 3 minutes",
+            "paragraphs": [
+              "Some gifts can simply be enjoyed. We can let generosity be what it is without owing more than we freely choose."
+            ]
+          }
+        ]
+      },
+      "reflection": {
+        "epigraph": "A gift is not a contract you must sign.",
+        "paragraphs": [
+          "A man in his first year sober came home to find an old bicycle leaning against his porch rail. A note was taped to the seat: Yours if you want it. Gloria, next door.",
+          "Growing up, kindness from his stepfather often came with a reminder later: “After everything I've done for you.”",
+          "So the bicycle sat on the porch for a week while he wondered what Gloria would eventually want in return.",
+          "His sponsor asked him one question. Was the fear about Gloria, or about the house he grew up in?",
+          "He finally knocked on her door and asked, “What do I owe you for the bike?”",
+          "She laughed. “Nothing. Just ride it.”",
+          "Learning to trust someone's kindness can take time, especially when experience has taught you to expect something else.",
+          "Not every gift is a debt.",
+          "The next morning, he put air in the tires and took the bicycle for a ride."
+        ],
+        "practice": "When you choose to accept a kindness today, try saying “Thank you” without promising anything back.",
+        "question": "How do I recognize the difference between generosity and obligation?",
+        "carry": "Gratitude does not require surrendering your boundaries."
+      },
+      "worksheet": {
+        "intro": "Receiving kindness can sometimes feel more difficult than offering it. Think about what it means to accept kindness without having to earn it.",
+        "questions": [
+          "What kind of help is easy for me to accept?",
+          "How do I feel when someone does something kind for me?",
+          "What might help me become more comfortable accepting kindness from others?"
+        ]
+      }
+    },
+    {
+      "number": 16,
+      "title": "Strength Includes Asking",
+      "source_pages": {
+        "guide": {
+          "pdf": 50,
+          "printed": 48
+        },
+        "reflection": {
+          "pdf": 51,
+          "printed": 49
+        },
+        "worksheet": {
+          "pdf": 52,
+          "printed": 50
+        }
+      },
+      "guide": {
+        "intro": "Let discussion flow naturally. Reserve at least 10 min for writing and 3 min for closing.",
+        "steps": [
+          {
+            "number": 1,
+            "heading": "Read today’s reflection",
+            "paragraphs": [
+              "Before reading, say “You can listen, pass or skip any practice.” A small request is enough. No one has to read aloud."
+            ]
+          },
+          {
+            "number": 2,
+            "heading": "Understanding the reflection / Learning focus",
+            "paragraphs": [
+              "Benny has years of skill behind the wheel, yet the written test brings a challenge he cannot handle alone. Recovery can teach us that knowing when to ask for support is part of taking responsibility. Needing help does not erase what we already know."
+            ]
+          },
+          {
+            "number": 3,
+            "heading": "Make it personal",
+            "paragraphs": [
+              "Share a brief example if you wish. Say if it’s made up. You could talk about requesting directions in an unfamiliar place or asking a coworker to explain a task."
+            ]
+          },
+          {
+            "number": 4,
+            "heading": "Start the conversation / Choose one",
+            "paragraphs": [
+              "What does Benny risk by keeping his trouble with reading a secret?",
+              "What does the dispatcher do that helps?"
+            ]
+          },
+          {
+            "number": 5,
+            "heading": "Share or pass / Round one",
+            "paragraphs": [
+              "What might make it easier for Benny to ask for help in private?"
+            ]
+          },
+          {
+            "number": 6,
+            "heading": "Explore further / If time allows",
+            "paragraphs": [
+              "What does Benny’s second try tell us about him?",
+              "What did Benny’s granddaughter gain from that talk at the window?"
+            ]
+          },
+          {
+            "number": 7,
+            "heading": "Everyday activity / Alone or in pairs",
+            "paragraphs": [
+              "A new employee needs help with a form. Try asking to talk in private. Give a reply that keeps the employee’s business private. No one has to read aloud."
+            ]
+          },
+          {
+            "number": 8,
+            "heading": "Share or pass / Optional second round",
+            "paragraphs": [
+              "What could someone say to make it easier to ask again?"
+            ]
+          },
+          {
+            "number": 9,
+            "heading": "Personal reflection / 10 minutes minimum",
+            "paragraphs": [
+              "Distribute the worksheet on page 50 after guided discussion. If time remains after writing, invite participants to share and discuss their responses. Sharing is optional; participants may pass."
+            ]
+          },
+          {
+            "number": 10,
+            "heading": "Close the group / 3 minutes",
+            "paragraphs": [
+              "We do not have to know how to do everything. Sometimes the next useful skill is learning where to turn."
+            ]
+          }
+        ]
+      },
+      "reflection": {
+        "epigraph": "A hand reached outward is not a surrender.",
+        "paragraphs": [
+          "Benny drove a cement mixer for twenty-two years and hid that he could barely read. When paperwork came around, his glasses were always in the truck.",
+          "When he was two years sober, the company announced a written safety test for every driver. He thought about walking off the job before anyone found out.",
+          "Instead he went to the dispatcher’s window and said the sentence he had dodged his whole life: “I don’t read well. I need help getting ready for this.” His hands were shaking.",
+          "She signed him up for a reading class at the library, two nights a week. He didn’t pass the test the first time. He did the second. Asking had taken more nerve than any job he’d ever driven to.",
+          "These days he reads to his granddaughter at bedtime, slowly, one finger under the words. He doesn’t hide it anymore."
+        ],
+        "practice": "Think of one small thing you could use help with. Write or quietly practice how you might ask someone you trust.",
+        "question": "Why does needing help feel like failing?",
+        "carry": "Leaning on someone can keep you standing."
+      },
+      "worksheet": {
+        "intro": "Asking for help is not a sign of weakness. Consider where support might make a difference in your life.",
+        "questions": [
+          "What is something in my life I could use some help with?",
+          "What sometimes makes it difficult for me to ask for help?",
+          "Who could I reach out to for help?"
+        ]
+      }
+    },
+    {
+      "number": 17,
+      "title": "Witness Before You Advise",
+      "source_pages": {
+        "guide": {
+          "pdf": 53,
+          "printed": 51
+        },
+        "reflection": {
+          "pdf": 54,
+          "printed": 52
+        },
+        "worksheet": {
+          "pdf": 55,
+          "printed": 53
+        }
+      },
+      "guide": {
+        "intro": "Let discussion flow naturally. Reserve at least 10 min for writing and 3 min for closing.",
+        "steps": [
+          {
+            "number": 1,
+            "heading": "Read today’s reflection",
+            "paragraphs": [
+              "Before reading, say “You can listen, pass or skip any practice.” Made-up examples are welcome."
+            ]
+          },
+          {
+            "number": 2,
+            "heading": "Understanding the reflection / Learning focus",
+            "paragraphs": [
+              "The friend goes quiet when advice arrives before she finishes speaking. In recovery, listening can give someone room to decide what they need. Practical help has its place, but it need not be the first thing we offer."
+            ]
+          },
+          {
+            "number": 3,
+            "heading": "Make it personal",
+            "paragraphs": [
+              "Share a brief example if you wish. Say if it’s made up. You could talk about a friend describing a difficult day or a coworker frustrated by a mistake."
+            ]
+          },
+          {
+            "number": 4,
+            "heading": "Start the conversation / Choose one",
+            "paragraphs": [
+              "Why might the friend stop talking?",
+              "What happens after the advice stops?"
+            ]
+          },
+          {
+            "number": 5,
+            "heading": "Share or pass / Round one",
+            "paragraphs": [
+              "What could a listener say before offering advice?"
+            ]
+          },
+          {
+            "number": 6,
+            "heading": "Explore further / If time allows",
+            "paragraphs": [
+              "What might giving advice do for the person who’s giving it?",
+              "How could the listener find out if the friend wants that phone number?"
+            ]
+          },
+          {
+            "number": 7,
+            "heading": "Everyday activity / Alone or in pairs",
+            "paragraphs": [
+              "A friend says, “It’s been a long week.” Try a short reply that shows you heard them. Pause before asking what would help."
+            ]
+          },
+          {
+            "number": 8,
+            "heading": "Share or pass / Optional second round",
+            "paragraphs": [
+              "What did the pause leave room for?"
+            ]
+          },
+          {
+            "number": 9,
+            "heading": "Personal reflection / 10 minutes minimum",
+            "paragraphs": [
+              "Distribute the worksheet on page 53 after guided discussion. If time remains after writing, invite participants to share and discuss their responses. Sharing is optional; participants may pass."
+            ]
+          },
+          {
+            "number": 10,
+            "heading": "Close the group / 3 minutes",
+            "paragraphs": [
+              "A conversation can be useful even when we leave it without a solution. Being heard can matter on its own."
+            ]
+          }
+        ]
+      },
+      "reflection": {
+        "epigraph": "Not every sorrow is asking to be solved.",
+        "paragraphs": [
+          "“My husband moved out,” your friend says. The two of you are on the bleachers at her son’s game, under a fine drizzle.",
+          "Before she finishes, you’ve got three answers ready: a lawyer, a counselor, a book that helped you once. You start on the first one, and she goes quiet.",
+          "Ask yourself what that rush was about. Some of it was love. Some of it was how hard it is to sit beside someone else’s pain and do nothing. Fixing felt better. For you.",
+          "So you stop giving advice and say, “I’m here. I’m listening.” Some days she’ll want the lawyer’s number, and you can ask which kind of help she wants.",
+          "Past the outfield fence, cars hiss by on the wet road.",
+          "She keeps talking."
+        ],
+        "practice": "Before offering advice in a difficult conversation, ask, “Would listening help, or would you like ideas?” Let the answer guide you.",
+        "question": "When do I offer advice to ease my own discomfort with someone else’s pain?",
+        "carry": "Sometimes staying is the whole help."
+      },
+      "worksheet": {
+        "intro": "Sometimes people need to be heard more than they need advice. Think about what it means to truly listen to someone.",
+        "questions": [
+          "How does it make me feel when someone takes the time to really listen to me?",
+          "Why might I feel the need to solve someone else's problems?",
+          "How could I show someone I’m listening?"
+        ]
+      }
+    },
+    {
+      "number": 18,
+      "title": "The Stranger Is Not So Different",
+      "source_pages": {
+        "guide": {
+          "pdf": 56,
+          "printed": 54
+        },
+        "reflection": {
+          "pdf": 57,
+          "printed": 55
+        },
+        "worksheet": {
+          "pdf": 58,
+          "printed": 56
+        }
+      },
+      "guide": {
+        "intro": "Let discussion flow naturally. Reserve at least 10 min for writing and 3 min for closing.",
+        "steps": [
+          {
+            "number": 1,
+            "heading": "Read today’s reflection",
+            "paragraphs": [
+              "Before reading, say “You can listen, pass or skip any practice.” Stay with the pharmacy scene. No need to recall a hard day."
+            ]
+          },
+          {
+            "number": 2,
+            "heading": "Understanding the reflection / Learning focus",
+            "paragraphs": [
+              "The scene at the counter shows that we can object to someone’s behavior without claiming to know their whole life. In recovery, remembering our own need for understanding may help us offer it to others. Compassion still leaves room for accountability and safety."
+            ]
+          },
+          {
+            "number": 3,
+            "heading": "Make it personal",
+            "paragraphs": [
+              "Share a brief example if you wish. Say if it’s made up. You could talk about a customer speaking impatiently or a driver reacting rudely in traffic."
+            ]
+          },
+          {
+            "number": 4,
+            "heading": "Start the conversation / Choose one",
+            "paragraphs": [
+              "What did the man say to the clerk?",
+              "What does the person watching remember about the bank?"
+            ]
+          },
+          {
+            "number": 5,
+            "heading": "Share or pass / Round one",
+            "paragraphs": [
+              "What might the clerk need once the line moves on?"
+            ]
+          },
+          {
+            "number": 6,
+            "heading": "Explore further / If time allows",
+            "paragraphs": [
+              "How did the memory of the bank change the bystander’s view?",
+              "What part of the man’s behavior was still wrong?"
+            ]
+          },
+          {
+            "number": 7,
+            "heading": "Everyday activity / Alone or in pairs",
+            "paragraphs": [
+              "A customer snaps at a cashier. Name what you saw. Leave out guesses about why. Imagine the customer has left. It’s also okay to step away."
+            ]
+          },
+          {
+            "number": 8,
+            "heading": "Share or pass / Optional second round",
+            "paragraphs": [
+              "What could someone say to the clerk after the man leaves?"
+            ]
+          },
+          {
+            "number": 9,
+            "heading": "Personal reflection / 10 minutes minimum",
+            "paragraphs": [
+              "Distribute the worksheet on page 56 after guided discussion. If time remains after writing, invite participants to share and discuss their responses. Sharing is optional; participants may pass."
+            ]
+          },
+          {
+            "number": 10,
+            "heading": "Close the group / 3 minutes",
+            "paragraphs": [
+              "We rarely see the whole story. We can choose a kind response while still taking harmful actions seriously."
+            ]
+          }
+        ]
+      },
+      "reflection": {
+        "epigraph": "Every life carries a weight you cannot see.",
+        "paragraphs": [
+          "The man ahead of you at the pharmacy counter is yelling at the clerk because his prescription isn't ready. He calls her stupid. She remains calm.",
+          "Your jaw tightens. You've already decided what kind of man he is.",
+          "Then you remember a time when you lost your temper with a bank teller who was only doing her job.",
+          "When you finally shared that experience with someone, they listened without defining you by your behavior.",
+          "You don't know what this man is going through or what might be weighing on him. That doesn't excuse the way he's treating the clerk.",
+          "But perhaps he, like you, is more than the worst parts of his behavior.",
+          "Compassion doesn't require us to accept mistreatment. It simply reminds us that there is often more to a person than what we see.",
+          "The man leaves. When it’s your turn, you tell the clerk, “You didn’t deserve that.”"
+        ],
+        "practice": "When someone is sharp with you, pause if you can. Notice what happened without deciding you know their whole story. Stepping away is also an option.",
+        "question": "When did I last sum someone up from one bad minute?",
+        "carry": "Understanding someone does not mean accepting mistreatment."
+      },
+      "worksheet": {
+        "intro": "We rarely know everything another person is going through. Consider how understanding and compassion might change the way you respond to others.",
+        "questions": [
+          "How quickly do I judge others based on their behavior?",
+          "How has someone shown me understanding when I was having a difficult day?",
+          "How can I practice compassion toward someone whose behavior I disagree with?"
+        ]
+      }
+    },
+    {
+      "number": 19,
+      "title": "Trust Is Rebuilt in Small Promises",
+      "source_pages": {
+        "guide": {
+          "pdf": 59,
+          "printed": 57
+        },
+        "reflection": {
+          "pdf": 60,
+          "printed": 58
+        },
+        "worksheet": {
+          "pdf": 61,
+          "printed": 59
+        }
+      },
+      "guide": {
+        "intro": "Let discussion flow naturally. Reserve at least 10 min for writing and 3 min for closing.",
+        "steps": [
+          {
+            "number": 1,
+            "heading": "Read today’s reflection",
+            "paragraphs": [
+              "Before reading, say “You can listen, pass or skip any practice.” Made-up examples are welcome."
+            ]
+          },
+          {
+            "number": 2,
+            "heading": "Understanding the reflection / Learning focus",
+            "paragraphs": [
+              "The father wants his daughter to believe him again. Pancakes and phone calls give her something she can count on. In recovery, being reliable can matter more than being impressive. Other people decide when they are ready to trust us."
+            ]
+          },
+          {
+            "number": 3,
+            "heading": "Make it personal",
+            "paragraphs": [
+              "Share a brief example if you wish. Say if it’s made up. You could talk about arriving when you said you would or returning a borrowed item on time."
+            ]
+          },
+          {
+            "number": 4,
+            "heading": "Start the conversation / Choose one",
+            "paragraphs": [
+              "Why might the daughter stop listening to big promises?",
+              "What makes the pancakes mean more than breakfast?"
+            ]
+          },
+          {
+            "number": 5,
+            "heading": "Share or pass / Round one",
+            "paragraphs": [
+              "What ordinary promise could someone keep before the day is over?"
+            ]
+          },
+          {
+            "number": 6,
+            "heading": "Explore further / If time allows",
+            "paragraphs": [
+              "What might the father learn about himself by calling at seven?",
+              "How could he give his daughter time to trust him again?"
+            ]
+          },
+          {
+            "number": 7,
+            "heading": "Everyday activity / Alone or in pairs",
+            "paragraphs": [
+              "Turn “I’ll always be there” into a promise for this week. Choose a time and an action the person can manage."
+            ]
+          },
+          {
+            "number": 8,
+            "heading": "Share or pass / Optional second round",
+            "paragraphs": [
+              "If seven o’clock comes and the phone doesn’t ring, what could the father do next?"
+            ]
+          },
+          {
+            "number": 9,
+            "heading": "Personal reflection / 10 minutes minimum",
+            "paragraphs": [
+              "Distribute the worksheet on page 59 after guided discussion. If time remains after writing, invite participants to share and discuss their responses. Sharing is optional; participants may pass."
+            ]
+          },
+          {
+            "number": 10,
+            "heading": "Close the group / 3 minutes",
+            "paragraphs": [
+              "The little things may not look dramatic, but they give people something real to remember."
+            ]
+          }
+        ]
+      },
+      "reflection": {
+        "epigraph": "Trust can grow when your actions become believable.",
+        "paragraphs": [
+          "When a tile setter first got sober, he made his daughter big promises, the kind that start with “never again.” He meant every word. Within a month, he’d broken most of them, and she stopped looking up when he talked.",
+          "His sponsor told him to promise only what he could keep that week. So he promised pancakes on her next visit, and he made them. He said he’d call at seven, and he called at seven.",
+          "That was a year ago. She believes him a little more now, and he believes himself a little more too. Neither of them got there by hearing a bigger promise. They got there by watching small ones get kept.",
+          "Some of the trust hasn’t come back, and some weeks he still wants to fix everything with one big speech.",
+          "He’s made pancakes on every visit since."
+        ],
+        "practice": "Make one small promise today that you can keep before bed, and keep it.",
+        "question": "Which promise have I made too large to keep?",
+        "carry": "Small acts of follow-through give trust a chance to grow."
+      },
+      "worksheet": {
+        "intro": "Trust grows through consistent actions. Think about the importance of keeping your word and following through on your commitments.",
+        "questions": [
+          "How have my actions affected the trust others have in me?",
+          "How do I feel when someone keeps a promise to me?",
+          "What is one small promise I can make and keep today?"
+        ]
+      }
+    },
+    {
+      "number": 20,
+      "title": "An Apology Must Make Room for Change",
+      "source_pages": {
+        "guide": {
+          "pdf": 62,
+          "printed": 60
+        },
+        "reflection": {
+          "pdf": 63,
+          "printed": 61
+        },
+        "worksheet": {
+          "pdf": 64,
+          "printed": 62
+        }
+      },
+      "guide": {
+        "intro": "Let discussion flow naturally. Reserve at least 10 min for writing and 3 min for closing.",
+        "steps": [
+          {
+            "number": 1,
+            "heading": "Read today’s reflection",
+            "paragraphs": [
+              "Before reading, say “You can listen, pass or skip any practice.” An imagined apology is enough. No contact is expected."
+            ]
+          },
+          {
+            "number": 2,
+            "heading": "Understanding the reflection / Learning focus",
+            "paragraphs": [
+              "The reading moves from wanting to feel forgiven to caring about what someone else experienced. In sobriety, making a change can be a way to take responsibility without spending all our energy on guilt. An apology does not guarantee a renewed relationship."
+            ]
+          },
+          {
+            "number": 3,
+            "heading": "Make it personal",
+            "paragraphs": [
+              "Share a brief example if you wish. Say if it’s made up. You could talk about apologizing for arriving late or acknowledging an unkind remark."
+            ]
+          },
+          {
+            "number": 4,
+            "heading": "Start the conversation / Choose one",
+            "paragraphs": [
+              "What kept happening after people said sorry for being late?",
+              "Why does leaving earlier matter to the person waiting?"
+            ]
+          },
+          {
+            "number": 5,
+            "heading": "Share or pass / Round one",
+            "paragraphs": [
+              "What would make an apology for being late easier to believe?"
+            ]
+          },
+          {
+            "number": 6,
+            "heading": "Explore further / If time allows",
+            "paragraphs": [
+              "Why might someone want a quick answer after saying sorry?",
+              "What can someone change even if they never hear back?"
+            ]
+          },
+          {
+            "number": 7,
+            "heading": "Everyday activity / Alone or in pairs",
+            "paragraphs": [
+              "A housemate keeps leaving dirty dishes. Write or imagine an apology that says how it affects others. Add one change they could see. Use this example only."
+            ]
+          },
+          {
+            "number": 8,
+            "heading": "Share or pass / Optional second round",
+            "paragraphs": [
+              "What would the other housemates notice the next morning?"
+            ]
+          },
+          {
+            "number": 9,
+            "heading": "Personal reflection / 10 minutes minimum",
+            "paragraphs": [
+              "Distribute the worksheet on page 62 after guided discussion. If time remains after writing, invite participants to share and discuss their responses. Sharing is optional; participants may pass."
+            ]
+          },
+          {
+            "number": 10,
+            "heading": "Close the group / 3 minutes",
+            "paragraphs": [
+              "We may not be able to undo the past. We can still pay attention to the way we act now."
+            ]
+          }
+        ]
+      },
+      "reflection": {
+        "epigraph": "Regret looks backward; repair takes a step forward.",
+        "paragraphs": [
+          "Some of us came into recovery already good at apologizing.",
+          "Our apologies often came with long explanations and a lot of guilt. What we really wanted to know was, Are we okay now? We wanted the person we'd hurt to reassure us so we could feel better.",
+          "Over time, many of us learned to apologize differently. We acknowledged what we had done and how it affected the other person without trying to justify our behavior.",
+          "We gave them room to respond without expecting immediate forgiveness.",
+          "Some of us had apologized to the same person for being late a dozen times. Eventually, our apologies became less believable because our behavior never changed.",
+          "Taking responsibility meant making change part of the apology. It didn't guarantee forgiveness, but it gave our words meaning.",
+          "Some of us stopped saying sorry for being late and started leaving ten minutes early."
+        ],
+        "practice": "Think of a small real or made-up mistake. Privately write what happened, how it affected someone, and one thing that could change. You do not need to send it.",
+        "question": "Where am I asking forgiveness to do the work of change?",
+        "carry": "Repair is measured by what becomes different."
+      },
+      "worksheet": {
+        "intro": "A sincere apology involves more than words. Consider how changes in your behavior can demonstrate that sincerity.",
+        "questions": [
+          "What makes an apology meaningful to me?",
+          "Why is changing my behavior just as important as saying I’m sorry?",
+          "What is one behavior I could change to show that my apology is sincere?"
+        ]
+      }
+    },
+    {
+      "number": 21,
+      "title": "Forgiveness Does Not Rewrite the Past",
+      "source_pages": {
+        "guide": {
+          "pdf": 65,
+          "printed": 63
+        },
+        "reflection": {
+          "pdf": 66,
+          "printed": 64
+        },
+        "worksheet": {
+          "pdf": 67,
+          "printed": 65
+        }
+      },
+      "guide": {
+        "intro": "Let discussion flow naturally. Reserve at least 10 min for writing and 3 min for closing.",
+        "steps": [
+          {
+            "number": 1,
+            "heading": "Read today’s reflection",
+            "paragraphs": [
+              "Before reading, say “You can listen, pass or skip any practice.” Nobody needs to forgive or get back in touch."
+            ]
+          },
+          {
+            "number": 2,
+            "heading": "Understanding the reflection / Learning focus",
+            "paragraphs": [
+              "This reflection separates seeking peace from pretending that harm did not happen. In recovery, a person may want to move forward while keeping a firm limit. Forgiveness means different things to different people, and it is not a condition for being worthy of support."
+            ]
+          },
+          {
+            "number": 3,
+            "heading": "Make it personal",
+            "paragraphs": [
+              "Share a brief example if you wish. Say if it’s made up. You could talk about choosing distance after a disagreement or turning down an invitation."
+            ]
+          },
+          {
+            "number": 4,
+            "heading": "Start the conversation / Choose one",
+            "paragraphs": [
+              "Why might someone hide their anger when told to forgive?",
+              "What does forgiving “from across town” mean to you?"
+            ]
+          },
+          {
+            "number": 5,
+            "heading": "Share or pass / Round one",
+            "paragraphs": [
+              "What could a friend say to support someone who wants distance?"
+            ]
+          },
+          {
+            "number": 6,
+            "heading": "Explore further / If time allows",
+            "paragraphs": [
+              "What could a peaceful afternoon look like if nothing changed between them?",
+              "What could someone still say no to after forgiving a person?"
+            ]
+          },
+          {
+            "number": 7,
+            "heading": "Everyday activity / Alone or in pairs",
+            "paragraphs": [
+              "Someone turns down a family invitation. Try a reply that respects their choice. Leave any future contact up to them."
+            ]
+          },
+          {
+            "number": 8,
+            "heading": "Share or pass / Optional second round",
+            "paragraphs": [
+              "Which words might make the person feel pushed to change their mind?"
+            ]
+          },
+          {
+            "number": 9,
+            "heading": "Personal reflection / 10 minutes minimum",
+            "paragraphs": [
+              "Distribute the worksheet on page 65 after guided discussion. If time remains after writing, invite participants to share and discuss their responses. Sharing is optional; participants may pass."
+            ]
+          },
+          {
+            "number": 10,
+            "heading": "Close the group / 3 minutes",
+            "paragraphs": [
+              "A person can have a peaceful afternoon without giving anyone else permission to return to their life."
+            ]
+          }
+        ]
+      },
+      "reflection": {
+        "epigraph": "Release is not the same as pretending nothing happened.",
+        "paragraphs": [
+          "Early in recovery, some of us were told we needed to forgive everyone who had hurt us. We tried, but often all we accomplished was learning to hide our anger.",
+          "The anger was still there, and so was the hurt.",
+          "What helped was understanding what forgiveness doesn't require. It doesn't require trusting someone who hurt us again, minimizing what happened or allowing that person back into our lives.",
+          "Some relationships can be repaired. Others are healthier and safer when we keep our distance.",
+          "Healing doesn't have to follow someone else's timetable. Nor does it depend on whether we are ready or willing to forgive.",
+          "For many of us, finding peace meant gradually reaching a place where the pain of the past no longer determined how we lived in the present.",
+          "Some of us forgave from across town."
+        ],
+        "practice": "Tonight, notice one way an old hurt still affects your choices. Name it without judging yourself.",
+        "question": "What truth must remain visible as I seek peace?",
+        "carry": "Healing does not always require reunion."
+      },
+      "worksheet": {
+        "intro": "Forgiveness does not mean forgetting or excusing what happened. Think about what finding peace with the past might mean to you.",
+        "questions": [
+          "What does forgiveness mean to me?",
+          "How can holding on to past hurt affect my life today?",
+          "What can I do to find peace with something I cannot change?"
+        ]
+      }
+    },
+    {
+      "number": 22,
+      "title": "Protect What Is Growing",
+      "source_pages": {
+        "guide": {
+          "pdf": 68,
+          "printed": 66
+        },
+        "reflection": {
+          "pdf": 69,
+          "printed": 67
+        },
+        "worksheet": {
+          "pdf": 70,
+          "printed": 68
+        }
+      },
+      "guide": {
+        "intro": "Let discussion flow naturally. Reserve at least 10 min for writing and 3 min for closing.",
+        "steps": [
+          {
+            "number": 1,
+            "heading": "Read today’s reflection",
+            "paragraphs": [
+              "Before reading, say “You can listen, pass or skip any practice.” No contact or visit is expected."
+            ]
+          },
+          {
+            "number": 2,
+            "heading": "Understanding the reflection / Learning focus",
+            "paragraphs": [
+              "The worker has a real responsibility, but the proposed way of meeting it puts recovery at risk. Taking care of ourselves does not erase what we owe. It can give us time to work out a safer way forward with support."
+            ]
+          },
+          {
+            "number": 3,
+            "heading": "Make it personal",
+            "paragraphs": [
+              "Share a brief example if you wish. Say if it’s made up. You could talk about declining an invitation to a risky setting or choosing a different route to avoid an old routine."
+            ]
+          },
+          {
+            "number": 4,
+            "heading": "Start the conversation / Choose one",
+            "paragraphs": [
+              "Why might going to the bar be a problem for the worker?",
+              "What is the worker protecting by going home?"
+            ]
+          },
+          {
+            "number": 5,
+            "heading": "Share or pass / Round one",
+            "paragraphs": [
+              "What could help the worker get through tonight safely?"
+            ]
+          },
+          {
+            "number": 6,
+            "heading": "Explore further / If time allows",
+            "paragraphs": [
+              "Why might the apology feel so urgent after work?",
+              "How could the worker start making things right without going to the bar?"
+            ]
+          },
+          {
+            "number": 7,
+            "heading": "Everyday activity / Alone or in pairs",
+            "paragraphs": [
+              "Stay with the worker at the bus stop. Pick one thing that could help them get home safely. Choose one thing that can wait. No contact is needed."
+            ]
+          },
+          {
+            "number": 8,
+            "heading": "Share or pass / Optional second round",
+            "paragraphs": [
+              "Who could help the worker think it over another day?"
+            ]
+          },
+          {
+            "number": 9,
+            "heading": "Personal reflection / 10 minutes minimum",
+            "paragraphs": [
+              "Distribute the worksheet on page 68 after guided discussion. If time remains after writing, invite participants to share and discuss their responses. Sharing is optional; participants may pass."
+            ]
+          },
+          {
+            "number": 10,
+            "heading": "Close the group / 3 minutes",
+            "paragraphs": [
+              "There is value in doing the right thing at a time and place where we can do it safely."
+            ]
+          }
+        ]
+      },
+      "reflection": {
+        "epigraph": "A new life needs protection before it needs applause.",
+        "paragraphs": [
+          "As your shift ends, a familiar thought enters your mind. You owe Tony an apology. He's at the bar on Fifth every night. Why not go tonight and get it over with?",
+          "It sounds like a good reason to go back to a place you've worked hard to stay away from.",
+          "You do owe Tony an apology. You also have ninety-one days sober, and that bar is where some of your worst nights started.",
+          "Someone with years in recovery reminded you that making amends doesn't have to mean putting your sobriety at risk.",
+          "You can take responsibility for what you've done without returning to the places that contributed to it. There may be another way to reach Tony when the time is right.",
+          "Protecting your recovery isn't an excuse to avoid responsibility. It's part of learning to live responsibly.",
+          "You hang your vest on its hook and head for the bus."
+        ],
+        "practice": "If an apology could put your recovery at risk, give yourself time to consider a safer way with someone you trust. You can wait even if guilt remains.",
+        "question": "Where do I bend a boundary I know I need?",
+        "carry": "Protection is an act of devotion to what is growing."
+      },
+      "worksheet": {
+        "intro": "The progress we make in recovery deserves our attention and care. Consider what helps you protect the positive changes in your life.",
+        "questions": [
+          "What positive changes have I made in my life that I want to protect?",
+          "What situations could put my recovery at risk?",
+          "What can I do to protect the progress I have made?"
+        ]
+      }
+    },
+    {
+      "number": 23,
+      "title": "Love Does Not Require Agreement",
+      "source_pages": {
+        "guide": {
+          "pdf": 71,
+          "printed": 69
+        },
+        "reflection": {
+          "pdf": 72,
+          "printed": 70
+        },
+        "worksheet": {
+          "pdf": 73,
+          "printed": 71
+        }
+      },
+      "guide": {
+        "intro": "Let discussion flow naturally. Reserve at least 10 min for writing and 3 min for closing.",
+        "steps": [
+          {
+            "number": 1,
+            "heading": "Read today’s reflection",
+            "paragraphs": [
+              "Before reading, say “You can listen, pass or skip any practice.” Made-up examples are welcome."
+            ]
+          },
+          {
+            "number": 2,
+            "heading": "Understanding the reflection / Learning focus",
+            "paragraphs": [
+              "The narrator wants a brother to follow a familiar path. That wish may come from love, fear or both. Recovery can involve different kinds of support, including qualified care. We can share what has helped us without asking someone else to live our life."
+            ]
+          },
+          {
+            "number": 3,
+            "heading": "Make it personal",
+            "paragraphs": [
+              "Share a brief example if you wish. Say if it’s made up. You could talk about different views about a family decision or friends choosing different hobbies."
+            ]
+          },
+          {
+            "number": 4,
+            "heading": "Start the conversation / Choose one",
+            "paragraphs": [
+              "Why might the caller want the brother to attend meetings?",
+              "How might those calls feel to the brother?"
+            ]
+          },
+          {
+            "number": 5,
+            "heading": "Share or pass / Round one",
+            "paragraphs": [
+              "What could someone ask the brother instead of trying to persuade him?"
+            ]
+          },
+          {
+            "number": 6,
+            "heading": "Explore further / If time allows",
+            "paragraphs": [
+              "Why might the brother’s success be hard for the caller to accept?",
+              "What could the caller learn by asking about the morning run?"
+            ]
+          },
+          {
+            "number": 7,
+            "heading": "Everyday activity / Alone or in pairs",
+            "paragraphs": [
+              "Two friends find different kinds of support helpful. Turn “You should do what I did” into a question. Leave time for an answer."
+            ]
+          },
+          {
+            "number": 8,
+            "heading": "Share or pass / Optional second round",
+            "paragraphs": [
+              "What could the caller say if the brother is happy with his choice?"
+            ]
+          },
+          {
+            "number": 9,
+            "heading": "Personal reflection / 10 minutes minimum",
+            "paragraphs": [
+              "Distribute the worksheet on page 71 after guided discussion. If time remains after writing, invite participants to share and discuss their responses. Sharing is optional; participants may pass."
+            ]
+          },
+          {
+            "number": 10,
+            "heading": "Close the group / 3 minutes",
+            "paragraphs": [
+              "We can care deeply about someone and still leave room for choices that are not ours."
+            ]
+          }
+        ]
+      },
+      "reflection": {
+        "epigraph": "Someone you love may get well a different way.",
+        "paragraphs": [
+          "Some of us got sober through meetings and the Steps, and decided that was the only way it could be done.",
+          "Then someone we loved got sober differently. One of us had a brother who saw a counselor and went running before work every morning. He never went to a meeting.",
+          "Every phone call turned into a sales pitch. “Just try one. What can it hurt?”",
+          "It wasn’t really about his sobriety. If his way worked, maybe ours wasn’t the only answer, and part of us needed it to be.",
+          "Loving him never required him to do it our way. His life was his to run, and so was his recovery.",
+          "The worry hasn’t gone away, and some of it is fair.",
+          "He’s four years sober now. He still runs."
+        ],
+        "practice": "Think of someone who chose differently than you would. Consider one question you could ask to understand what matters to them.",
+        "question": "Where am I pushing someone to be more like me?",
+        "carry": "Closeness grows through respect, not sameness."
+      },
+      "worksheet": {
+        "intro": "Caring about someone does not mean agreeing with every choice they make. Think about how respect can exist alongside disagreement.",
+        "questions": [
+          "How do I feel when someone I care about makes a choice I disagree with?",
+          "Why might I want others to do things the way I do?",
+          "How could I show respect for a choice I wouldn’t make?"
+        ]
+      }
+    },
+    {
+      "number": 24,
+      "title": "Dinner Before League Night",
+      "source_pages": {
+        "guide": {
+          "pdf": 74,
+          "printed": 72
+        },
+        "reflection": {
+          "pdf": 75,
+          "printed": 73
+        },
+        "worksheet": {
+          "pdf": 76,
+          "printed": 74
+        }
+      },
+      "guide": {
+        "intro": "Let discussion flow naturally. Reserve at least 10 min for writing and 3 min for closing.",
+        "steps": [
+          {
+            "number": 1,
+            "heading": "Read today’s reflection",
+            "paragraphs": [
+              "Before reading, say “You can listen, pass or skip any practice.” No one owes the group a personal story."
+            ]
+          },
+          {
+            "number": 2,
+            "heading": "Understanding the reflection / Learning focus",
+            "paragraphs": [
+              "Carl and Dewey already spend time together, yet their friendship changes when there is room for an honest conversation. In sobriety, connection may grow through ordinary moments of trust. We get to decide what we share and with whom."
+            ]
+          },
+          {
+            "number": 3,
+            "heading": "Make it personal",
+            "paragraphs": [
+              "Share a brief example if you wish. Say if it’s made up. You could talk about talking during a lunch break or inviting a neighbor to a shared hobby."
+            ]
+          },
+          {
+            "number": 4,
+            "heading": "Start the conversation / Choose one",
+            "paragraphs": [
+              "What did Dewey know about Carl before their talk?",
+              "What did Carl tell Dewey in just one word?"
+            ]
+          },
+          {
+            "number": 5,
+            "heading": "Share or pass / Round one",
+            "paragraphs": [
+              "What did Carl fear Dewey might think if he said “Lonely”?"
+            ]
+          },
+          {
+            "number": 6,
+            "heading": "Explore further / If time allows",
+            "paragraphs": [
+              "What might Carl have noticed when Dewey put his ball down?",
+              "Why might dinner feel different now, even when they talk about scores?"
+            ]
+          },
+          {
+            "number": 7,
+            "heading": "Everyday activity / Alone or in pairs",
+            "paragraphs": [
+              "Carl says he’s lonely. Try a reply that lets him say more or leave it there. You don’t need to share a story of your own."
+            ]
+          },
+          {
+            "number": 8,
+            "heading": "Share or pass / Optional second round",
+            "paragraphs": [
+              "How could Dewey show he cares if Carl wants to talk about bowling again?"
+            ]
+          },
+          {
+            "number": 9,
+            "heading": "Personal reflection / 10 minutes minimum",
+            "paragraphs": [
+              "Distribute the worksheet on page 74 after guided discussion. If time remains after writing, invite participants to share and discuss their responses. Sharing is optional; participants may pass."
+            ]
+          },
+          {
+            "number": 10,
+            "heading": "Close the group / 3 minutes",
+            "paragraphs": [
+              "A friendship does not need a dramatic moment to deepen. Sometimes a little more time together is enough."
+            ]
+          }
+        ]
+      },
+      "reflection": {
+        "epigraph": "Connection begins where the performance becomes unnecessary.",
+        "paragraphs": [
+          "For six years, Carl and Dewey bowled on the same league night and talked about nothing but scores and the weather.",
+          "Dewey knew Carl’s average down to the pin. He didn’t know Carl had been sober nine years, or that his wife had left him the spring before.",
+          "Carl had decided early that people liked him better without the hard parts.",
+          "One night, after a bad game, Dewey asked how he was really doing, and Carl surprised himself. “Lonely,” he said. “Since Rita left.”",
+          "Dewey set his ball down. “Me too. Since my brother died.”",
+          "It was the most either of them had shared in six years. Even now, Carl finds it uncomfortable to talk about how he's really feeling.",
+          "Now they get dinner before league night. They still talk about scores, but not only scores."
+        ],
+        "practice": "Pick one true thing to tell someone you trust today, and say it plainly.",
+        "question": "Who in my life only gets the edited version?",
+        "carry": "To be known is worth more than to seem impressive."
+      },
+      "worksheet": {
+        "intro": "Meaningful connections grow when we feel comfortable being ourselves. Consider the role honesty and trust play in your relationships.",
+        "questions": [
+          "What qualities do I value in a friendship?",
+          "What sometimes makes it difficult for me to open up to others?",
+          "How could being more open and honest strengthen my relationships?"
+        ]
+      }
+    },
+    {
+      "number": 25,
+      "title": "The Table Is Larger Than Your Opinion",
+      "source_pages": {
+        "guide": {
+          "pdf": 77,
+          "printed": 75
+        },
+        "reflection": {
+          "pdf": 78,
+          "printed": 76
+        },
+        "worksheet": {
+          "pdf": 79,
+          "printed": 77
+        }
+      },
+      "guide": {
+        "intro": "Let discussion flow naturally. Reserve at least 10 min for writing and 3 min for closing.",
+        "steps": [
+          {
+            "number": 1,
+            "heading": "Read today’s reflection",
+            "paragraphs": [
+              "Before reading, say “You can listen, pass or skip any practice.” Made-up examples are welcome."
+            ]
+          },
+          {
+            "number": 2,
+            "heading": "Understanding the reflection / Learning focus",
+            "paragraphs": [
+              "Andre’s correction stings because the older worker takes pride in knowing his trade. Yet both of them want a ramp Mrs. Delgado can use. In sobriety, we can have different ideas about recovery and still work toward something together. Listening does not mean giving up our judgment."
+            ]
+          },
+          {
+            "number": 3,
+            "heading": "Make it personal",
+            "paragraphs": [
+              "Share a brief example if you wish. Say if it’s made up. You could talk about disagreeing about a team project or planning a community event with different ideas."
+            ]
+          },
+          {
+            "number": 4,
+            "heading": "Start the conversation / Choose one",
+            "paragraphs": [
+              "Why is it hard for the older worker to hear Andre?",
+              "What would you ask Mrs. Delgado before the crew goes on?"
+            ]
+          },
+          {
+            "number": 5,
+            "heading": "Share or pass / Round one",
+            "paragraphs": [
+              "What might handing Andre the tape measure say without words?"
+            ]
+          },
+          {
+            "number": 6,
+            "heading": "Explore further / If time allows",
+            "paragraphs": [
+              "What could have happened if Andre had stayed quiet?",
+              "What matters more to Mrs. Delgado than who drew the plans?"
+            ]
+          },
+          {
+            "number": 7,
+            "heading": "Everyday activity / Alone or in pairs",
+            "paragraphs": [
+              "Two volunteers disagree about where to put the chairs. Name what they both want. Try asking the people who use the room what they need."
+            ]
+          },
+          {
+            "number": 8,
+            "heading": "Share or pass / Optional second round",
+            "paragraphs": [
+              "What could help the volunteers change their plan?"
+            ]
+          },
+          {
+            "number": 9,
+            "heading": "Personal reflection / 10 minutes minimum",
+            "paragraphs": [
+              "Distribute the worksheet on page 77 after guided discussion. If time remains after writing, invite participants to share and discuss their responses. Sharing is optional; participants may pass."
+            ]
+          },
+          {
+            "number": 10,
+            "heading": "Close the group / 3 minutes",
+            "paragraphs": [
+              "We can care about the same thing without having the same opinion."
+            ]
+          }
+        ]
+      },
+      "reflection": {
+        "epigraph": "A shared purpose does not require identical minds.",
+        "paragraphs": [
+          "Four of you are building a wheelchair ramp to your neighbor Mrs. Delgado’s front porch. You framed houses for twelve years, so you drew the plans.",
+          "Andre, the youngest on the crew, holds up his phone. “That slope’s too steep for her chair. We need another four feet.”",
+          "Heat climbs your neck. Twelve years, and a kid with a phone. You look at his screen. He’s right.",
+          "Years on a job can make you good at it. They can also make you sure you don’t need to check your work.",
+          "Being right was never the job. The job is a ramp she can manage by herself. You and Andre will probably still butt heads about the railing.",
+          "You hand him the tape measure. The ramp will take another day."
+        ],
+        "practice": "When someone suggests a different way today, say, “Show me,” before you argue for your own.",
+        "question": "Where am I defending my position instead of serving the shared purpose?",
+        "carry": "Difference can sharpen our care for what we hold in common."
+      },
+      "worksheet": {
+        "intro": "We do not have to agree on everything to work toward something meaningful. Think about what we can learn from different perspectives.",
+        "questions": [
+          "How do I respond when someone challenges my opinion?",
+          "What have I gained from being open to someone else's perspective?",
+          "How can I work with others even when we disagree?"
+        ]
+      }
+    },
+    {
+      "number": 26,
+      "title": "More Than What You Resist",
+      "source_pages": {
+        "guide": {
+          "pdf": 80,
+          "printed": 78
+        },
+        "reflection": {
+          "pdf": 81,
+          "printed": 79
+        },
+        "worksheet": {
+          "pdf": 82,
+          "printed": 80
+        }
+      },
+      "guide": {
+        "intro": "Let discussion flow naturally. Reserve at least 10 min for writing and 3 min for closing.",
+        "steps": [
+          {
+            "number": 1,
+            "heading": "Read today’s reflection",
+            "paragraphs": [
+              "Before reading, say “You can listen, pass or skip any practice.” Made-up examples are welcome."
+            ]
+          },
+          {
+            "number": 2,
+            "heading": "Understanding the reflection / Learning focus",
+            "paragraphs": [
+              "The welding student is learning something that has nothing to do with proving how well recovery is going. Avoiding harmful choices matters, but it can leave a lot of open hours. Finding something enjoyable or worth learning can help those hours feel more like our own. Being a beginner is allowed."
+            ]
+          },
+          {
+            "number": 3,
+            "heading": "Make it personal",
+            "paragraphs": [
+              "Share a brief example if you wish. Say if it’s made up. You could talk about trying a drawing class or learning to cook a new meal."
+            ]
+          },
+          {
+            "number": 4,
+            "heading": "Start the conversation / Choose one",
+            "paragraphs": [
+              "Why does the student sign up for welding?",
+              "What happens when the rod sputters?"
+            ]
+          },
+          {
+            "number": 5,
+            "heading": "Share or pass / Round one",
+            "paragraphs": [
+              "What might be fun to try even if you stay a beginner?"
+            ]
+          },
+          {
+            "number": 6,
+            "heading": "Explore further / If time allows",
+            "paragraphs": [
+              "What difference might it make that nobody asks about the student’s past?",
+              "If the weld never looks good, what might still bring the student back?"
+            ]
+          },
+          {
+            "number": 7,
+            "heading": "Everyday activity / Alone or in pairs",
+            "paragraphs": [
+              "A friend wants to draw but worries about being judged. Plan a ten-minute first try using what’s nearby. Nobody needs to see the drawing."
+            ]
+          },
+          {
+            "number": 8,
+            "heading": "Share or pass / Optional second round",
+            "paragraphs": [
+              "How could the friend tell if they enjoyed it?"
+            ]
+          },
+          {
+            "number": 9,
+            "heading": "Personal reflection / 10 minutes minimum",
+            "paragraphs": [
+              "Distribute the worksheet on page 80 after guided discussion. If time remains after writing, invite participants to share and discuss their responses. Sharing is optional; participants may pass."
+            ]
+          },
+          {
+            "number": 10,
+            "heading": "Close the group / 3 minutes",
+            "paragraphs": [
+              "Recovery leaves room for interests that belong to us, not just to our past."
+            ]
+          }
+        ]
+      },
+      "reflection": {
+        "epigraph": "Freedom makes room for a life, not just an escape.",
+        "paragraphs": [
+          "The welding shop at the community college smells of scorched steel. You're ten years older than anyone else in the night class. The instructor hands out helmets and says, “Nobody's good at this the first night.”",
+          "For two years, your days were mostly about what not to do. Now that you've begun getting your life back in order, there's room for something you want.",
+          "You signed up because you liked watching your uncle weld when you were a kid. That's the whole reason.",
+          "Under the helmet, the world goes dark green except for the spark. The rod sputters. You hold your breath without meaning to, then let it go and try again.",
+          "You may never get good at this. You don't have to.",
+          "Nobody here knows your past, and nobody asks."
+        ],
+        "practice": "Spend twenty minutes today trying something you’ve wanted to do, instead of focusing only on what you’re avoiding.",
+        "question": "What have I wanted to try but kept putting off?",
+        "carry": "Let yourself want something."
+      },
+      "worksheet": {
+        "intro": "Recovery is about more than leaving old habits behind. It is also an opportunity to discover what makes life enjoyable and meaningful.",
+        "questions": [
+          "What hobbies or activities have brought me joy that I would like to return to?",
+          "What is something I have always wanted to learn or experience?",
+          "How can I make more room in my life for things I enjoy?"
+        ]
+      }
+    },
+    {
+      "number": 27,
+      "title": "Let the Ordinary Be Enough",
+      "source_pages": {
+        "guide": {
+          "pdf": 83,
+          "printed": 81
+        },
+        "reflection": {
+          "pdf": 84,
+          "printed": 82
+        },
+        "worksheet": {
+          "pdf": 85,
+          "printed": 83
+        }
+      },
+      "guide": {
+        "intro": "Let discussion flow naturally. Reserve at least 10 min for writing and 3 min for closing.",
+        "steps": [
+          {
+            "number": 1,
+            "heading": "Read today’s reflection",
+            "paragraphs": [
+              "Before reading, say “You can listen, pass or skip any practice.” Made-up examples are welcome."
+            ]
+          },
+          {
+            "number": 2,
+            "heading": "Understanding the reflection / Learning focus",
+            "paragraphs": [
+              "At the sink, the writer gives a plain evening the attention usually saved for something exciting. For someone getting sober, quieter hours can feel strange or even uncomfortable. The point is not to love chores. It is to notice that our lives are taking place in everyday moments, too."
+            ]
+          },
+          {
+            "number": 3,
+            "heading": "Make it personal",
+            "paragraphs": [
+              "Share a brief example if you wish. Say if it’s made up. You could talk about looking at a phone throughout a meal or spending the week waiting for the weekend."
+            ]
+          },
+          {
+            "number": 4,
+            "heading": "Start the conversation / Choose one",
+            "paragraphs": [
+              "What details does the writer notice at the sink?",
+              "Why might a quiet evening feel uncomfortable?"
+            ]
+          },
+          {
+            "number": 5,
+            "heading": "Share or pass / Round one",
+            "paragraphs": [
+              "What might someone notice if they slowed down during a familiar task?"
+            ]
+          },
+          {
+            "number": 6,
+            "heading": "Explore further / If time allows",
+            "paragraphs": [
+              "What changes, if anything, when the writer notices the steam on the window?",
+              "What might someone miss while waiting for the evening to end?"
+            ]
+          },
+          {
+            "number": 7,
+            "heading": "Everyday activity / Alone or in pairs",
+            "paragraphs": [
+              "Imagine washing a cup. Take a quiet minute. Notice a sound, a texture or a movement. Feeling bored is okay too."
+            ]
+          },
+          {
+            "number": 8,
+            "heading": "Share or pass / Optional second round",
+            "paragraphs": [
+              "What was easy or hard to notice?"
+            ]
+          },
+          {
+            "number": 9,
+            "heading": "Personal reflection / 10 minutes minimum",
+            "paragraphs": [
+              "Distribute the worksheet on page 83 after guided discussion. If time remains after writing, invite participants to share and discuss their responses. Sharing is optional; participants may pass."
+            ]
+          },
+          {
+            "number": 10,
+            "heading": "Close the group / 3 minutes",
+            "paragraphs": [
+              "A day does not have to be exciting to be worth living."
+            ]
+          }
+        ]
+      },
+      "reflection": {
+        "epigraph": "A life is made of hours that rarely announce themselves.",
+        "paragraphs": [
+          "Run the tap until the water is warm, and put both hands in.",
+          "There's a pan from dinner and a couple of forks. It's the kind of hour that rarely makes it into a story.",
+          "Wash one thing at a time. Feel the weight of the pan and the warmth of the water against your hands.",
+          "Your mind will reach for something louder. Bring it back to the water.",
+          "During your addiction, an evening this quiet may have been something you simply wanted to get through. Even in recovery, ordinary moments can feel empty when you're accustomed to constantly seeking something more.",
+          "But not every moment needs to be exciting or memorable to have value.",
+          "Steam rises against the dark window over the sink. The dishes are nearly done.",
+          "This is not a moment you need to get through.",
+          "It is a moment of your life."
+        ],
+        "practice": "Once today, give an ordinary task a full minute of your undivided attention.",
+        "question": "What small part of today would I miss if it never returned?",
+        "carry": "An ordinary hour is still your life."
+      },
+      "worksheet": {
+        "intro": "Not every moment needs to be exciting to have value. Consider the simple things that make everyday life worth appreciating.",
+        "questions": [
+          "What simple things in my daily life bring me peace or enjoyment?",
+          "What might I be missing when I rush through my day?",
+          "How can I become more present in my everyday life?"
+        ]
+      }
+    },
+    {
+      "number": 28,
+      "title": "Gratitude Does Not Cancel Grief",
+      "source_pages": {
+        "guide": {
+          "pdf": 86,
+          "printed": 84
+        },
+        "reflection": {
+          "pdf": 87,
+          "printed": 85
+        },
+        "worksheet": {
+          "pdf": 88,
+          "printed": 86
+        }
+      },
+      "guide": {
+        "intro": "Let discussion flow naturally. Reserve at least 10 min for writing and 3 min for closing.",
+        "steps": [
+          {
+            "number": 1,
+            "heading": "Read today’s reflection",
+            "paragraphs": [
+              "Before reading, say “You can listen, pass or skip any practice.” Stay with the dish. No need to name a loss or feel grateful."
+            ]
+          },
+          {
+            "number": 2,
+            "heading": "Understanding the reflection / Learning focus",
+            "paragraphs": [
+              "The clean soup dish reminds us that someone is missing, and someone cared enough to help. In recovery, grief may be present alongside simple moments of kindness. Gratitude is not a test of how well we are coping. We can accept care without having to feel better right away."
+            ]
+          },
+          {
+            "number": 3,
+            "heading": "Make it personal",
+            "paragraphs": [
+              "Share a brief example if you wish. Say if it’s made up. You could talk about bringing a meal to someone having a hard day or sending a note without expecting a reply."
+            ]
+          },
+          {
+            "number": 4,
+            "heading": "Start the conversation / Choose one",
+            "paragraphs": [
+              "What does the soup dish tell us about the neighbor?",
+              "Why might being told to count blessings hurt?"
+            ]
+          },
+          {
+            "number": 5,
+            "heading": "Share or pass / Round one",
+            "paragraphs": [
+              "What could a friend say instead of “Count your blessings”?"
+            ]
+          },
+          {
+            "number": 6,
+            "heading": "Explore further / If time allows",
+            "paragraphs": [
+              "How could the person be thankful for the soup and still leave it untouched?",
+              "What might make it hard to take the dish back?"
+            ]
+          },
+          {
+            "number": 7,
+            "heading": "Everyday activity / Alone or in pairs",
+            "paragraphs": [
+              "A friend leaves a meal at the door. Try a short note that asks for nothing back. No one needs to describe a loss."
+            ]
+          },
+          {
+            "number": 8,
+            "heading": "Share or pass / Optional second round",
+            "paragraphs": [
+              "Which words in the note take pressure off the person getting it?"
+            ]
+          },
+          {
+            "number": 9,
+            "heading": "Personal reflection / 10 minutes minimum",
+            "paragraphs": [
+              "Distribute the worksheet on page 86 after guided discussion. If time remains after writing, invite participants to share and discuss their responses. Sharing is optional; participants may pass."
+            ]
+          },
+          {
+            "number": 10,
+            "heading": "Close the group / 3 minutes",
+            "paragraphs": [
+              "Kindness can be welcome even on days when nothing feels better."
+            ]
+          }
+        ]
+      },
+      "reflection": {
+        "epigraph": "Gratitude makes room; it does not erase.",
+        "paragraphs": [
+          "It’s the middle of the night, and you’re awake missing someone.",
+          "Maybe there’s a glass dish on the counter that a neighbor filled with soup the week you lost them, washed now and waiting to go back.",
+          "A friend told you, “Count your blessings.” It felt like being asked to stop missing them.",
+          "You don’t have to choose. You can miss them and be grateful for every year you had. You can be thankful for the soup and still not feel like eating.",
+          "Rest a hand on the cool glass, and let your breath out past the tight place in your throat.",
+          "Hope doesn’t ask you to pretend nothing is missing. The ache may be sharper by morning. It doesn’t cancel the soup, or the years.",
+          "The clean dish sits on the counter in the light from the hall."
+        ],
+        "practice": "If you want, write about a feeling, a memory, or a kindness that is with you today. It does not have to have a bright side.",
+        "question": "How could I make room for what I actually feel today?",
+        "carry": "Kindness can matter without making the hurt go away."
+      },
+      "worksheet": {
+        "intro": "Gratitude and sadness can exist at the same time. Allow yourself to consider both without feeling that one must replace the other.",
+        "questions": [
+          "What can I be grateful for even when life is difficult?",
+          "Why is it important to allow myself to feel sadness as well as gratitude?",
+          "How can I be kind to myself when I am going through a difficult time?"
+        ]
+      }
+    },
+    {
+      "number": 29,
+      "title": "Faith Does Not Require a Perfect Answer",
+      "source_pages": {
+        "guide": {
+          "pdf": 89,
+          "printed": 87
+        },
+        "reflection": {
+          "pdf": 90,
+          "printed": 88
+        },
+        "worksheet": {
+          "pdf": 91,
+          "printed": 89
+        }
+      },
+      "guide": {
+        "intro": "Let discussion flow naturally. Reserve at least 10 min for writing and 3 min for closing.",
+        "steps": [
+          {
+            "number": 1,
+            "heading": "Read today’s reflection",
+            "paragraphs": [
+              "Before reading, say “You can listen, pass or skip any practice.” A quiet minute is enough. No one has to pray or explain a belief."
+            ]
+          },
+          {
+            "number": 2,
+            "heading": "Understanding the reflection / Learning focus",
+            "paragraphs": [
+              "The mail carrier hears words that do not fit his pain. He still has questions, but he begins to see that they need not keep him from belonging. Recovery groups can make space for people who believe, doubt or do not believe. We need not settle life's biggest questions before offering one another respect."
+            ]
+          },
+          {
+            "number": 3,
+            "heading": "Make it personal",
+            "paragraphs": [
+              "Share a brief example if you wish. Say if it’s made up. You could talk about not knowing how to answer a difficult question or welcoming someone with a different worldview."
+            ]
+          },
+          {
+            "number": 4,
+            "heading": "Start the conversation / Choose one",
+            "paragraphs": [
+              "Why does the mail carrier feel out of place?",
+              "What changes when the woman speaks about her questions?"
+            ]
+          },
+          {
+            "number": 5,
+            "heading": "Share or pass / Round one",
+            "paragraphs": [
+              "What could help a newcomer feel welcome when they’re unsure what they believe?"
+            ]
+          },
+          {
+            "number": 6,
+            "heading": "Explore further / If time allows",
+            "paragraphs": [
+              "How might “Everything happens for a reason” sound to the mail carrier?",
+              "What do we learn about him when he says “Help” and laces his boots?"
+            ]
+          },
+          {
+            "number": 7,
+            "heading": "Everyday activity / Alone or in pairs",
+            "paragraphs": [
+              "Someone says, “I’m not sure what I believe.” Try two replies that let them belong without explaining themselves. Keep your own beliefs private if you wish."
+            ]
+          },
+          {
+            "number": 8,
+            "heading": "Share or pass / Optional second round",
+            "paragraphs": [
+              "How could the group show that person they’re welcome next week?"
+            ]
+          },
+          {
+            "number": 9,
+            "heading": "Personal reflection / 10 minutes minimum",
+            "paragraphs": [
+              "Distribute the worksheet on page 89 after guided discussion. If time remains after writing, invite participants to share and discuss their responses. Sharing is optional; participants may pass."
+            ]
+          },
+          {
+            "number": 10,
+            "heading": "Close the group / 3 minutes",
+            "paragraphs": [
+              "Questions do not have to stand between us and belonging."
+            ]
+          }
+        ]
+      },
+      "reflection": {
+        "epigraph": "A question can be sincere even when no answer comes.",
+        "paragraphs": [
+          "For his first year of meetings, a retired mail carrier folded his arms whenever someone talked about God.",
+          "The winter he got sober, his brother died, and people kept saying, “Everything happens for a reason.”",
+          "When his group reached the second Step, which introduced the idea of a Power greater than himself, he wondered whether someone struggling to believe belonged there at all.",
+          "Then a woman with twenty years sober said she still talked to God every morning, often with more questions than answers.",
+          "For the first time, he considered that having questions might not mean he lacked faith.",
+          "That was four winters ago. He still has no answer about his brother.",
+          "Before he laces his boots each morning, he says one honest sentence out loud to whatever might be listening. Some mornings it's a question. Some mornings it's only “Help.”",
+          "Then he laces his boots."
+        ],
+        "practice": "Take one quiet minute. You can pray, write an honest sentence, or simply sit with a question you haven’t answered.",
+        "question": "Which comforting explanation has actually made my pain harder to express?",
+        "carry": "An unanswered prayer is not proof that your voice is unwelcome."
+      },
+      "worksheet": {
+        "intro": "Faith does not require having all the answers. Consider how you can continue moving forward even when life leaves you with questions.",
+        "questions": [
+          "What does faith mean to me at this point in my life?",
+          "How do I feel when I don't have answers to life's difficult questions?",
+          "What helps me move forward when I don't have all the answers?"
+        ]
+      }
+    },
+    {
+      "number": 30,
+      "title": "The Band Concert",
+      "source_pages": {
+        "guide": {
+          "pdf": 92,
+          "printed": 90
+        },
+        "reflection": {
+          "pdf": 93,
+          "printed": 91
+        },
+        "worksheet": {
+          "pdf": 94,
+          "printed": 92
+        }
+      },
+      "guide": {
+        "intro": "Let discussion flow naturally. Reserve at least 10 min for writing and 3 min for closing.",
+        "steps": [
+          {
+            "number": 1,
+            "heading": "Read today’s reflection",
+            "paragraphs": [
+              "Before reading, say “You can listen, pass or skip any practice.” Made-up examples are welcome."
+            ]
+          },
+          {
+            "number": 2,
+            "heading": "Understanding the reflection / Learning focus",
+            "paragraphs": [
+              "The toy drive matters, but the woman becomes so focused on getting it done that she overlooks her family and the volunteers. Service in sobriety can bring purpose and connection. It can also become another demand if we forget our limits. Changing a plan can be an act of care, not a failure."
+            ]
+          },
+          {
+            "number": 3,
+            "heading": "Make it personal",
+            "paragraphs": [
+              "Share a brief example if you wish. Say if it’s made up. You could talk about missing a family meal to finish a task or taking on too many volunteer duties."
+            ]
+          },
+          {
+            "number": 4,
+            "heading": "Start the conversation / Choose one",
+            "paragraphs": [
+              "How does the woman start treating the volunteers?",
+              "Why does the band concert matter?"
+            ]
+          },
+          {
+            "number": 5,
+            "heading": "Share or pass / Round one",
+            "paragraphs": [
+              "What job could the organizer share with another volunteer?"
+            ]
+          },
+          {
+            "number": 6,
+            "heading": "Explore further / If time allows",
+            "paragraphs": [
+              "What might her son have noticed when he looked out from the stage?",
+              "What could she say to the volunteers she snapped at?"
+            ]
+          },
+          {
+            "number": 7,
+            "heading": "Everyday activity / Alone or in pairs",
+            "paragraphs": [
+              "The concert starts in an hour. Toys still need wrapping. Choose one job to share and one that can wait. Try asking for help."
+            ]
+          },
+          {
+            "number": 8,
+            "heading": "Share or pass / Optional second round",
+            "paragraphs": [
+              "What did the organizer learn when the toys got wrapped anyway?"
+            ]
+          },
+          {
+            "number": 9,
+            "heading": "Personal reflection / 10 minutes minimum",
+            "paragraphs": [
+              "Distribute the worksheet on page 92 after guided discussion. If time remains after writing, invite participants to share and discuss their responses. Sharing is optional; participants may pass."
+            ]
+          },
+          {
+            "number": 10,
+            "heading": "Close the group / 3 minutes",
+            "paragraphs": [
+              "Good work includes the way we treat ourselves and the people around us."
+            ]
+          }
+        ]
+      },
+      "reflection": {
+        "epigraph": "No mission is worth forgetting the people it was meant to serve.",
+        "paragraphs": [
+          "Gratitude got many of us into service. Someone had stayed late and made the coffee when we were new, and we wanted to do the same for someone else.",
+          "A woman in recovery ran her group's holiday toy drive for three years. By the second December, she was snapping at volunteers who wrapped too slowly. Her husband ate dinner alone most nights that month. The drive got bigger every year.",
+          "Then her teenage son asked if she'd be at his band concert.",
+          "She heard herself say, “Not this year. The toys.”",
+          "Helping others is a beautiful part of recovery, but so is being present for the people who share our lives.",
+          "There will always be more work to do. Not every moment will come around again.",
+          "She asked another volunteer to take over for the evening.",
+          "She went to the concert. The toys got wrapped anyway."
+        ],
+        "practice": "Before taking on one more task today, ask what already needs your attention and what someone else could help carry.",
+        "question": "Who goes unseen while I concentrate on doing good?",
+        "carry": "How you treat people is the work, too."
+      },
+      "worksheet": {
+        "intro": "Helping others can bring meaning to our lives, but so can being present for the people closest to us. Think about finding a healthy balance.",
+        "questions": [
+          "What does helping others mean to me?",
+          "How can taking on too many responsibilities affect the people closest to me?",
+          "How can I balance helping others with being present for the people I love?"
+        ]
+      }
+    }
+  ]
+}
