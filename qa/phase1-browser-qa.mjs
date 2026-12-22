@@ -532,8 +532,8 @@ try {
   // 8f737fb2c469f15f503066b0c103e3ae8c5bbb22e50e1d372b8d9954ff44753e.
   // Pin each reviewed export below; rebuilding a file does not approve its content.
   const editionFiles=[
-    {kind:'personal',file:'TYME_Personal_Reflection_Workbook.pdf',pages:63,bytes:902136,sha256:'82714160eb4e7f549c36aa6b4a578fe43d4d9f4fe8a925ad3d7449f5440d7121',label:'63 pages · PDF · 0.90 MB',details:'#personal-file-details'},
-    {kind:'group',file:'TYME_Workshop_Quick_Start_Approved.pdf',pages:94,bytes:1370483,sha256:'a0eb6a70d4ca21e809b488c3f2d743824684bceef12ba110f3cef364a115cc6f',label:'94 pages · PDF · 1.37 MB',details:'#workshop-file-details'}
+    {kind:'personal',file:'TYME_Personal_Reflection_Workbook.pdf',pages:93,bytes:1954034,sha256:'7010e1e6c643d67f65388cb2b5739c45829544df49fb7fd6e8fbf9d421cf686d',label:'93 pages · PDF · 1.95 MB',details:'#personal-file-details'},
+    {kind:'group',file:'TYME_Workshop_Quick_Start_Approved.pdf',pages:94,bytes:2104328,sha256:'624b0d0170cd8fef16970367ba1cea39b4b1b0eb602302601a8164d65bf68110',label:'94 pages · PDF · 2.10 MB',details:'#workshop-file-details'}
   ];
   await guide.goto(BASE,{waitUntil:'load'});
   checks('Separate edition, workshop and reader actions without parameters',await guide.evaluate(()=>{
@@ -555,6 +555,7 @@ try {
   checks('Personal-use guidance, workshop components, session lengths and voluntary participation',
     await guide.locator('#personal-use').isVisible() &&
     await guide.locator('ul.workshop-components > li').count() === 3 &&
+    (await guide.locator('ul.workshop-components').innerText()).includes('Personal Reading Guide') &&
     (await facilitators.innerText()).includes('30-, 45- or 60-minute') &&
     (await facilitators.innerText()).includes('Keep participation voluntary.'));
   checks('Institutional contact, confidentiality and treatment disclaimer',
@@ -564,7 +565,7 @@ try {
   checks('Workshop indexability and metadata',
     await guide.title() === 'Free Recovery Reflections & Worksheets | T.Y.M.E.' &&
     await guide.locator('link[rel=canonical]').getAttribute('href') === 'https://tymetobegin.com/' + guidePath &&
-    await guide.locator('meta[name=description]').getAttribute('content') === 'Explore 30 free recovery reflections and matching worksheets. Choose the personal workbook or the group workshop with facilitator guides. No registration required.' &&
+    await guide.locator('meta[name=description]').getAttribute('content') === '30 free recovery reflections, worksheets and guides. Choose the Personal Reflection Workbook or Facilitator Workshop. No registration or purchase.' &&
     await guide.locator('h1').count() === 1 && await guide.locator('meta[name=robots][content*="noindex"]').count() === 0);
   checks('Standalone sample removed without leaving dead sample links',
     await guide.locator('#sample,#sample-session,#sample-reflection,#sample-facilitator,#sample-worksheet,a[href^="#sample"]').count()===0);
@@ -646,7 +647,7 @@ try {
       const personal=topic.querySelector('.session-links a[data-edition="personal"]');
       const group=topic.querySelector('.session-links a[data-edition="group"]');
       return topic.querySelectorAll('.session-links a').length===2 && personal && group &&
-        personal.getAttribute('href')==='TYME_Personal_Reflection_Workbook.pdf#page='+(4+2*i) &&
+        personal.getAttribute('href')==='TYME_Personal_Reflection_Workbook.pdf#page='+(4+3*i) &&
         group.getAttribute('href')===groupFile+'#page='+(5+3*i) &&
         [personal,group].every(link=>{
           const r=link.getBoundingClientRect();

@@ -1,6 +1,19 @@
 # T.Y.M.E. workshop editions
 
-These files maintain one approved set of 30 sessions for two public editions:
+## Current release: December 22, 2026
+
+The public PDFs are the author-provided December 22 Release(2) masters, recorded in `release-manifest.json`. The personal edition includes 30 Personal Reading Guides in addition to reflections and worksheets. The generator and editorial source documented below are retained for historical provenance; they predate the new personal reading guides and cannot reproduce the current masters. The current public files are the release authority.
+
+| Edition | Public file under `resources/recovery-group-discussion-questions/` | Pages |
+| --- | --- | --- |
+| Personal Reflection Workbook | `TYME_Personal_Reflection_Workbook.pdf` | 93 |
+| Facilitator Workshop | `TYME_Workshop_Quick_Start_Approved.pdf` | 94 |
+
+The current legacy group alias remains byte-identical to the Facilitator Workshop. The personal topic links use physical pages 4 + 3n, the group links 5 + 3n, for n = 0 through 29. Future editorial source reconciliation is a separate task.
+
+## Historical source and build (December 20, 2026)
+
+These files maintained one approved set of 30 sessions for two public editions:
 
 | Edition | Public file under `resources/recovery-group-discussion-questions/` | Pages |
 | --- | --- | --- |
