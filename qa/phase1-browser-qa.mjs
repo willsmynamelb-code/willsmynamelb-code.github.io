@@ -597,7 +597,7 @@ try {
     checks(edition.kind+' PDF controls identify the correct same-origin edition',
       await pdfLink.count()===1 && await pdfLink.getAttribute('href')===edition.file &&
       await pdfLink.getAttribute('aria-describedby')===edition.details.slice(1) &&
-      await card.locator('a.workshop-preview').getAttribute('href')===edition.file &&
+      await card.locator('a.workshop-preview').getAttribute('href')===(edition.kind==='personal'?'TYME_Personal_Reflection_Workbook_2026-12-22.pdf':edition.file) &&
       await pdfLink.isVisible() && await pdfLink.evaluate(e=>e.getBoundingClientRect().height>=44));
     const response=await guideContext.request.get(guideURL+edition.file);
     const bytes=await response.body();
@@ -608,6 +608,9 @@ try {
       bytes.subarray(0,5).toString()==='%PDF-' && bytes.length===edition.bytes && hash===edition.sha256 &&
       (await guide.locator(edition.details).innerText()).trim()===edition.label &&
       edition.label.startsWith(edition.pages+' pages'),hash);
+    const previewHref=await card.locator('a.workshop-preview').getAttribute('href');
+    const previewResponse=await guideContext.request.get(guideURL+previewHref);
+    checks(edition.kind+' preview returns the exact reviewed PDF bytes', previewResponse.ok() && /application\/pdf/i.test(previewResponse.headers()['content-type']||'') && (await previewResponse.body()).equals(bytes));
     const [download]=await Promise.all([guide.waitForEvent('download'),pdfLink.click()]);
     const downloaded=await readFile(await download.path());
     checks(edition.kind+' browser download has the reviewed filename and bytes',
@@ -630,7 +633,7 @@ try {
       return r.top>=document.querySelector('header').getBoundingClientRect().bottom-1&&r.bottom<innerHeight;
     }));
     checks('Both editions expose exact download and preview targets that fit '+width,await guide.locator('.workshop-editions a').evaluateAll(els=>{
-      const expected=['TYME_Personal_Reflection_Workbook.pdf','TYME_Personal_Reflection_Workbook.pdf','TYME_Workshop_Quick_Start_Approved.pdf','TYME_Workshop_Quick_Start_Approved.pdf'];
+      const expected=['TYME_Personal_Reflection_Workbook.pdf','TYME_Personal_Reflection_Workbook_2026-12-22.pdf','TYME_Workshop_Quick_Start_Approved.pdf','TYME_Workshop_Quick_Start_Approved.pdf'];
       return JSON.stringify(els.map(a=>a.getAttribute('href')).sort())===JSON.stringify(expected.sort())&&els.every(a=>{
         const r=a.getBoundingClientRect();
         return r.height>=44&&r.width>=44&&r.left>=-1&&r.right<=innerWidth+1&&(!a.getAttribute('href').startsWith('#')||document.getElementById(a.hash.slice(1)));
@@ -647,7 +650,7 @@ try {
       const personal=topic.querySelector('.session-links a[data-edition="personal"]');
       const group=topic.querySelector('.session-links a[data-edition="group"]');
       return topic.querySelectorAll('.session-links a').length===2 && personal && group &&
-        personal.getAttribute('href')==='TYME_Personal_Reflection_Workbook.pdf#page='+(4+3*i) &&
+        personal.getAttribute('href')==='TYME_Personal_Reflection_Workbook_2026-12-22.pdf#page='+(4+3*i) &&
         group.getAttribute('href')===groupFile+'#page='+(5+3*i) &&
         [personal,group].every(link=>{
           const r=link.getBoundingClientRect();

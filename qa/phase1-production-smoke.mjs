@@ -41,7 +41,7 @@ function check(name, passed, details='') {
   console.log((passed?'PASS ':'FAIL ')+name+(details?' :: '+details:''));
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const files = ["index.html", "edition.css", "reader.js", "reader-reviews.css", "reader-reviews.js", "tyme-sober-companion-cover.webp", "fonts/inter-latin-variable.woff2", "analytics-off.html", "robots.txt", "sitemap.xml", "resources/recovery-group-discussion-questions/index.html", "resources/recovery-group-discussion-questions/TYME_Workshop_Quick_Start_Approved.pdf", "resources/recovery-group-discussion-questions/TYME_Recovery_Group_Discussion_Guide.pdf", "resources/recovery-group-discussion-questions/TYME_Personal_Reflection_Workbook.pdf", "resources/recovery-group-discussion-questions/workshop-cover.webp", "plates/cover-small.webp", "plates/dawn-small.avif", "plates/dawn-small.webp", "plates/dawn.avif", "plates/dawn.webp", "plates/evening.avif", "plates/evening.webp", "plates/garamond-italic.woff2", "plates/garamond-normal.woff2", "plates/mark.svg"];
+const files = ["index.html", "edition.css", "reader.js", "reader-reviews.css", "reader-reviews.js", "tyme-sober-companion-cover.webp", "fonts/inter-latin-variable.woff2", "analytics-off.html", "robots.txt", "sitemap.xml", "resources/recovery-group-discussion-questions/index.html", "resources/recovery-group-discussion-questions/TYME_Workshop_Quick_Start_Approved.pdf", "resources/recovery-group-discussion-questions/TYME_Recovery_Group_Discussion_Guide.pdf", "resources/recovery-group-discussion-questions/TYME_Personal_Reflection_Workbook.pdf", "resources/recovery-group-discussion-questions/TYME_Personal_Reflection_Workbook_2026-12-22.pdf", "resources/recovery-group-discussion-questions/workshop-cover.webp", "plates/cover-small.webp", "plates/dawn-small.avif", "plates/dawn-small.webp", "plates/dawn.avif", "plates/dawn.webp", "plates/evening.avif", "plates/evening.webp", "plates/garamond-italic.woff2", "plates/garamond-normal.woff2", "plates/mark.svg"];
 await mkdir('qa-results/postrelease',{recursive:true});
 let browser;
 try {
@@ -199,7 +199,7 @@ try {
   check('Workshop canonical and both edition preview links',
     guideResponse.ok() &&
     await page.locator('#group-edition .workshop-preview').getAttribute('href') === 'TYME_Workshop_Quick_Start_Approved.pdf' &&
-    await page.locator('#personal-edition .workshop-preview').getAttribute('href') === 'TYME_Personal_Reflection_Workbook.pdf' &&
+    await page.locator('#personal-edition .workshop-preview').getAttribute('href') === 'TYME_Personal_Reflection_Workbook_2026-12-22.pdf' &&
     await page.locator('link[rel=canonical]').getAttribute('href') === guideURL);
   check('Live workshop search metadata',
     await page.title()==='Free Recovery Reflections & Worksheets | T.Y.M.E.' &&
@@ -207,7 +207,7 @@ try {
   check('Live workshop has 30 paired topic destinations and retained HTML quick start',
     await page.locator('.session-finder ol > li').evaluateAll(topics=>topics.length===30&&topics.every((topic,i)=>
       topic.querySelectorAll('.session-links a').length===2 &&
-      topic.querySelector('.session-links a[data-edition="personal"]')?.getAttribute('href')==='TYME_Personal_Reflection_Workbook.pdf#page='+(4+3*i) &&
+      topic.querySelector('.session-links a[data-edition="personal"]')?.getAttribute('href')==='TYME_Personal_Reflection_Workbook_2026-12-22.pdf#page='+(4+3*i) &&
       topic.querySelector('.session-links a[data-edition="group"]')?.getAttribute('href')==='TYME_Workshop_Quick_Start_Approved.pdf#page='+(5+3*i))) &&
     await page.locator('#facilitators #quick-start tbody tr').count()===5);
   check('Live sample removal leaves two visible editions and no response fields',
