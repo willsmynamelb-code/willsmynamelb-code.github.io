@@ -181,6 +181,7 @@ try {
   check('Live workshop title and format',
     await page.locator('#guide-title').textContent() === '30 Reflections for Recovery' &&
     await page.locator('ul.workshop-components > li').count() === 3 &&
+    (await page.locator('ul.workshop-components').innerText()).includes('Personal Reading Guide') &&
     await page.locator('#personal-use').isVisible());
   const facilitators = page.locator('#facilitators');
   check('Live facilitator links, contact and notices',
@@ -202,11 +203,11 @@ try {
     await page.locator('link[rel=canonical]').getAttribute('href') === guideURL);
   check('Live workshop search metadata',
     await page.title()==='Free Recovery Reflections & Worksheets | T.Y.M.E.' &&
-    await page.locator('meta[name=description]').getAttribute('content')==='Explore 30 free recovery reflections and matching worksheets. Choose the personal workbook or the group workshop with facilitator guides. No registration required.');
+    await page.locator('meta[name=description]').getAttribute('content')==='30 free recovery reflections, worksheets and guides. Choose the Personal Reflection Workbook or Facilitator Workshop. No registration or purchase.');
   check('Live workshop has 30 paired topic destinations and retained HTML quick start',
     await page.locator('.session-finder ol > li').evaluateAll(topics=>topics.length===30&&topics.every((topic,i)=>
       topic.querySelectorAll('.session-links a').length===2 &&
-      topic.querySelector('.session-links a[data-edition="personal"]')?.getAttribute('href')==='TYME_Personal_Reflection_Workbook.pdf#page='+(4+2*i) &&
+      topic.querySelector('.session-links a[data-edition="personal"]')?.getAttribute('href')==='TYME_Personal_Reflection_Workbook.pdf#page='+(4+3*i) &&
       topic.querySelector('.session-links a[data-edition="group"]')?.getAttribute('href')==='TYME_Workshop_Quick_Start_Approved.pdf#page='+(5+3*i))) &&
     await page.locator('#facilitators #quick-start tbody tr').count()===5);
   check('Live sample removal leaves two visible editions and no response fields',
