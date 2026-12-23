@@ -83,13 +83,14 @@ try {
     for(const [link,destination,heading] of [
       ['.mast [data-review-entry]:visible','#reader-voice','#reader-voice-title'],
       ['.choices .read','#development','#reader-title'],
-      ['.mast .buy','#editions','#ed-title'],
+      ['.footer-nav a[href="#editions"]','#editions','#ed-title'],
       ['.volume','#editions','#ed-title'],
       ['.choices .explore','#vision','#vision-title'],
       ['#navLinks a[href="#vision"]','#vision','#vision-title'],
       ['#navLinks a[href="#mission"]','#mission','#about'],
       ['#navLinks a[href="#reader-voice"]','#reader-voice','#reader-voice-title']
     ]){
+      if(link.startsWith('.footer-nav') && !await page.locator(link).isVisible())await page.locator('.footer-nav summary').click();
       if(!await page.locator(link).isVisible())await page.locator('#menuButton').click();
       await page.locator(link).click();
       await page.waitForURL(BASE+destination);
