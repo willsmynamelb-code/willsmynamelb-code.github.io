@@ -14,7 +14,7 @@ function illustratedChecks(d){
  test.hero=target($('.choices .read'))&&target($('.choices .explore'))&&r($('.choices .read')).top+w.scrollY<Math.max(600,w.innerHeight)&&r($('.hero-cover')).top+w.scrollY>=r($('.mast')).height-1&&$('.choices .read').hash==='#development'&&$('.choices .explore').hash==='#vision'&&$('.volume').hash==='#editions';
  test.brand=$('.inscription p').textContent==='Your past does not define your future.'&&$('.outreach-description').textContent==='Daily reflections for sobriety and addiction recovery. Try the first seven days, each with a question to sit with and one thing to practice.';
  test.vision=$('.vision-copy').textContent.includes('passing a flashlight')&&$('.vision-copy').scrollHeight<=$('.vision-copy').clientHeight+1&&style($('.vision-copy')).color!==style(d.body).backgroundColor&&fit($('.vision-copy'));
- test.targets=show('.mast .buy,.reader-arrow,.book-purchase-actions a,#reader-review-shortcut,.mast-groups,.groups-nav,.resource a,.elegance-founder-actions a,.reading-return a').every(target);
+ test.targets=show('.mast a,.reader-arrow,.book-purchase-actions a,#reader-review-shortcut,.mast-groups,.groups-nav,.resource a,.elegance-founder-actions a,.reading-return a').every(target);
  const topReviews=show('.mast [data-review-entry]');
  test.reviewAccess=topReviews.length===1&&target(topReviews[0])&&topReviews[0].hash==='#reader-voice';
  test.mobilePreview=width>740||(
@@ -23,7 +23,7 @@ function illustratedChecks(d){
    show('.resource-grid:not(.resource-grid--reentry) .resource a').length===3);
  test.days=all('[data-reader-select]').length===7&&all('[data-reader-select]').every(x=>r(x).height>=44&&r(x).width>=32&&fit(x))&&all('.reader-entry:not([hidden])').length===1;
  test.noChapterExplorer=!$('.journey-browser')&&!$('.month-pick')&&$('#editions').contains($('#journey'))&&$('#editions').contains($('#book'));
- test.purchase=order('#editions','.book-purchase-actions','#retail-discovery')&&all('#editions .book-purchase-actions a').length===3&&$('.mast .buy').hash==='#editions';
+ test.purchase=order('#editions','.book-purchase-actions','#retail-discovery')&&all('#editions .book-purchase-actions a').length===3&&!$('.mast a[href="#editions"]')&&$('.footer-nav a[href="#editions"]').hash==='#editions';
  test.links=all('a[href^="#"]').every(a=>d.getElementById(a.hash.slice(1)))&&all('a[target="_blank"]').every(a=>a.relList.contains('noopener')&&a.relList.contains('noreferrer'));
  test.mission=all('#resources .resource a').length===7&&all('#contact a').length===1&&all('#mission .elegance-founder-actions a').length===2&&$('#support').textContent.includes('Financial contributions are not being collected');
  const groupLink=show('.mast-groups,.groups-nav');
@@ -33,10 +33,10 @@ function illustratedChecks(d){
  test.notices=$('#contact .elegance-contact-notice').textContent.includes('private medical or recovery details');
  test.mail=JSON.stringify(all('a[href^="mailto:"]').map(a=>a.getAttribute('href')).sort())===JSON.stringify(['inquiry','review%20removal'].map(s=>'mailto:tymeprojectorg@gmail.com?subject=T.Y.M.E.%20'+s));
  const luminance=v=>v.match(/[0-9.]+/g).slice(0,3).reduce((sum,n,i)=>{const f=Number(n)/255;return sum+(f<=.04045?f/12.92:Math.pow((f+.055)/1.055,2.4))*[.2126,.7152,.0722][i]},0);
- test.contrast=show('.mast .buy,.choices .read,.reader-day-btn.active,.elegance-gold-action,.book-purchase-actions a').every(x=>{
+ test.contrast=show('.choices .read,.reader-day-btn.active,.elegance-gold-action,.book-purchase-actions a').every(x=>{
   const l=luminance(style(x).color),b=luminance(style(x).backgroundColor);
   return (Math.max(l,b)+.05)/(Math.min(l,b)+.05)>=4.5
- })&&style($('.mast .buy')).color!==style($('.mast .buy')).backgroundColor&&style($('.reader-day-btn.active')).color!==style($('.reader-day-btn.active')).backgroundColor;
+ })&&style($('.choices .read')).color!==style($('.choices .read')).backgroundColor&&style($('.reader-day-btn.active')).color!==style($('.reader-day-btn.active')).backgroundColor;
  return test;
 }
 // Text fit at normal and enlarged browser defaults. Garamond descenders can
