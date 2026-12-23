@@ -59,7 +59,7 @@
   
 <link rel="stylesheet" href="reader-reviews.css">
 <link rel="preload" href="/plates/garamond-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/edition.css?v=70dfdad155">
+<link rel="stylesheet" href="/edition.css?v=1b8706c49d">
   <meta name="description" content="365 daily reflections for sobriety and addiction recovery by William Meyers. Read seven days free or explore the personal workbook and facilitator workshops.">
   <meta property="og:title" content="A Sober Companion by William Meyers | T.Y.M.E.">
   <meta property="og:description" content="365 daily reflections for sobriety and addiction recovery by William Meyers. Read seven days free or explore the personal workbook and facilitator workshops.">
@@ -456,6 +456,97 @@
 </nav>
 <a class="footer-top" href="#home">Back to top</a>
 </div></div></footer>
+<script>
+  // Keep link destinations, keyboard order and visible order in sync.
+  (() => {
+    const mobile = matchMedia('screen and (max-width:740px)');
+    const find = selector => document.querySelector(selector);
+    const home = find('.mast-groups');
+    const links = home ? [
+      [home, '#group-edition', 'Groups', 'Groups — facilitator workshop'],
+      [find('.groups-nav'), '#group-edition', 'Facilitator workshop'],
+      [find('.group-shortcut'), '#workshops', 'All 30 topics']
+    ] : [
+      [find('header a[href="#personal-use"]'), '#personal-edition', 'Workbook'],
+      [find('header a[href="#facilitators"]'), '#group-edition', 'Facilitator']
+    ];
+    const restore = links.map(([a]) => [a.getAttribute('href'), [...a.childNodes], a.getAttribute('aria-label')]);
+    const help = [];
+    if (!home) {
+      for (const [id, href, text] of [
+        ['personal-edition', '#personal-use', 'How to use it'],
+        ['group-edition', '#facilitators', 'Group guidance']
+      ]) {
+        const a = document.createElement('a');
+        a.className = 'edition-help';
+        a.href = href;
+        a.textContent = text;
+        help.push([document.getElementById(id), a]);
+      }
+    }
+    function update() {
+      const small = mobile.matches;
+      links.forEach(([a, hash, name, label], i) => {
+        const [url, nodes, previous] = restore[i];
+        a.setAttribute('href', small ? url.split('#')[0] + hash : url);
+        a.replaceChildren(...(small ? [name] : nodes));
+        const description = small ? label : previous;
+        if (description) a.setAttribute('aria-label', description);
+        else a.removeAttribute('aria-label');
+      });
+      if (home) {
+        const workshop = find('.choices .outreach-workshop');
+        const read = find('.choices .read');
+        if (small) workshop.before(read);
+        else read.before(workshop);
+      } else {
+        for (const [card, link] of help) {
+          if (small) card.querySelector('.workshop-pdf-actions').append(link);
+          else link.remove();
+        }
+        const topics = find('#workshops');
+        const feedback = find('#workshop-feedback');
+        if (small) feedback.before(topics);
+        else topics.before(feedback);
+      }
+    }
+    if (mobile.matches) update();
+    mobile.addEventListener('change', update);
+  })();
+</script>
+
+<script>
+(() => {
+  const small = matchMedia('screen and (max-width:740px)');
+  for (const [selector,label,hash] of [
+    ['.footer-nav nav','Site links','#institutions'],
+    ['#nr-cards','Show review text','#reader-voice']
+  ]) {
+    const panel = document.querySelector(selector);
+    if (!panel) continue;
+    const fold = document.createElement('details');
+    fold.className='mobile-fold';
+    const summary = document.createElement('summary');
+    fold.append(summary);
+    function sync() {
+      if (small.matches && !fold.isConnected) {
+        const focused = panel.contains(document.activeElement);
+        fold.open = focused || location.hash === hash;
+        panel.before(fold);
+        fold.append(panel);
+      } else if (!small.matches && fold.isConnected) fold.replaceWith(panel);
+      summary.textContent = fold.open && hash === '#reader-voice' ? 'Hide review text' : label;
+    }
+    fold.addEventListener('toggle',sync);
+    small.addEventListener('change',sync);
+    window.addEventListener('hashchange',()=>{ if (location.hash === hash) fold.open=true; });
+    document.addEventListener('click',event=>{
+      if(event.target.closest('a')?.hash === hash) fold.open=true;
+    });
+    sync();
+  }
+})();
+</script>
 <script defer src="reader.js?v=520edf1dd4"></script>
 <script defer src="reader-reviews.js"></script>
 </body></html>

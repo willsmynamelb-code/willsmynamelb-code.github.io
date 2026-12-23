@@ -953,3 +953,53 @@ body{container:page / inline-size}
   .workshop .plan::details-content {content-visibility:visible}
   .workshop .session-finder li,.workshop .plan tr {break-inside:avoid}
 }
+
+@media screen and (max-width:740px) {
+  .skip:not(:focus), .skip-link:not(:focus) {
+    transform: translateY(-110%);
+    pointer-events: none;
+  }
+  .hero .choices .outreach-workshop:not(:hover) {
+    background: var(--ivory);
+    border: 1px solid var(--navy);
+    color: var(--navy);
+  }
+  .workshop .workshop-pdf-actions { flex-flow: row wrap; column-gap: 14px; }
+  .workshop .edition-help {
+    font: 550 .87rem/1.4 var(--sans);
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    text-decoration: underline;
+  }
+  .workshop .workshop-edition { scroll-margin-top: 0; }
+}
+
+@media screen and (max-width:740px) {
+  #vision, #mission, #connect, #resources, #contact, body:not(.guide) .footer {
+    padding-block: 1.5rem;
+  }
+  :is(#mission,#connect,#resources,#contact,.footer) > .wrap { width: min(93%,calc(100% - 32px)); }
+  #mission .elegance-founder-actions, #connect .elegance-community-actions { row-gap:.375rem; margin-top:.625rem; }
+  #mission .more-copy, #resources .more-copy { margin-top:.65rem; }
+  #connect #reader-voice.nr-enabled { margin-top:1.15rem; padding:1.25rem 0 0; gap:.75rem; }
+  #connect #reader-voice.nr-enabled > #native-reviews { gap:.75rem; }
+  #connect #native-reviews .nr-summary { padding-block:.65rem; }
+  #connect .follow p, #contact p, #resources .section-head p { margin-top:.6rem; }
+  #resources .resource { padding-block:.65rem .4rem; }
+  #resources .section-head { margin-bottom:.5rem; }
+  #resources .resource-grid, #contact .elegance-contact-action { margin-top:.65rem; }
+  .footer .footer-nav { margin-top:1rem; }
+  .footer .footer-nav nav { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.35rem .65rem; }
+  .footer .footer-nav nav a { line-height:1.4; min-height:44px; }
+}
+
+@media screen and (max-width:740px) {
+  .mobile-fold > summary { cursor:pointer; padding:.75rem .4rem; min-height:48px; border-block:1px solid currentColor; font-weight:600; }
+  .mobile-fold > summary:focus-visible { outline:3px solid currentColor; outline-offset:2px; }
+  .mobile-fold[open] > summary { margin-bottom:.75rem; }
+  .footer .mobile-fold { color:var(--gold); }
+  .footer .mobile-fold nav { color:var(--ivory); }
+  #native-reviews .mobile-fold:has(> #nr-cards[hidden]), #native-reviews .mobile-fold:has(> #nr-cards:empty) { display:none; }
+}

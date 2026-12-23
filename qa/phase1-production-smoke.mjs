@@ -151,7 +151,7 @@ try {
   check('Live exact seven resource URLs',JSON.stringify(await page.locator('#resources .resource a').evaluateAll(els=>els.map(a=>a.getAttribute('href'))))===JSON.stringify(['https://findtreatment.gov/','https://support.smartrecovery.org/find-a-smart-meeting','https://988lifeline.org/','https://dignityandpowernow.org/programs','https://antirecidivism.org/our-programs/supportive-services/','https://rescuealifefoundation.org/jsrap-rental-assistance-program/','https://www.dor.ca.gov/Home/EmploymentServices']));
   check('Live general contact subject and service safeguards',await page.locator('#contact a').getAttribute('href')==='mailto:tymeprojectorg@gmail.com?subject=T.Y.M.E.%20inquiry'&&await page.locator('#contact .elegance-contact-notice').textContent()==='Please do not include private medical or recovery details in email. T.Y.M.E. does not currently offer housing, treatment, clinical or emergency services.');
   check('Live contact links use approved mailbox',mail.length===2&&['inquiry','review%20removal'].every(s=>mail.includes('mailto:tymeprojectorg@gmail.com?subject=T.Y.M.E.%20'+s)));
-  check('Live hero reflection and Vision links retain book and group paths',await page.locator('#home .outreach-primary').getAttribute('href')==='#development' && await page.locator('#home .outreach-secondary').getAttribute('href')==='#vision' && await page.locator('#home .outreach-secondary').isVisible() && await page.locator('#home .volume').getAttribute('href')==='#editions' && await page.locator('#navLinks .groups-nav').getAttribute('href')==='/resources/recovery-group-discussion-questions/#institutions');
+  check('Live hero reflection and Vision links retain book and group paths',await page.locator('#home .outreach-primary').getAttribute('href')==='#development' && await page.locator('#home .outreach-secondary').getAttribute('href')==='#vision' && await page.locator('#home .outreach-secondary').isVisible() && await page.locator('#home .volume').getAttribute('href')==='#editions' && await page.locator('#navLinks .groups-nav').getAttribute('href')==='/resources/recovery-group-discussion-questions/#group-edition');
   check('Live book edition CTA links directly to the purchase section',await page.locator('#reader-finish a[href="#editions"]').count()===1);
   check('Live opening copy',await page.locator('.inscription .awakening-tagline').textContent()==='Your past does not define your future.'&&await page.locator('#home .outreach-description').textContent()==='Daily reflections for sobriety and addiction recovery. Try the first seven days, each with a question to sit with and one thing to practice.');
   check('Live purchase labels retain accessible Amazon names',await page.locator('#editions .book-purchase-actions a').evaluateAll(els=>els.length===3&&els.every(a=>a.getAttribute('aria-label')===a.textContent.trim().replace(' ↗','')+' on Amazon (opens in a new tab)')));
@@ -172,8 +172,8 @@ try {
   const guideURL=BASE+'resources/recovery-group-discussion-questions/';
   check('Live home omits the former outreach section',await page.locator('main .outreach-institutions').count()===0);
   await page.locator('.mast-groups:visible,.groups-nav:visible').click();
-  await page.waitForURL(guideURL+'#institutions');
-  check('Live Groups tab reaches the workshop and both editions',await page.locator('#guide-title').evaluate(e=>{
+  await page.waitForURL(guideURL+'#group-edition');
+  check('Live Groups tab reaches the workshop and both editions',await page.locator('#group-edition-title').evaluate(e=>{
     const r=e.getBoundingClientRect();
     return r.top>=document.querySelector('header').getBoundingClientRect().bottom-1&&r.bottom<innerHeight;
   })&&await page.locator('#group-edition a[download]').getAttribute('href')==='TYME_Workshop_Quick_Start_Approved.pdf'&&

@@ -597,7 +597,7 @@ try {
     checks(edition.kind+' PDF controls identify the correct same-origin edition',
       await pdfLink.count()===1 && await pdfLink.getAttribute('href')===edition.file &&
       await pdfLink.getAttribute('aria-describedby')===edition.details.slice(1) &&
-      await card.locator('a.workshop-preview').getAttribute('href')===(edition.kind==='personal'?'TYME_Personal_Reflection_Workbook_2026-12-22.pdf':edition.file) &&
+      await card.locator('a.workshop-preview').getAttribute('href')===edition.file &&
       await pdfLink.isVisible() && await pdfLink.evaluate(e=>e.getBoundingClientRect().height>=44));
     const response=await guideContext.request.get(guideURL+edition.file);
     const bytes=await response.body();
@@ -626,14 +626,17 @@ try {
     await guide.setViewportSize({width,height:900});
     await guide.goto(BASE,{waitUntil:'load'});
     await guide.locator('.mast-groups:visible,.groups-nav:visible').click();
-    await guide.waitForURL(guideURL+'#institutions');
+    await guide.waitForURL(guideURL+(width<=740?'#group-edition':'#institutions'));
     await guide.evaluate(()=>document.fonts.ready);
     checks('Groups opens the new section clear of the header '+width,await guide.evaluate(()=>{
-      const r=document.querySelector('#guide-title').getBoundingClientRect();
+      const r=document.querySelector(innerWidth<=740?'#group-edition-title':'#guide-title').getBoundingClientRect();
       return r.top>=document.querySelector('header').getBoundingClientRect().bottom-1&&r.bottom<innerHeight;
     }));
+    checks('Guidance links match each mobile edition '+width,await guide.locator('.workshop-editions .edition-help').evaluateAll(links=>
+      innerWidth<=740 ? links.length===2 && links[0].hash==='#personal-use' && links[1].hash==='#facilitators' : links.length===0));
     checks('Both editions expose exact download and preview targets that fit '+width,await guide.locator('.workshop-editions a').evaluateAll(els=>{
-      const expected=['TYME_Personal_Reflection_Workbook.pdf','TYME_Personal_Reflection_Workbook_2026-12-22.pdf','TYME_Workshop_Quick_Start_Approved.pdf','TYME_Workshop_Quick_Start_Approved.pdf'];
+      const expected=['TYME_Personal_Reflection_Workbook.pdf','TYME_Personal_Reflection_Workbook.pdf','TYME_Workshop_Quick_Start_Approved.pdf','TYME_Workshop_Quick_Start_Approved.pdf'];
+      if(innerWidth<=740) expected.push('#personal-use','#facilitators');
       return JSON.stringify(els.map(a=>a.getAttribute('href')).sort())===JSON.stringify(expected.sort())&&els.every(a=>{
         const r=a.getBoundingClientRect();
         return r.height>=44&&r.width>=44&&r.left>=-1&&r.right<=innerWidth+1&&(!a.getAttribute('href').startsWith('#')||document.getElementById(a.hash.slice(1)));
@@ -650,7 +653,7 @@ try {
       const personal=topic.querySelector('.session-links a[data-edition="personal"]');
       const group=topic.querySelector('.session-links a[data-edition="group"]');
       return topic.querySelectorAll('.session-links a').length===2 && personal && group &&
-        personal.getAttribute('href')==='TYME_Personal_Reflection_Workbook_2026-12-22.pdf#page='+(4+3*i) &&
+        personal.getAttribute('href')==='TYME_Personal_Reflection_Workbook.pdf#page='+(4+3*i) &&
         group.getAttribute('href')===groupFile+'#page='+(5+3*i) &&
         [personal,group].every(link=>{
           const r=link.getBoundingClientRect();
@@ -694,7 +697,13 @@ try {
   await guide.keyboard.press('Enter');
   checks('E02 skip link reaches main landmark',await guide.evaluate(()=>document.activeElement?.id==='main-content'));
   checks('Workshop opt-out destination',await guide.locator('footer a[href="/analytics-off.html"]').count()===1);
-  await guide.locator('header a[href="#facilitators"]').click();
+  await guide.locator('header a[href="#personal-edition"]').click();
+  await guide.waitForURL(guideURL+'#personal-edition');
+  await guide.locator('#personal-edition .edition-help').click();
+  await guide.waitForURL(guideURL+'#personal-use');
+  await guide.locator('header a[href="#group-edition"]').click();
+  await guide.waitForURL(guideURL+'#group-edition');
+  await guide.locator('#group-edition .edition-help').click();
   await guide.waitForURL(guideURL+'#facilitators');
   checks('Group link reaches facilitator information',await facilitators.locator('h2').isVisible());
   await facilitators.locator('a[href="/#development"]').click();

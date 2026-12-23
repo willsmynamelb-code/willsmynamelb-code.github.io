@@ -27,7 +27,7 @@ function illustratedChecks(d){
  test.links=all('a[href^="#"]').every(a=>d.getElementById(a.hash.slice(1)))&&all('a[target="_blank"]').every(a=>a.relList.contains('noopener')&&a.relList.contains('noreferrer'));
  test.mission=all('#resources .resource a').length===7&&all('#contact a').length===1&&all('#mission .elegance-founder-actions a').length===2&&$('#support').textContent.includes('Financial contributions are not being collected');
  const groupLink=show('.mast-groups,.groups-nav');
- test.groups=groupLink.length===1&&target(groupLink[0])&&all('.mast-groups,.groups-nav,.footer-nav #institutions').every(a=>a.getAttribute('href')==='/resources/recovery-group-discussion-questions/#institutions')&&!$('main .outreach-institutions')&&$('.reader-tools a').getAttribute('href')==='/resources/recovery-group-discussion-questions/';
+ test.groups=groupLink.length===1&&target(groupLink[0])&&all('.mast-groups,.groups-nav').every(a=>a.getAttribute('href')==='/resources/recovery-group-discussion-questions/'+(width<=740?'#group-edition':'#institutions'))&&$('.footer-nav #institutions').getAttribute('href')==='/resources/recovery-group-discussion-questions/#institutions'&&!$('main .outreach-institutions')&&$('.reader-tools a').getAttribute('href')==='/resources/recovery-group-discussion-questions/';
  const mast=show('.mast a,.mast button').map(r).sort((a,b)=>a.left-b.left);
  test.headerSpacing=mast.every((box,i)=>box.left>=-1&&box.right<=width+1&&(!i||mast[i-1].right<=box.left+1));
  test.notices=$('#contact .elegance-contact-notice').textContent.includes('private medical or recovery details');
