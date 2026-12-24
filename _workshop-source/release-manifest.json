@@ -1,6 +1,6 @@
 {
-  "release_date": "2026-12-23",
-  "release_source": "Approved QR editions, PR #65",
+  "release_date": "2026-12-24",
+  "release_source": "Author-supplied facilitator engagement revision and unchanged December 23 personal edition",
   "editions": [
     {
       "filename": "TYME_Personal_Reflection_Workbook_2026-12-23.pdf",
@@ -10,40 +10,70 @@
       "aliases": [
         "TYME_Personal_Reflection_Workbook.pdf",
         "TYME_Personal_Reflection_Workbook_2026-12-22.pdf"
-      ]
+      ],
+      "edition_date": "2026-12-23"
     },
     {
-      "filename": "TYME_Facilitator_Workshop_2026-12-23.pdf",
+      "filename": "TYME_Facilitator_Workshop_2026-12-24.pdf",
       "pages": 96,
-      "bytes": 2359601,
-      "sha256": "d29116073a08e65f375ffc9d689e8250a6b875c44d86736640aae7ade787dc2c",
+      "bytes": 2424181,
+      "sha256": "ca4cd672947c4e5efc20d86c7ea8959f4b1493a9dfd37f499345b02518ea3622",
       "aliases": [
+        "TYME_Facilitator_Workshop_2026-12-23.pdf",
         "TYME_Workshop_Quick_Start_Approved.pdf",
         "TYME_Recovery_Group_Discussion_Guide.pdf"
-      ]
+      ],
+      "edition_date": "2026-12-24",
+      "source_filename": "TYME-Facilitator-Workshop-Engagement-Revision.pdf"
     }
   ],
   "previous_release": {
-    "release_date": "2026-12-22",
-    "upstream_baseline": "d1188c44e06c045643cf02652fe9bed83862c67a",
-    "release_source": "Author-approved Release(2) PDFs",
+    "release_date": "2026-12-23",
+    "release_source": "Approved QR editions, PR #65",
     "editions": [
       {
-        "filename": "TYME_Workshop_Quick_Start_Approved.pdf",
-        "source_filename": "TYME_Facilitator_Workshop_Release(2).pdf",
+        "filename": "TYME_Personal_Reflection_Workbook_2026-12-23.pdf",
         "pages": 94,
-        "bytes": 2104328,
-        "sha256": "624b0d0170cd8fef16970367ba1cea39b4b1b0eb602302601a8164d65bf68110"
+        "bytes": 2210114,
+        "sha256": "029cf9d39e62e59445e3a1850f2d45d98accc37cb62c510184172fa74e0c9076",
+        "aliases": [
+          "TYME_Personal_Reflection_Workbook.pdf",
+          "TYME_Personal_Reflection_Workbook_2026-12-22.pdf"
+        ]
       },
       {
-        "filename": "TYME_Personal_Reflection_Workbook.pdf",
-        "source_filename": "TYME_Personal_Reflection_Workbook_Release(2).pdf",
-        "pages": 93,
-        "bytes": 1954034,
-        "sha256": "7010e1e6c643d67f65388cb2b5739c45829544df49fb7fd6e8fbf9d421cf686d",
-        "preview_filename": "TYME_Personal_Reflection_Workbook_2026-12-22.pdf"
+        "filename": "TYME_Facilitator_Workshop_2026-12-23.pdf",
+        "pages": 96,
+        "bytes": 2359601,
+        "sha256": "d29116073a08e65f375ffc9d689e8250a6b875c44d86736640aae7ade787dc2c",
+        "aliases": [
+          "TYME_Workshop_Quick_Start_Approved.pdf",
+          "TYME_Recovery_Group_Discussion_Guide.pdf"
+        ]
       }
     ],
-    "legacy_group_alias": "TYME_Recovery_Group_Discussion_Guide.pdf"
+    "previous_release": {
+      "release_date": "2026-12-22",
+      "upstream_baseline": "d1188c44e06c045643cf02652fe9bed83862c67a",
+      "release_source": "Author-approved Release(2) PDFs",
+      "editions": [
+        {
+          "filename": "TYME_Workshop_Quick_Start_Approved.pdf",
+          "source_filename": "TYME_Facilitator_Workshop_Release(2).pdf",
+          "pages": 94,
+          "bytes": 2104328,
+          "sha256": "624b0d0170cd8fef16970367ba1cea39b4b1b0eb602302601a8164d65bf68110"
+        },
+        {
+          "filename": "TYME_Personal_Reflection_Workbook.pdf",
+          "source_filename": "TYME_Personal_Reflection_Workbook_Release(2).pdf",
+          "pages": 93,
+          "bytes": 1954034,
+          "sha256": "7010e1e6c643d67f65388cb2b5739c45829544df49fb7fd6e8fbf9d421cf686d",
+          "preview_filename": "TYME_Personal_Reflection_Workbook_2026-12-22.pdf"
+        }
+      ],
+      "legacy_group_alias": "TYME_Recovery_Group_Discussion_Guide.pdf"
+    }
   }
 }
