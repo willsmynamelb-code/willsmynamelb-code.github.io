@@ -66,16 +66,15 @@
   challenge.onerror = unavailable;
   challenge.onload = () => {
     try {
-      window.turnstile.ready(() => {
-        widget = window.turnstile.render('#check', {
-          sitekey: '0x4AAAAAAGmiqx9GwFx9rkhl', action: 'workshop_feedback', size:'compact',
-          callback: value => update(value, status.textContent.startsWith('Waiting') ? '' : status.textContent),
-          'expired-callback': () => {
-            if (!done) byId('backup').hidden = false;
-            update('', 'Waiting for a new security check…');
-          },
-          'error-callback': unavailable
-        });
+      // The explicit script is loaded here. Async loaders cannot use ready().
+      widget = window.turnstile.render('#check', {
+        sitekey: '0x4AAAAAAGmiqx9GwFx9rkhl', action: 'workshop_feedback', size:'compact',
+        callback: value => update(value, status.textContent.startsWith('Waiting') ? '' : status.textContent),
+        'expired-callback': () => {
+          if (!done) byId('backup').hidden = false;
+          update('', 'Waiting for a new security check…');
+        },
+        'error-callback': unavailable
       });
     } catch { unavailable(); }
   };
