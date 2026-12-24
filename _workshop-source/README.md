@@ -1,15 +1,17 @@
 # T.Y.M.E. workshop editions
 
-## Current release: December 22, 2026
+## Current PDF edition · December 23, 2026
 
-The public PDFs are the author-provided December 22 Release(2) masters, recorded in `release-manifest.json`. The personal edition includes 30 Personal Reading Guides in addition to reflections and worksheets. The generator and editorial source documented below are retained for historical provenance; they predate the new personal reading guides and cannot reproduce the current masters. The current public files are the release authority.
+The approved QR editions from PR #65 are the release masters. The date in each new filename identifies the PDF edition. The earlier public addresses remain available with identical bytes for existing bookmarks and shared links.
 
-| Edition | Public file under `resources/recovery-group-discussion-questions/` | Pages |
+| Edition | File under `resources/recovery-group-discussion-questions/` | Pages |
 | --- | --- | --- |
-| Personal Reflection Workbook | `TYME_Personal_Reflection_Workbook.pdf` | 93 |
-| Facilitator Workshop | `TYME_Workshop_Quick_Start_Approved.pdf` | 94 |
+| Personal Reflection Workbook | `TYME_Personal_Reflection_Workbook_2026-12-23.pdf` | 94 |
+| Facilitator Workshop | `TYME_Facilitator_Workshop_2026-12-23.pdf` | 96 |
 
-The current legacy group alias remains byte-identical to the Facilitator Workshop. The personal topic links use physical pages 4 + 3n, the group links 5 + 3n, for n = 0 through 29. Future editorial source reconciliation is a separate task.
+Use `release-manifest.json` for hashes, sizes, aliases and the historical December 22 record. The December 22 personal preview address serves the current workbook. Personal topics start on page 4 and group guides on page 5, advancing three pages per topic. Preserve page fragments when issuing new files. The historical generator cannot reproduce the current masters.
+
+The website instructs facilitators to leave worksheets with participants. The unchanged December 23 facilitator PDF still mentions optional collection on page 3. Correct that wording in the next separately approved PDF revision.
 
 ## Historical source and build (December 20, 2026)
 
