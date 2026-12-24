@@ -21,7 +21,7 @@ try {
     if(u.href==='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'){
       if(blocked)return route.abort();
       return route.fulfill({contentType:'application/javascript',body:`window.turnstile={
-        ready:f=>f(),render:(box,c)=>{if(c.action!=='workshop_feedback')throw Error('action');
+        render:(box,c)=>{if(c.action!=='workshop_feedback')throw Error('action');
         window.fixture=c;c.callback('synthetic');return 'mock'},reset:()=>fixture.callback('retry')}`});
     }
     if(u.href==='https://tyme-reader-reviews.willsmynamelb.workers.dev/workshop-feedback'){
