@@ -39,21 +39,29 @@ export async function list(req,env,headers){
   const rows=await env.DB.prepare("SELECT id,rating,display_name,comment,published_at FROM reviews WHERE status='published' AND published_at IS NOT NULL AND strftime('%Y-%m-%dT%H:%M:%fZ',published_at)=published_at ORDER BY "+SORT[sort]+" LIMIT ? OFFSET ?").bind(PAGE_SIZE,(actual-1)*PAGE_SIZE).all();
   return json({total,average:total?Math.round(Number(agg.average)*10)/10:null,page:actual,pageSize:PAGE_SIZE,pages,reviews:rows.results},200,headers);
 }
-export async function submit(req,env,headers,origin,allowedHosts){
+export async function submit(req,env,headers,origin,allowedHosts,feedback=false){
   if(!origin)return fail('forbidden',403,headers);
   if(!env.TURNSTILE_SECRET||typeof env.REVIEW_HMAC_SECRET!=='string'||env.REVIEW_HMAC_SECRET.length<32)return fail('unavailable',503,headers);
   let x;try{x=await body(req)}catch{return fail('invalid_submission',400,headers)}
-  if(!Number.isInteger(x.rating)||x.rating<1||x.rating>5||x.consent!==true||!plain(x.comment,1200)||!x.comment.trim()||!plain(x.displayName??'',40)||!plain(x.token,2048)||!x.token)return fail('invalid_submission',400,headers);
-  if(Object.keys(x).some(k=>!['rating','comment','displayName','consent','token'].includes(k)))return fail('invalid_submission',400,headers);
+  if(feedback){
+    if(Object.keys(x).some(k=>!['resource','helpful','valuable','improve','token'].includes(k)) ||
+       !['personal','facilitator'].includes(x.resource) ||
+       (x.helpful!==null && (!Number.isInteger(x.helpful)||x.helpful<1||x.helpful>5)) ||
+       !plain(x.valuable,600)||!plain(x.improve,600)||!plain(x.token,2048)||!x.token)
+      return fail('invalid_submission',400,headers);
+  }else{
+    if(!Number.isInteger(x.rating)||x.rating<1||x.rating>5||x.consent!==true||!plain(x.comment,1200)||!x.comment.trim()||!plain(x.displayName??'',40)||!plain(x.token,2048)||!x.token)return fail('invalid_submission',400,headers);
+    if(Object.keys(x).some(k=>!['rating','comment','displayName','consent','token'].includes(k)))return fail('invalid_submission',400,headers);
+  }
   const ip=req.headers.get('CF-Connecting-IP');if(!ip)return fail('unavailable',503,headers);
   const stamp=new Date().toISOString();const day=stamp.slice(0,10);
-  const bucket=await hash(env.REVIEW_HMAC_SECRET,'rate:'+day+':'+ip);
+  const bucket=await hash(env.REVIEW_HMAC_SECRET,(feedback?'workshop-rate:':'rate:')+day+':'+ip);
   const current=await env.DB.prepare('SELECT count FROM review_rate WHERE day=? AND bucket=?').bind(day,bucket).first();
   if(current&&Number(current.count)>=5)return fail('rate_limited',429,headers);
   const check=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret:env.TURNSTILE_SECRET,response:x.token}),redirect:'error',signal:AbortSignal.timeout(8000)});
   if(!check.ok)return fail('unavailable',503,headers);
   const challenge=await check.json();
-  if(challenge.success!==true||!allowedHosts.has(challenge.hostname)||challenge.hostname!==new URL(origin).hostname||challenge.action!=='reader_review')return fail('verification_failed',400,headers);
+  if(challenge.success!==true||!allowedHosts.has(challenge.hostname)||challenge.hostname!==new URL(origin).hostname||challenge.action!==(feedback?'workshop_feedback':'reader_review'))return fail('verification_failed',400,headers);
   // A UNIQUE primary key serializes claims across all IPs and review payloads.
   // Siteverify may accept concurrent reuse; only the winner may consume rate quota or insert.
   const claimedAt=Date.now();
@@ -66,6 +74,12 @@ export async function submit(req,env,headers,origin,allowedHosts){
   const rate=await env.DB.prepare('INSERT INTO review_rate(day,bucket,count) VALUES(?,?,1) ON CONFLICT(day,bucket) DO UPDATE SET count=count+1 WHERE count<5').bind(day,bucket).run();
   if(!rate.meta?.changes)return fail('rate_limited',429,headers);
   await env.DB.prepare('DELETE FROM review_rate WHERE day<?').bind(day).run();
+  if(feedback){
+    const saved=await env.DB.prepare('INSERT INTO workshop_feedback(id,resource,helpful,valuable,improve,created_at) VALUES(?,?,?,?,?,?)')
+      .bind(crypto.randomUUID(),x.resource,x.helpful,x.valuable.trim(),x.improve.trim(),stamp).run();
+    if(saved.meta?.changes!==1)return fail('unavailable',503,headers);
+    return json({status:'received'},201,headers);
+  }
   const name=(x.displayName??'').normalize('NFC').trim()||'Anonymous';
   const comment=x.comment.normalize('NFC').trim();
   if(!plain(name,40)||!plain(comment,1200)||!comment)return fail('invalid_submission',400,headers);
@@ -89,13 +103,20 @@ export default {
       if(env.REVIEW_MODE!=='public')return fail('unavailable',503,headers);
       const expected=workerOrigin(env.REVIEW_API_ORIGIN);
       if(!expected||url.origin!==expected)return fail('forbidden',403);
-      if(url.pathname!=='/reviews')return fail('not_found',404,headers);
+      const feedback=url.pathname==='/workshop-feedback'&&!url.search&&
+        env.WORKSHOP_FEEDBACK_ENABLED==='true'&&env.WORKSHOP_RETENTION_ENABLED==='true';
+      if(!feedback&&url.pathname!=='/reviews')return fail('not_found',404,headers);
       if(origin&&!ORIGINS.has(origin))return fail('forbidden',403,headers);
       if(req.method==='OPTIONS'){
         if(!ORIGINS.has(origin))return fail('forbidden',403,headers);
-        return new Response(null,{status:204,headers:{...base,...headers,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Access-Control-Max-Age':'600'}});
+        return new Response(null,{status:204,headers:{...base,...headers,'Access-Control-Allow-Methods':feedback?'POST, OPTIONS':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Access-Control-Max-Age':'600'}});
       }
       if(!env.DB)return fail('unavailable',503,headers);
+      if(feedback){
+        if(!ORIGINS.has(origin))return fail('forbidden',403,headers);
+        if(req.method!=='POST')return fail('method_not_allowed',405,headers);
+        return await submit(req,env,headers,origin,HOSTS,true);
+      }
       if(req.method==='GET')return await list(req,env,headers);
       if(req.method==='POST'){
         if(env.REVIEW_SUBMISSIONS_ENABLED!=='true')return fail('unavailable',503,headers);
@@ -107,7 +128,12 @@ export default {
   },
   async scheduled(controller,env){
     // No cron is installed in the repository config. Separate approval is required.
-    if(env.REVIEW_MODE!=='public'||env.REVIEW_RETENTION_ENABLED!=='true'||!env.DB)return;
-    await prune(env.DB,new Date(controller.scheduledTime));
+    if(env.REVIEW_MODE!=='public'||!env.DB)return;
+    const now=new Date(controller.scheduledTime);
+    if(env.REVIEW_RETENTION_ENABLED==='true')await prune(env.DB,now);
+    if(env.WORKSHOP_RETENTION_ENABLED==='true'){
+      const cutoff=new Date(now.getTime()-30*86400000).toISOString();
+      await env.DB.prepare('DELETE FROM workshop_feedback WHERE created_at<?').bind(cutoff).run();
+    }
   }
 };
