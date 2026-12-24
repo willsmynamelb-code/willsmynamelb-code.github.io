@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src https://tyme-reader-reviews.willsmynamelb.workers.dev https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:">
+<title>Private workshop feedback | T.Y.M.E.</title>
+<link rel="stylesheet" href="../../../edition.css">
+<link rel="stylesheet" href="feedback.css">
+<script defer src="feedback.js"></script>
+</head>
+<body>
+<main>
+<a class="back" href="../#workshop-feedback">← Back to workshops</a>
+<div class="brand"><img alt="" src="../../../plates/mark.svg" width="51" height="51"> T.Y.M.E.</div>
+<h1>Workshop feedback</h1>
+<p>William Meyers will use your feedback to improve the workshops. Responses won’t be posted publicly.</p>
+<p class="notice">Please leave out names, contact details, personal recovery stories and worksheet answers.</p>
+<p>Only the first question is required. Your feedback is only sent when you select Submit. Unfinished responses are not saved.</p>
+<form autocomplete="off" aria-label="Private workshop feedback" hidden>
+<fieldset><legend>Which resource did you use? (required)</legend>
+<label><input type="radio" name="resource" value="personal" required> Personal Reflection Workbook</label>
+<label><input type="radio" name="resource" value="facilitator" required> Facilitator Workshop</label>
+</fieldset>
+<fieldset><legend>How helpful was it?</legend>
+<div class="scale">
+<label><input type="radio" name="helpful" value="1" aria-label="1, not helpful">1</label>
+<label><input type="radio" name="helpful" value="2" aria-label="2">2</label>
+<label><input type="radio" name="helpful" value="3" aria-label="3">3</label>
+<label><input type="radio" name="helpful" value="4" aria-label="4">4</label>
+<label><input type="radio" name="helpful" value="5" aria-label="5, very helpful">5</label>
+</div>
+<div class="ends"><span>Not helpful</span><span>Very helpful</span></div>
+<button type="button" id="clear">Clear rating</button>
+</fieldset>
+<label for="valuable">What did you find most valuable?</label>
+<textarea rows="3" maxlength="600" id="valuable" aria-describedby="limit"></textarea>
+<label for="improve">What could we improve?</label>
+<textarea rows="3" maxlength="600" id="improve" aria-describedby="limit"></textarea>
+<p id="limit">Up to 600 characters per answer.</p>
+<div id="check"></div>
+<button id="send" type="submit" disabled>Submit</button>
+</form>
+<p role="status" tabindex="-1" id="status"></p>
+<p id="backup">Having trouble? <a href="https://docs.google.com/forms/d/e/1FAIpQLSftj_HmIXLquTJGPLMSYtKb4OoObHpoS5LvtcODY_UXFIka8w/viewform" rel="noreferrer noopener" target="_blank">Use Google Forms (opens in a new tab)</a></p>
+</main>
+</body>
+</html>
