@@ -641,7 +641,11 @@ try {
         /application\/pdf/i.test(res.headers()['content-type']||'') && (await res.body()).equals(editionBytes.get(edition.kind)));
     }
   }
-  checks('Workshop guidance keeps worksheets private', (await facilitators.textContent()).includes('Do not collect them.'));
+  const choice = 'Participants may keep their worksheets private or voluntarily turn them in. Explain who will review submitted worksheets and why. Sharing is always optional.';
+  checks('Workshop guidance protects voluntary sharing and explains review',
+    (await facilitators.locator('#participation-title').textContent()).includes(choice) &&
+    (await facilitators.locator('.plan').textContent()).includes(choice) &&
+    (await guide.locator('#group-edition').textContent()).includes('Invite participants to share a thought or pass.'));
   for(const width of widths){
     await guide.setViewportSize({width,height:900});
     await guide.goto(BASE,{waitUntil:'load'});
