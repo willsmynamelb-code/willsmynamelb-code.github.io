@@ -533,8 +533,8 @@ try {
   // 8f737fb2c469f15f503066b0c103e3ae8c5bbb22e50e1d372b8d9954ff44753e.
   // Pin each reviewed export below; rebuilding a file does not approve its content.
   const editionFiles=[
-    {kind:'personal',file:'TYME_Personal_Reflection_Workbook_2026-12-23.pdf',pages:94,bytes:2210114,sha256:'029cf9d39e62e59445e3a1850f2d45d98accc37cb62c510184172fa74e0c9076',label:'94 pages · PDF · 2.21 MB\nEdition dated December 23, 2026',details:'#personal-file-details'},
-    {kind:'group',file:'TYME_Facilitator_Workshop_2026-12-24.pdf',pages:96,bytes:2424181,sha256:'ca4cd672947c4e5efc20d86c7ea8959f4b1493a9dfd37f499345b02518ea3622',label:'96 pages · PDF · 2.42 MB\nEdition dated December 24, 2026',details:'#workshop-file-details'}
+    {kind:'personal',file:'TYME_Personal_Reflection_Workbook_2026-12-23.pdf',pages:94,bytes:2375335,sha256:'ee9979dddef63036ac0fe7edfc6ed1159bc90c9c98de749444129e513f47bf2c',label:'94 pages · PDF · 2.38 MB\nEdition dated December 27, 2026',details:'#personal-file-details'},
+    {kind:'group',file:'TYME_Facilitator_Workshop_2026-12-24.pdf',pages:96,bytes:2590320,sha256:'58ffbae8cd08f835ed9a6b321e372b32d1aceb016e0ac3bcb9b0603788be757e',label:'96 pages · PDF · 2.59 MB\nEdition dated December 27, 2026',details:'#workshop-file-details'}
   ];
   await guide.goto(BASE,{waitUntil:'load'});
   checks('Separate edition, workshop and reader actions without parameters',await guide.evaluate(()=>{
