@@ -1003,3 +1003,9 @@ body{container:page / inline-size}
   .footer .mobile-fold nav { color:var(--ivory); }
   #native-reviews .mobile-fold:has(> #nr-cards[hidden]), #native-reviews .mobile-fold:has(> #nr-cards:empty) { display:none; }
 }
+
+/* Compact editorial endorsement, separate from reader reviews. */
+.edition-copy .editorial-endorsement{margin:.85rem 0 .65rem;padding:.55rem 0 .55rem .75rem;border-inline-start:2px solid var(--russet);min-width:0}
+.editorial-endorsement .endorsement-label{display:block;font:650 .69rem/1.4 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--russet)}
+.edition-copy .editorial-endorsement blockquote p{margin:.3rem 0;font:italic 1.35rem/1.22 var(--book);color:var(--ink)}
+.editorial-endorsement figcaption{font:400 .78rem/1.4 var(--sans);color:var(--sub)}
