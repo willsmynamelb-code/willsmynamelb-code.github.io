@@ -533,8 +533,8 @@ try {
   // 8f737fb2c469f15f503066b0c103e3ae8c5bbb22e50e1d372b8d9954ff44753e.
   // Pin each reviewed export below; rebuilding a file does not approve its content.
   const editionFiles=[
-    {kind:'personal',file:'TYME_Personal_Reflection_Workbook_2026-12-23.pdf',pages:94,bytes:2375335,sha256:'ee9979dddef63036ac0fe7edfc6ed1159bc90c9c98de749444129e513f47bf2c',label:'94 pages · PDF · 2.38 MB\nEdition dated December 27, 2026',details:'#personal-file-details'},
-    {kind:'group',file:'TYME_Facilitator_Workshop_2026-12-24.pdf',pages:96,bytes:2590320,sha256:'58ffbae8cd08f835ed9a6b321e372b32d1aceb016e0ac3bcb9b0603788be757e',label:'96 pages · PDF · 2.59 MB\nEdition dated December 27, 2026',details:'#workshop-file-details'}
+    {kind:'personal',file:'TYME_Personal_Reflection_Workbook_2026-12-27.pdf',pages:94,bytes:2375335,sha256:'ee9979dddef63036ac0fe7edfc6ed1159bc90c9c98de749444129e513f47bf2c',label:'94 pages · PDF · 2.38 MB\nEdition dated December 27, 2026',details:'#personal-file-details'},
+    {kind:'group',file:'TYME_Facilitator_Workshop_2026-12-27.pdf',pages:96,bytes:2590320,sha256:'58ffbae8cd08f835ed9a6b321e372b32d1aceb016e0ac3bcb9b0603788be757e',label:'96 pages · PDF · 2.59 MB\nEdition dated December 27, 2026',details:'#workshop-file-details'}
   ];
   await guide.goto(BASE,{waitUntil:'load'});
   checks('Separate edition, workshop and reader actions without parameters',await guide.evaluate(()=>{
@@ -587,7 +587,7 @@ try {
     const events=dataLayer.filter(e=>e[0]==='event');
     return events.length===1&&events[0][1]==='tyme_workshop_inquiry'&&events[0].length===2;
   }));
-  const pdfFile = 'TYME_Facilitator_Workshop_2026-12-24.pdf';
+  const pdfFile = 'TYME_Facilitator_Workshop_2026-12-27.pdf';
   checks('Group edition and Quick Start preview links retain the master',
     await guide.locator('#group-edition .workshop-preview').getAttribute('href') === pdfFile &&
     await facilitators.locator('a[href$="#page=3"]').getAttribute('href') === pdfFile + '#page=3');
@@ -633,8 +633,8 @@ try {
       record?.sha256===edition.sha256 && record.bytes===edition.bytes && record.pages===edition.pages &&
       await guide.locator(edition.details+' time').getAttribute('datetime')===record.edition_date);
     const aliases=edition.kind==='personal'
-      ? ['TYME_Personal_Reflection_Workbook.pdf','TYME_Personal_Reflection_Workbook_2026-12-22.pdf']
-      : ['TYME_Facilitator_Workshop_2026-12-23.pdf','TYME_Workshop_Quick_Start_Approved.pdf','TYME_Recovery_Group_Discussion_Guide.pdf'];
+      ? ['TYME_Personal_Reflection_Workbook.pdf','TYME_Personal_Reflection_Workbook_2026-12-22.pdf','TYME_Personal_Reflection_Workbook_2026-12-23.pdf']
+      : ['TYME_Facilitator_Workshop_2026-12-23.pdf','TYME_Workshop_Quick_Start_Approved.pdf','TYME_Recovery_Group_Discussion_Guide.pdf','TYME_Facilitator_Workshop_2026-12-24.pdf'];
     for(const alias of aliases){
       const res=await guideContext.request.get(guideURL+alias);
       checks('Preserved PDF address '+alias,record.aliases.includes(alias) && res.status()===200 &&
@@ -659,7 +659,7 @@ try {
     checks('Guidance links match each mobile edition '+width,await guide.locator('.workshop-editions .edition-help').evaluateAll(links=>
       innerWidth<=740 ? links.length===2 && links[0].hash==='#personal-use' && links[1].hash==='#facilitators' : links.length===0));
     checks('Both editions expose exact download and preview targets that fit '+width,await guide.locator('.workshop-editions a').evaluateAll(els=>{
-      const expected=['TYME_Personal_Reflection_Workbook_2026-12-23.pdf','TYME_Personal_Reflection_Workbook_2026-12-23.pdf','TYME_Facilitator_Workshop_2026-12-24.pdf','TYME_Facilitator_Workshop_2026-12-24.pdf'];
+      const expected=['TYME_Personal_Reflection_Workbook_2026-12-27.pdf','TYME_Personal_Reflection_Workbook_2026-12-27.pdf','TYME_Facilitator_Workshop_2026-12-27.pdf','TYME_Facilitator_Workshop_2026-12-27.pdf'];
       if(innerWidth<=740) expected.push('#personal-use','#facilitators');
       return JSON.stringify(els.map(a=>a.getAttribute('href')).sort())===JSON.stringify(expected.sort())&&els.every(a=>{
         const r=a.getBoundingClientRect();
@@ -677,7 +677,7 @@ try {
       const personal=topic.querySelector('.session-links a[data-edition="personal"]');
       const group=topic.querySelector('.session-links a[data-edition="group"]');
       return topic.querySelectorAll('.session-links a').length===2 && personal && group &&
-        personal.getAttribute('href')==='TYME_Personal_Reflection_Workbook_2026-12-23.pdf#page='+(4+3*i) &&
+        personal.getAttribute('href')==='TYME_Personal_Reflection_Workbook_2026-12-27.pdf#page='+(4+3*i) &&
         group.getAttribute('href')===groupFile+'#page='+(5+3*i) &&
         [personal,group].every(link=>{
           const r=link.getBoundingClientRect();

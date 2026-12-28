@@ -1,28 +1,30 @@
 {
   "release_date": "2026-12-27",
-  "release_source": "Author-approved December 27 trademark presentation (TM-PROOF-001); cover and introductory founder attribution only. Existing public filenames and aliases retained.",
+  "release_source": "Author-approved December 27 trademark presentation (TM-PROOF-001); cover and introductory founder attribution only. Fresh December 27 public addresses avoid stale cached PDF previews; all seven older public addresses remain supported with identical approved bytes.",
   "editions": [
     {
-      "filename": "TYME_Personal_Reflection_Workbook_2026-12-23.pdf",
+      "filename": "TYME_Personal_Reflection_Workbook_2026-12-27.pdf",
       "pages": 94,
       "bytes": 2375335,
       "sha256": "ee9979dddef63036ac0fe7edfc6ed1159bc90c9c98de749444129e513f47bf2c",
       "aliases": [
         "TYME_Personal_Reflection_Workbook.pdf",
-        "TYME_Personal_Reflection_Workbook_2026-12-22.pdf"
+        "TYME_Personal_Reflection_Workbook_2026-12-22.pdf",
+        "TYME_Personal_Reflection_Workbook_2026-12-23.pdf"
       ],
       "edition_date": "2026-12-27",
       "source_filename": "TYME_Personal_Reflection_Workbook_TM-PROOF_2026-12-27.pdf"
     },
     {
-      "filename": "TYME_Facilitator_Workshop_2026-12-24.pdf",
+      "filename": "TYME_Facilitator_Workshop_2026-12-27.pdf",
       "pages": 96,
       "bytes": 2590320,
       "sha256": "58ffbae8cd08f835ed9a6b321e372b32d1aceb016e0ac3bcb9b0603788be757e",
       "aliases": [
         "TYME_Facilitator_Workshop_2026-12-23.pdf",
         "TYME_Workshop_Quick_Start_Approved.pdf",
-        "TYME_Recovery_Group_Discussion_Guide.pdf"
+        "TYME_Recovery_Group_Discussion_Guide.pdf",
+        "TYME_Facilitator_Workshop_2026-12-24.pdf"
       ],
       "edition_date": "2026-12-27",
       "source_filename": "TYME_Facilitator_Workshop_TM-PROOF_2026-12-27.pdf"

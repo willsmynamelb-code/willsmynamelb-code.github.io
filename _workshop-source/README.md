@@ -1,17 +1,17 @@
 # T.Y.M.E. workshop editions
 
-## Current PDF editions · December 24, 2026
+## Current PDF editions · December 27, 2026
 
-The December 24 facilitator engagement revision replaces the December 23 facilitator edition. The personal edition from PR #65 remains unchanged. The date in each new filename identifies the PDF edition. The earlier public addresses remain available with identical bytes for existing bookmarks and shared links.
+The author-approved December 27 trademark editions retain the December 24 facilitator and December 23 personal workshop content. Fresh dated PDF URLs are used for all website downloads, previews and page-fragment links, avoiding reuse of previously cached previews. All seven earlier public addresses remain available with identical current bytes for existing bookmarks and shared links.
 
 | Edition | File under `resources/recovery-group-discussion-questions/` | Pages |
 | --- | --- | --- |
-| Personal Reflection Workbook | `TYME_Personal_Reflection_Workbook_2026-12-23.pdf` | 94 |
-| Facilitator Workshop | `TYME_Facilitator_Workshop_2026-12-24.pdf` | 96 |
+| Personal Reflection Workbook | `TYME_Personal_Reflection_Workbook_2026-12-27.pdf` | 94 |
+| Facilitator Workshop | `TYME_Facilitator_Workshop_2026-12-27.pdf` | 96 |
 
 Use `release-manifest.json` for hashes, sizes, aliases and the historical December 22 and 23 records. The December 22 personal preview address serves the current workbook. Personal topics start on page 4 and group guides on page 5, advancing three pages per topic. Preserve page fragments when issuing new files. The historical generator cannot reproduce the current masters.
 
-The website instructs facilitators to leave worksheets with participants. The December 24 facilitator PDF still mentions optional collection on page 3. Correct that wording in the next separately approved PDF revision.
+The website preserves the approved voluntary worksheet-submission guidance: participants may keep worksheets private or voluntarily turn them in, and facilitators explain who will review them and why. The December 27 trademark presentation does not change the workshop content.
 
 ## Historical source and build (December 20, 2026)
 
