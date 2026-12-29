@@ -1009,3 +1009,33 @@ body{container:page / inline-size}
 .editorial-endorsement .endorsement-label{display:block;font:650 .69rem/1.4 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--russet)}
 .edition-copy .editorial-endorsement blockquote p{margin:.3rem 0;font:italic 1.35rem/1.22 var(--book);color:var(--ink)}
 .editorial-endorsement figcaption{font:400 .78rem/1.4 var(--sans);color:var(--sub)}
+
+/* Homepage: keep free reading first and offer an in-page format chooser. */
+.hero .choices {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  width:min(100%,19rem);
+  gap:.55rem;
+}
+.hero .choices .btn {padding-inline:.65rem}
+.hero .choices :is(.outreach-workshop,.edition-jump):not(:hover) {
+  background:var(--ivory);
+  color:var(--navy);
+  border:1px solid var(--navy);
+}
+.hero .choices .outreach-vision {
+  align-items:center;
+  justify-self:center;
+  min-height:44px;
+  color:var(--navy);
+  font:550 .95rem/1.4 var(--sans);
+  text-decoration:underline;
+  text-underline-offset:.22em;
+}
+@media (max-width:740px) {
+  .hero .choices {margin-inline:auto}
+}
+@media (min-width:1080px) {
+  .hero .choices {width:min(100%,36rem);grid-template-columns:1fr 1.15fr;gap:.85rem}
+  .hero .choices .btn {font-size:clamp(.88rem,1.21vw,1rem)}
+}

@@ -84,6 +84,7 @@ try {
       ['.mast [data-review-entry]:visible','#reader-voice','#reader-voice-title'],
       ['.choices .read','#development','#reader-title'],
       ['.footer-nav a[href="#editions"]','#editions','#ed-title'],
+      ['.choices .edition-jump','#editions','#ed-title'],
       ['.volume','#editions','#ed-title'],
       ['.choices .explore','#vision','#vision-title'],
       ['#navLinks a[href="#vision"]','#vision','#vision-title'],
